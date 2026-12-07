@@ -64,6 +64,13 @@ flutter test
 flutter test --coverage
 ```
 
+HTML coverage report (generated files excluded; needs `lcov`, on macOS
+`brew install lcov`):
+
+```bash
+bash scripts/gencov.sh      # writes coverage/html/index.html and opens it
+```
+
 ### Code generation
 
 | Task | Command |
@@ -273,6 +280,24 @@ Never copy the token into state, logs or other storage.
 | DTO | `fromJson` + `toEntity` with edge values (int vs double, missing keys) |
 | Notifier | `ProviderContainer(overrides: [...])`, `container.listen` to keep it alive, await microtasks |
 | Architecture | `test/architecture/architecture_test.dart` — do not edit to pass |
+
+Notifier test example (`test/features/authentication/auth_test.dart`):
+
+Notifier test (override the repository, assert state and side effects):
+```dart
+final container = ProviderContainer(overrides: [
+  authRepositoryProvider.overrideWithValue(auth),
+  sessionRepositoryProvider.overrideWithValue(session),
+]);
+when(() => auth.loginUser(username: 'emily', password: 'pw'))
+    .thenAnswer((_) async => const Right(user));
+when(() => session.saveUser(user)).thenAnswer((_) async => const Right(null));
+
+await container.read(authStateNotifierProvider.notifier).login('emily', 'pw');
+
+expect(container.read(authStateNotifierProvider), const AuthState.success());
+verify(() => session.saveUser(user)).called(1);
+```
 
 - Mirror `lib` under `test/features/<feature>/`.
 - Use `registerFallbackValue` for custom types used with `any()`.

@@ -50,6 +50,43 @@ flowchart LR
 | `presentation` | Screens, widgets, `Notifier`s, UI state | import `data/`, hold business rules, hold UI strings in state |
 | `di` | Riverpod providers wiring data source → repository → use case | contain logic |
 
+#### Project description
+
+**Data**
+The data layer is the outermost layer. It communicates with the server or local
+storage and contains the repository implementations.
+
+- **Data source**: describes how data is acquired and updated. A remote data
+  source performs HTTP requests on the API; a local data source caches or
+  persists data. Data sources throw `AppException` on failure.
+- **Repository (implementation)**: the bridge between the data layer and the
+  domain layer. It is the actual implementation of the domain repository
+  contract and coordinates the data sources. It returns `Either<Failure, T>`.
+
+**Domain**
+The domain layer holds all the business logic. It is written in pure Dart,
+without Flutter, because it should only care about business rules, not
+implementation details.
+
+- **Use cases**: the logic processing required by the app. One class per action.
+  They communicate directly with the repository contracts.
+- **Repositories (contracts)**: abstract classes that define the functionality
+  expected from the outer layers.
+
+**Presentation**
+The presentation layer is the most framework-dependent layer. It handles the UI
+and UI events and contains no business logic.
+
+- **Widgets (screens/views)**: notify events and listen to the states emitted
+  by the `Notifier`.
+- **Providers (Notifiers)**: the logic processing required by the presentation.
+  They communicate with the use cases from the domain layer.
+
+**DI (`di/`)**
+Wires data source → repository → use case. It is the only place a data
+implementation is bound to a domain contract, so each layer can be swapped or
+tested separately.
+
 ### 2.3 Folder map
 
 ```
@@ -145,6 +182,65 @@ sequenceDiagram
   U-->>N: Right(User)
   N-->>UI: AuthState.success -> HomeRoute
 ```
+
+### 3.2.1 Login — code walk-through (real code)
+
+**1. Data source** throws on failure:
+```dart
+class LoginUserRemoteDataSource implements LoginUserDataSource {
+  Future<AuthUserModel> loginUser({required String username, required String password}) async {
+    final user = (await networkService.post(ApiConstants.authLogin,
+      data: {'username': username, 'password': password},
+      parser: (json) => AuthUserModel.fromJson(coerceJsonMap(json)))).getOrThrow();
+    return user;
+  }
+}
+```
+
+**2. Repository impl** converts exceptions to `Failure` and DTO to entity:
+```dart
+ResultFuture<User> loginUser({required String username, required String password}) =>
+    ExceptionMapper.guard(() async =>
+        (await _dataSource.loginUser(username: username, password: password)).toEntity());
+```
+
+**3. Use case** holds the business step (authenticate, then save session):
+```dart
+class LoginUser extends UseCase<User, LoginParams> {
+  ResultFuture<User> call(LoginParams params) async {
+    final login = await _auth.loginUser(username: params.username, password: params.password);
+    return login.fold(
+      (failure) async => Left(failure),
+      (user) async => (await _session.saveUser(user)).map((_) => user),
+    );
+  }
+}
+```
+
+**4. DI** wires it (`features/authentication/di/auth_di.dart`):
+```dart
+final authRepositoryProvider = Provider<AuthenticationRepository>(
+  (ref) => AuthenticationRepositoryImpl(ref.watch(authDataSourceProvider)));
+final loginUserProvider = Provider(
+  (ref) => LoginUser(ref.watch(authRepositoryProvider), ref.watch(sessionRepositoryProvider)));
+```
+
+**5. Notifier** calls the use case only and emits UI state:
+```dart
+class AuthNotifier extends Notifier<AuthState> {
+  @override
+  AuthState build() => const AuthState.initial();
+
+  Future<void> login(String username, String password) async {
+    state = const AuthState.loading();
+    final result = await ref.read(loginUserProvider)(
+        LoginParams(username: username, password: password));
+    state = result.fold(AuthState.failure, (_) => const AuthState.success());
+  }
+}
+```
+
+**6. Screen** watches `authStateNotifierProvider` and calls `login(...)` on tap.
 
 Rules for the session: tokens live **only** in secure storage; never in
 `SharedPreferences`, logs or state. Only the `session` feature reads/writes the
