@@ -33,4 +33,19 @@ void main() {
     final out = LogRedactor.redactAndTruncate('a' * 5000, maxLength: 100);
     expect(out.length, lessThan(130));
   });
+
+  test('masks Basic credentials', () {
+    final out = LogRedactor.redact({'Authorization': 'Basic dXNlcjpwYXNz'});
+    expect(out, isNot(contains('dXNlcjpwYXNz')));
+  });
+
+  test('masks pin and otp but not words that merely contain "pin"', () {
+    final out = LogRedactor.redact('pin: 1234, otp=998877');
+    expect(out, isNot(contains('1234')));
+    expect(out, isNot(contains('998877')));
+    expect(
+      LogRedactor.redact('shipping: express, typing=fast'),
+      'shipping: express, typing=fast',
+    );
+  });
 }

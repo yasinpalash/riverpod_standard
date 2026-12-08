@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ProductModel {
 
-@JsonKey(fromJson: _toInt) int get id; String get title; String get description; String get thumbnail; String get brand; String get category;@JsonKey(fromJson: _toDouble) double get rating;@JsonKey(fromJson: _toDouble) double get discountPercentage;@JsonKey(fromJson: _toInt) int get stock;@JsonKey(fromJson: _toInt) int get price; List<String> get images;
+@JsonKey(fromJson: _toInt) int get id; String get title; String get description; String get thumbnail; String get brand; String get category;@JsonKey(fromJson: _toDouble) double get rating;@JsonKey(fromJson: _toDouble) double get discountPercentage;@JsonKey(fromJson: _toInt) int get stock;@JsonKey(fromJson: _toDouble) double get price; List<String> get images;
 /// Create a copy of ProductModel
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -48,7 +48,7 @@ abstract mixin class $ProductModelCopyWith<$Res>  {
   factory $ProductModelCopyWith(ProductModel value, $Res Function(ProductModel) _then) = _$ProductModelCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(fromJson: _toInt) int id, String title, String description, String thumbnail, String brand, String category,@JsonKey(fromJson: _toDouble) double rating,@JsonKey(fromJson: _toDouble) double discountPercentage,@JsonKey(fromJson: _toInt) int stock,@JsonKey(fromJson: _toInt) int price, List<String> images
+@JsonKey(fromJson: _toInt) int id, String title, String description, String thumbnail, String brand, String category,@JsonKey(fromJson: _toDouble) double rating,@JsonKey(fromJson: _toDouble) double discountPercentage,@JsonKey(fromJson: _toInt) int stock,@JsonKey(fromJson: _toDouble) double price, List<String> images
 });
 
 
@@ -77,7 +77,7 @@ as String,rating: null == rating ? _self.rating : rating // ignore: cast_nullabl
 as double,discountPercentage: null == discountPercentage ? _self.discountPercentage : discountPercentage // ignore: cast_nullable_to_non_nullable
 as double,stock: null == stock ? _self.stock : stock // ignore: cast_nullable_to_non_nullable
 as int,price: null == price ? _self.price : price // ignore: cast_nullable_to_non_nullable
-as int,images: null == images ? _self.images : images // ignore: cast_nullable_to_non_nullable
+as double,images: null == images ? _self.images : images // ignore: cast_nullable_to_non_nullable
 as List<String>,
   ));
 }
@@ -163,7 +163,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(fromJson: _toInt)  int id,  String title,  String description,  String thumbnail,  String brand,  String category, @JsonKey(fromJson: _toDouble)  double rating, @JsonKey(fromJson: _toDouble)  double discountPercentage, @JsonKey(fromJson: _toInt)  int stock, @JsonKey(fromJson: _toInt)  int price,  List<String> images)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(fromJson: _toInt)  int id,  String title,  String description,  String thumbnail,  String brand,  String category, @JsonKey(fromJson: _toDouble)  double rating, @JsonKey(fromJson: _toDouble)  double discountPercentage, @JsonKey(fromJson: _toInt)  int stock, @JsonKey(fromJson: _toDouble)  double price,  List<String> images)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ProductModel() when $default != null:
 return $default(_that.id,_that.title,_that.description,_that.thumbnail,_that.brand,_that.category,_that.rating,_that.discountPercentage,_that.stock,_that.price,_that.images);case _:
@@ -184,7 +184,7 @@ return $default(_that.id,_that.title,_that.description,_that.thumbnail,_that.bra
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(fromJson: _toInt)  int id,  String title,  String description,  String thumbnail,  String brand,  String category, @JsonKey(fromJson: _toDouble)  double rating, @JsonKey(fromJson: _toDouble)  double discountPercentage, @JsonKey(fromJson: _toInt)  int stock, @JsonKey(fromJson: _toInt)  int price,  List<String> images)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(fromJson: _toInt)  int id,  String title,  String description,  String thumbnail,  String brand,  String category, @JsonKey(fromJson: _toDouble)  double rating, @JsonKey(fromJson: _toDouble)  double discountPercentage, @JsonKey(fromJson: _toInt)  int stock, @JsonKey(fromJson: _toDouble)  double price,  List<String> images)  $default,) {final _that = this;
 switch (_that) {
 case _ProductModel():
 return $default(_that.id,_that.title,_that.description,_that.thumbnail,_that.brand,_that.category,_that.rating,_that.discountPercentage,_that.stock,_that.price,_that.images);case _:
@@ -204,7 +204,7 @@ return $default(_that.id,_that.title,_that.description,_that.thumbnail,_that.bra
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(fromJson: _toInt)  int id,  String title,  String description,  String thumbnail,  String brand,  String category, @JsonKey(fromJson: _toDouble)  double rating, @JsonKey(fromJson: _toDouble)  double discountPercentage, @JsonKey(fromJson: _toInt)  int stock, @JsonKey(fromJson: _toInt)  int price,  List<String> images)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(fromJson: _toInt)  int id,  String title,  String description,  String thumbnail,  String brand,  String category, @JsonKey(fromJson: _toDouble)  double rating, @JsonKey(fromJson: _toDouble)  double discountPercentage, @JsonKey(fromJson: _toInt)  int stock, @JsonKey(fromJson: _toDouble)  double price,  List<String> images)?  $default,) {final _that = this;
 switch (_that) {
 case _ProductModel() when $default != null:
 return $default(_that.id,_that.title,_that.description,_that.thumbnail,_that.brand,_that.category,_that.rating,_that.discountPercentage,_that.stock,_that.price,_that.images);case _:
@@ -219,7 +219,7 @@ return $default(_that.id,_that.title,_that.description,_that.thumbnail,_that.bra
 @JsonSerializable()
 
 class _ProductModel extends ProductModel {
-  const _ProductModel({@JsonKey(fromJson: _toInt) this.id = 0, this.title = '', this.description = '', this.thumbnail = '', this.brand = '', this.category = '', @JsonKey(fromJson: _toDouble) this.rating = 0, @JsonKey(fromJson: _toDouble) this.discountPercentage = 0, @JsonKey(fromJson: _toInt) this.stock = 0, @JsonKey(fromJson: _toInt) this.price = 0, final  List<String> images = const []}): _images = images,super._();
+  const _ProductModel({@JsonKey(fromJson: _toInt) this.id = 0, this.title = '', this.description = '', this.thumbnail = '', this.brand = '', this.category = '', @JsonKey(fromJson: _toDouble) this.rating = 0, @JsonKey(fromJson: _toDouble) this.discountPercentage = 0, @JsonKey(fromJson: _toInt) this.stock = 0, @JsonKey(fromJson: _toDouble) this.price = 0, final  List<String> images = const []}): _images = images,super._();
   factory _ProductModel.fromJson(Map<String, dynamic> json) => _$ProductModelFromJson(json);
 
 @override@JsonKey(fromJson: _toInt) final  int id;
@@ -231,7 +231,7 @@ class _ProductModel extends ProductModel {
 @override@JsonKey(fromJson: _toDouble) final  double rating;
 @override@JsonKey(fromJson: _toDouble) final  double discountPercentage;
 @override@JsonKey(fromJson: _toInt) final  int stock;
-@override@JsonKey(fromJson: _toInt) final  int price;
+@override@JsonKey(fromJson: _toDouble) final  double price;
  final  List<String> _images;
 @override@JsonKey() List<String> get images {
   if (_images is EqualUnmodifiableListView) return _images;
@@ -273,7 +273,7 @@ abstract mixin class _$ProductModelCopyWith<$Res> implements $ProductModelCopyWi
   factory _$ProductModelCopyWith(_ProductModel value, $Res Function(_ProductModel) _then) = __$ProductModelCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(fromJson: _toInt) int id, String title, String description, String thumbnail, String brand, String category,@JsonKey(fromJson: _toDouble) double rating,@JsonKey(fromJson: _toDouble) double discountPercentage,@JsonKey(fromJson: _toInt) int stock,@JsonKey(fromJson: _toInt) int price, List<String> images
+@JsonKey(fromJson: _toInt) int id, String title, String description, String thumbnail, String brand, String category,@JsonKey(fromJson: _toDouble) double rating,@JsonKey(fromJson: _toDouble) double discountPercentage,@JsonKey(fromJson: _toInt) int stock,@JsonKey(fromJson: _toDouble) double price, List<String> images
 });
 
 
@@ -302,7 +302,7 @@ as String,rating: null == rating ? _self.rating : rating // ignore: cast_nullabl
 as double,discountPercentage: null == discountPercentage ? _self.discountPercentage : discountPercentage // ignore: cast_nullable_to_non_nullable
 as double,stock: null == stock ? _self.stock : stock // ignore: cast_nullable_to_non_nullable
 as int,price: null == price ? _self.price : price // ignore: cast_nullable_to_non_nullable
-as int,images: null == images ? _self._images : images // ignore: cast_nullable_to_non_nullable
+as double,images: null == images ? _self._images : images // ignore: cast_nullable_to_non_nullable
 as List<String>,
   ));
 }

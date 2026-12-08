@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_standard/app/app.dart';
 import 'package:riverpod_standard/app/observers.dart';
 import 'package:riverpod_standard/config/app_config.dart';

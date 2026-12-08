@@ -39,13 +39,14 @@ flutter run -t lib/flavors/main_dev.dart                   # or main_staging / m
 
 | Task | Command |
 |---|---|
+| All commands | `make help` |
 | Analyze | `flutter analyze` |
 | Format | `dart format lib test` |
 | Test | `flutter test` |
 | Coverage | `flutter test --coverage` |
 | Regenerate code (watch) | `dart run build_runner watch --delete-conflicting-outputs` |
 
-Requirements: Flutter stable (3.44+), Dart ^3.7.2. On Apple Silicon, Rosetta is
+Requirements: Flutter stable 3.47+ (developed on 3.50.1), Dart ^3.7.2. On Apple Silicon, Rosetta is
 needed for `flutter test` with this Flutter install
 (`softwareupdate --install-rosetta`).
 

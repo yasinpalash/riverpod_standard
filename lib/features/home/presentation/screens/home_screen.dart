@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:auto_route/annotations.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_standard/core/constants/app_strings.dart';
 import 'package:riverpod_standard/core/constants/route_constants.dart';
 import 'package:riverpod_standard/core/errors/failure_messages.dart';
@@ -69,6 +69,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     ) {
       if (next.state == HomeConcreteState.endReached) {
         context.showSnackBar(AppStrings.noMoreProductsAvailable);
+      } else if (next.state == HomeConcreteState.failure &&
+          next.hasData &&
+          next.failure != null) {
+        // A page failed while the list is on screen: say so instead of
+        // failing silently. Scrolling to the end again retries.
+        context.showSnackBar(next.failure!.userMessage);
       }
     }));
 
@@ -131,9 +137,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       ),
       drawer: const HomeDrawer(),
       body:
-          state.state == HomeConcreteState.loading
+          state.state == HomeConcreteState.loading ||
+                  (state.state == HomeConcreteState.initial && !isSearchActive)
               ? const AppLoading()
-              : state.hasData
+              : state.hasData && state.productList.isNotEmpty
               ? Column(
                 children: [
                   Expanded(
@@ -145,14 +152,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           final product = state.productList[index];
                           return ListTile(
                             leading: CircleAvatar(
-                              backgroundImage: NetworkImage(product.thumbnail),
+                              backgroundImage:
+                                  product.thumbnail.isEmpty
+                                      ? null
+                                      : NetworkImage(product.thumbnail),
                             ),
                             title: Text(
                               product.title,
                               style: Theme.of(context).textTheme.bodyLarge,
                             ),
                             trailing: Text(
-                              '\$${product.price}',
+                              '\$${product.price.toStringAsFixed(2)}',
                               style: Theme.of(context).textTheme.bodyMedium,
                             ),
                             subtitle: Text(

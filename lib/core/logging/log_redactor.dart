@@ -5,8 +5,9 @@ class LogRedactor {
   static const mask = '***';
 
   static final RegExp _sensitive = RegExp(
-    r'''(["']?[\w-]*(?:password|token|authorization|secret|pin)[\w-]*["']?\s*[:=]\s*)'''
-    r'''("[^"]*"|'[^']*'|(?:Bearer\s+)?[^\s,}\])]+)''',
+    r'''(["']?(?:[\w-]*(?:password|passwd|token|authorization|secret|api[_-]?key)[\w-]*'''
+    r'''|(?<![\w-])(?:pin|otp))["']?\s*[:=]\s*)'''
+    r'''("[^"]*"|'[^']*'|(?:(?:Bearer|Basic|Digest)\s+)?[^\s,}\])]+)''',
     caseSensitive: false,
   );
 

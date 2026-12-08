@@ -24,7 +24,7 @@ class Product extends Equatable {
   final double rating;
   final double discountPercentage;
   final int stock;
-  final int price;
+  final double price;
   final List<String> images;
 
   @override

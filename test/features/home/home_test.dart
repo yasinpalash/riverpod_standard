@@ -36,7 +36,7 @@ void main() {
         'total': 1,
         'skip': 0,
       });
-      expect(model.toEntity().products.single.price, 10);
+      expect(model.toEntity().products.single.price, 10.5);
       expect(model.toEntity().products.single.rating, 4.0);
       expect(model.total, 1);
     });
@@ -213,6 +213,28 @@ void main() {
       await Future<void>.delayed(Duration.zero);
 
       expect(container.read(homeNotifierProvider).productList, isEmpty);
+    });
+
+    test('state is disposed when nothing listens (autoDispose)', () async {
+      final repository = _MockRepository();
+      when(
+        () => repository.fetchProducts(
+          skip: any(named: 'skip'),
+          limit: any(named: 'limit'),
+        ),
+      ).thenAnswer((_) async => const Right(page));
+      final container = ProviderContainer(
+        overrides: [homeRepositoryProvider.overrideWithValue(repository)],
+      );
+      addTearDown(container.dispose);
+      final sub = container.listen(homeNotifierProvider, (_, _) {});
+      await Future<void>.delayed(Duration.zero);
+      expect(container.read(homeNotifierProvider.exists), isTrue);
+
+      sub.close();
+      await Future<void>.delayed(Duration.zero);
+
+      expect(container.read(homeNotifierProvider.exists), isFalse);
     });
   });
 }

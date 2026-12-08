@@ -9,8 +9,12 @@ void main() {
   for (final entity in Directory('lib').listSync(recursive: true)) {
     if (entity is! File || !entity.path.endsWith('.dart')) continue;
     if (RegExp(r'\.(g|freezed|gr)\.dart$').hasMatch(entity.path)) continue;
+    // Whole-file scan so `export` and multi-line directives are not missed.
     imports[entity.path] =
-        entity.readAsLinesSync().where((l) => l.startsWith('import ')).toList();
+        RegExp(r'''^\s*(?:import|export)\s+['"][^'"]+['"]''', multiLine: true)
+            .allMatches(entity.readAsStringSync())
+            .map((m) => m.group(0)!.trim())
+            .toList();
   }
 
   List<String> violations({
@@ -34,6 +38,7 @@ void main() {
             (l) =>
                 RegExp(r'/(data|presentation|di)/').hasMatch(l) ||
                 l.contains('package:flutter/') ||
+                l.contains('material_ui') ||
                 l.contains('flutter_riverpod') ||
                 l.contains('package:dio/') ||
                 l.contains('shared_preferences') ||
@@ -59,6 +64,42 @@ void main() {
       );
       expect(found, isEmpty, reason: found.join('\n'));
     });
+
+    test('core does not use dart:io (keeps web builds working)', () {
+      final found = violations(
+        appliesTo: (p) => p.startsWith('lib/core/'),
+        forbidden: (l) => l.contains('dart:io'),
+      );
+      expect(found, isEmpty, reason: found.join('\n'));
+    });
+
+    test('lib uses package imports only', () {
+      final found = violations(
+        appliesTo: (_) => true,
+        forbidden: (l) => RegExp(r'''['"]\.{1,2}/''').hasMatch(l),
+      );
+      expect(found, isEmpty, reason: found.join('\n'));
+    });
+
+    test(
+      'a feature uses another only via domain, di or presentation/providers',
+      () {
+        final found = <String>[];
+        for (final e in imports.entries) {
+          final own = RegExp(
+            r'lib/features/([^/]+)/',
+          ).firstMatch(e.key)?.group(1);
+          if (own == null) continue;
+          for (final line in e.value) {
+            final m = RegExp(
+              r'features/([^/]+)/(data/|presentation/(?!providers/))',
+            ).firstMatch(line);
+            if (m != null && m.group(1) != own) found.add('${e.key}: $line');
+          }
+        }
+        expect(found, isEmpty, reason: found.join('\n'));
+      },
+    );
 
     test('core never depends on features (except the router)', () {
       final found = violations(

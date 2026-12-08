@@ -22,7 +22,7 @@ abstract class ProductModel with _$ProductModel {
     @Default(0) @JsonKey(fromJson: _toDouble) double rating,
     @Default(0) @JsonKey(fromJson: _toDouble) double discountPercentage,
     @Default(0) @JsonKey(fromJson: _toInt) int stock,
-    @Default(0) @JsonKey(fromJson: _toInt) int price,
+    @Default(0) @JsonKey(fromJson: _toDouble) double price,
     @Default([]) List<String> images,
   }) = _ProductModel;
 

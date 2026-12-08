@@ -1,5 +1,7 @@
-import 'package:flutter/material.dart';
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_standard/core/constants/app_colors.dart';
 import 'package:riverpod_standard/core/constants/storage_keys.dart';
 import 'package:riverpod_standard/core/storage/local_storage_service.dart';
@@ -15,23 +17,25 @@ final appThemeProvider = NotifierProvider<AppThemeModeNotifier, ThemeMode>(
 );
 
 class AppThemeModeNotifier extends Notifier<ThemeMode> {
-  late final LocalStorageService storageService;
+  // A getter, not a `late final` field: build() can run again and a second
+  // assignment to a late final throws.
+  LocalStorageService get _storage => ref.read(storageServiceProvider);
 
   @override
   ThemeMode build() {
-    storageService = ref.watch(storageServiceProvider);
     Future.microtask(getCurrentTheme);
     return ThemeMode.light;
   }
 
   void toggleTheme() {
     state = state == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark;
-    storageService.set(StorageKeys.currentTheme, state.name);
+    unawaited(_storage.set(StorageKeys.currentTheme, state.name));
   }
 
-  void getCurrentTheme() async {
-    final theme = await storageService.get(StorageKeys.currentTheme);
-    state = ThemeMode.values.byName('${theme ?? 'light'}');
+  Future<void> getCurrentTheme() async {
+    final saved = await _storage.get(StorageKeys.currentTheme);
+    // Unknown or corrupt stored value falls back to light.
+    state = ThemeMode.values.asNameMap()['$saved'] ?? ThemeMode.light;
   }
 }
 

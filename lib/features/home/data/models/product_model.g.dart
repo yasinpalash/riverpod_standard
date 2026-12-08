@@ -20,7 +20,7 @@ _ProductModel _$ProductModelFromJson(Map<String, dynamic> json) =>
               ? 0
               : _toDouble(json['discountPercentage']),
       stock: json['stock'] == null ? 0 : _toInt(json['stock']),
-      price: json['price'] == null ? 0 : _toInt(json['price']),
+      price: json['price'] == null ? 0 : _toDouble(json['price']),
       images:
           (json['images'] as List<dynamic>?)
               ?.map((e) => e as String)
