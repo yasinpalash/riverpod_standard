@@ -188,7 +188,9 @@ Only the `session` feature reads/writes the stored user; other features use
 ## 7. Config, flavors, security, logging
 
 - Flavor entry points: `lib/flavors/main_{dev,staging,prod}.dart` → `bootstrap(config)`.
-- `BASE_URL` and `APP_NAME` can be overridden per build with
+  Android native flavors (`android/app/build.gradle.kts`) use the same names; run
+  and build through `make` so `--flavor` and the env file are always passed.
+- `BASE_URL` can be overridden per build with
   `--dart-define-from-file=env/<flavor>.json` (`make env-init`; `env/*.json` is
   gitignored, `env/*.example.json` is committed).
 - `AppConfig.validate()` runs at startup and MUST stay strict. In prod it

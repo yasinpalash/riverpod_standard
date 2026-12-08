@@ -22,20 +22,21 @@ class AppConfig {
   bool get isProd => environment == AppEnvironment.prod;
 
   /// Returns a copy with build-time overrides applied (empty = keep default).
-  /// Values come from `--dart-define-from-file=env/<flavor>.json`.
-  AppConfig applyOverrides({String baseUrl = '', String appName = ''}) =>
-      AppConfig(
-        environment: environment,
-        appName: appName.trim().isEmpty ? this.appName : appName.trim(),
-        baseUrl: baseUrl.trim().isEmpty ? this.baseUrl : baseUrl.trim(),
-        enableLogging: enableLogging,
-        connectTimeout: connectTimeout,
-        receiveTimeout: receiveTimeout,
-      );
+  /// Values come from `--dart-define-from-file=env/<flavor>.json`. The app
+  /// name is not overridable: it belongs to the flavor (native launcher name in
+  /// `android/app/build.gradle.kts`, in-app name in the flavor config below).
+  AppConfig applyOverrides({String baseUrl = ''}) => AppConfig(
+    environment: environment,
+    appName: appName,
+    baseUrl: baseUrl.trim().isEmpty ? this.baseUrl : baseUrl.trim(),
+    enableLogging: enableLogging,
+    connectTimeout: connectTimeout,
+    receiveTimeout: receiveTimeout,
+  );
 
   /// Hosts that are never a real production backend.
   static final RegExp _placeholderHost = RegExp(
-    r'(^|\.)(localhost|example\.(com|org|net)|invalid|test|local)$|^127\.|^10\.0\.2\.2$|^0\.0\.0\.0$',
+    r'(^|\.)(localhost|example\.(com|org|net)|your-company\.com|invalid|test|local)$|^127\.|^10\.0\.2\.2$|^0\.0\.0\.0$',
   );
 
   void validate() {

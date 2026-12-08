@@ -5,6 +5,20 @@ Riverpod 3, Dio, Freezed, auto_route and secure session storage.
 
 Demo backend: [dummyjson.com](https://dummyjson.com) (login + product list/search).
 
+## What's live today
+
+| Area | Status |
+|---|---|
+| Splash → Home or Login by saved session | Live |
+| Login (username/password), secure session storage | Live |
+| Product list: pagination, search, pull to refresh | Live |
+| Logout, light/dark/system theme | Live |
+| 401 handling (single logout + snackbar), retry of idempotent requests | Live |
+| Dev / staging / prod flavors (Android native) | Live |
+| Token refresh, localization (en/bn), iOS native flavors | Not built (see [docs/ROADMAP.md](docs/ROADMAP.md)) |
+
+This is a foundation: add real product features by following the rulebook and guideline.
+
 ## Tech stack
 
 | Package | Used for |
@@ -31,30 +45,124 @@ Demo backend: [dummyjson.com](https://dummyjson.com) (login + product list/searc
 
 ## Quick start
 
-```bash
-flutter pub get
-dart run build_runner build --delete-conflicting-outputs   # Freezed / JSON / routes
-flutter run -t lib/flavors/main_dev.dart                   # or main_staging / main_prod
-```
+Day-to-day work goes through the `Makefile`; it passes the right `--flavor`, `-t` entry point and
+`--dart-define-from-file` together, so a flavor and its entry can't be mismatched.
+
+1. Create env files once per clone (gitignored; copied from `env/*.example.json`):
+   ```bash
+   make env-init
+   ```
+   Then edit `env/<flavor>.json` (see [env/README.md](env/README.md)).
+2. Run:
+   ```bash
+   make get     # dependencies
+   make gen     # build_runner (Freezed, JSON, routes)
+   make dev     # or: make staging / make prod
+   ```
 
 | Task | Command |
 |---|---|
-| All commands | `make help` |
-| Local env overrides | `make env-init`, then edit `env/*.json` (`BASE_URL`, `APP_NAME`) |
-| Analyze | `flutter analyze` |
-| Format | `dart format lib test` |
-| Test | `flutter test` |
-| Coverage | `flutter test --coverage` |
-| Regenerate code (watch) | `dart run build_runner watch --delete-conflicting-outputs` |
+| Create env files | `make env-init` |
+| Fetch dependencies | `make get` |
+| Full clean + re-fetch | `make clean` |
+| Codegen (once / watch) | `make gen` / `make watch` |
+| Run dev / staging / prod | `make dev` / `make staging` / `make prod` |
+| Release APK dev / staging | `make build-dev` / `make build-staging` |
+| Release APK prod | `make build-apk` (cleans first, needs `env/prod.json`) |
+| Release bundle prod | `make build-aab` (cleans first, needs `env/prod.json`) |
+| Format, analyze, test | `make check` |
+| Coverage report | `make cov` |
+| List targets | `make help` |
 
-Requirements: Flutter stable 3.47+ (developed on 3.50.1), Dart ^3.7.2. On Apple Silicon, Rosetta is
-needed for `flutter test` with this Flutter install
-(`softwareupdate --install-rosetta`).
+A missing env file fails the target with a clear message; it never builds with the wrong config.
 
-## Architecture at a glance
+Without `make`, the equivalent commands (always pass both `--flavor` and `-t`):
+
+```bash
+flutter pub get
+dart run build_runner build --delete-conflicting-outputs
+
+flutter run --flavor dev     -t lib/flavors/main_dev.dart     --dart-define-from-file=env/dev.json
+flutter run --flavor staging -t lib/flavors/main_staging.dart --dart-define-from-file=env/staging.json
+flutter run --flavor prod    -t lib/flavors/main_prod.dart    --dart-define-from-file=env/prod.json
+
+flutter build apk       --release --flavor prod -t lib/flavors/main_prod.dart --dart-define-from-file=env/prod.json
+flutter build appbundle --release --flavor prod -t lib/flavors/main_prod.dart --dart-define-from-file=env/prod.json
+
+dart format --set-exit-if-changed . && flutter analyze --fatal-infos && flutter test
+```
+
+## App flow
 
 ```
-presentation ──► domain ◄── data          (di/ wires data → domain)
+main_<flavor>.dart
+  -> bootstrap(AppConfig)
+       BASE_URL override, validate(), global error handlers
+  -> ProviderScope + App
+       network-event listener (401 -> logout + snackbar)
+  -> auto_route
+  -> Splash (restore saved session)
+  -> Home  or  Login
+```
+
+## Prerequisites
+
+- Flutter stable 3.47+ (developed on 3.50.1), Dart ^3.7.2
+- `make` (preinstalled on macOS; Windows: use Git Bash or WSL)
+- Android and/or iOS toolchain
+- Apple Silicon: Rosetta is needed for `flutter test` with this Flutter install
+  (`softwareupdate --install-rosetta`)
+- Always pass both `--flavor` and `-t` when calling `flutter` directly
+
+## Architecture
+
+### High-level layers
+
+```text
+┌─────────────────────────────────────────────────────────────┐
+│ PRESENTATION                                                │
+│   Screens / Widgets  →  Riverpod Notifiers (state)          │
+└────────────────────────────┬────────────────────────────────┘
+                             │ calls use cases only
+┌────────────────────────────▼────────────────────────────────┐
+│ DOMAIN  (pure Dart)                                         │
+│   Entities · Use cases · Repository contracts · Failure     │
+└────────────────────────────▲────────────────────────────────┘
+                             │ implements contracts
+┌────────────────────────────┴────────────────────────────────┐
+│ DATA (per feature)                                          │
+│   RepositoryImpl ─► ExceptionMapper.guard ─► Either         │
+│      ├── Remote datasource (Dio, throws AppException)       │
+│      └── Local datasource (secure / shared storage)         │
+└───────────────┬─────────────────────────────┬───────────────┘
+                │                             │
+┌───────────────▼──────────────┐  ┌───────────▼───────────────┐
+│ CORE · Network               │  │ CORE · Storage            │
+│   ApiClient (Dio)            │  │   SecureStorageService    │
+│   Connectivity, Auth, Retry, │  │   LocalStorageService     │
+│   GlobalError, RedactedLog   │  │                           │
+│   NetworkEventBus            │  │                           │
+└───────────────┬──────────────┘  └───────────┬───────────────┘
+                └──────────────┬──────────────┘
+                               ▼
+                  API (dummyjson)  /  device storage
+
+di/ (per feature) is the only place that binds data impls to domain contracts.
+```
+
+### Error pipeline
+
+```text
+Dio / storage error
+   │
+   ▼  data source throws AppException (with HttpStatusMapper code)
+Repository: ExceptionMapper.guard
+   │
+   ▼  Left(Failure + FailureCode)
+UseCase ─► Notifier ─► UI shows Failure.userMessage (chosen by code only)
+
+401 on a token request ─► GlobalErrorInterceptor ─► NetworkEventBus
+   ─► app.dart: logout once + snackbar
 ```
 
 - `domain`: pure Dart (entities, repository contracts, use cases)
@@ -118,11 +226,72 @@ bash scripts/gencov.sh      # HTML coverage report (needs lcov: brew install lco
 | `session` | Persists/reads/clears the logged-in user (secure storage) |
 | `home` | Paginated product list, search, drawer with user + logout |
 
+## Environment config
+
+Each flavor reads `env/<flavor>.json` via `--dart-define-from-file`. The `*.example.json`
+templates are committed; real `env/*.json` files are gitignored.
+
+| Key | Meaning |
+|---|---|
+| `BASE_URL` | API base URL. Empty keeps the flavor's built-in default (DummyJSON demo) |
+
+The app name is not an env key; it belongs to the flavor (see [env/README.md](env/README.md)).
+
 ## Flavors
 
 Entry points: `lib/flavors/main_{dev,staging,prod}.dart`. Config lives in
 `lib/config/app_config.dart` (base URL, timeouts, logging) and is validated at
-startup.
+startup. The per-build `BASE_URL` override comes from
+`env/<flavor>.json`; see [env/README.md](env/README.md).
+
+Android has native flavors, so dev, staging and prod install side by side:
+
+| Flavor | Entry | Launcher name | Application id |
+|---|---|---|---|
+| dev | `lib/flavors/main_dev.dart` | Riverpod Standard Dev | `com.example.riverpod_standard.dev` |
+| staging | `lib/flavors/main_staging.dart` | Riverpod Standard Staging | `com.example.riverpod_standard.staging` |
+| prod | `lib/flavors/main_prod.dart` | Riverpod Standard | `com.example.riverpod_standard` |
+
+Prod rejects a non-https or placeholder `BASE_URL` at startup.
+
+Android needs `--flavor` (the `make` targets pass it; in an IDE add
+`--flavor dev` and `-t lib/flavors/main_dev.dart` to the run configuration).
+iOS has no native flavors yet.
+
+## Key paths
+
+| Need | Path |
+|---|---|
+| Per-flavor config, timeouts, prod guard | `lib/config/app_config.dart` |
+| Startup and error handlers | `lib/app/bootstrap.dart`, `lib/app/global_error_handlers.dart` |
+| Routes | `lib/core/routes/app_route.dart` |
+| Dio client and interceptors | `lib/core/network/` |
+| Error types and mapping | `lib/core/errors/` |
+| User-facing messages | `lib/core/errors/failure_messages.dart`, `lib/core/constants/app_strings.dart` |
+| Wiring data to domain | `lib/features/<feature>/di/` |
+| Sample feature | `lib/features/home/` |
+
+After changing Freezed, JSON or route files run `make gen`. Never hand-edit
+`*.g.dart`, `*.freezed.dart`, `*.gr.dart`.
+
+## Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| Wrong app name or id | Pass both `--flavor` and `-t` (or use `make`) |
+| `env/<flavor>.json` missing | `make env-init` |
+| Prod run throws at startup | Set a real https `BASE_URL` in `env/prod.json` |
+| Generated file errors | `make gen` |
+| Tests fail on Apple Silicon | Install Rosetta (see Prerequisites) |
+
+More: [docs/GUIDELINE.md §11](docs/GUIDELINE.md).
+
+## Contributing
+
+1. Follow [docs/RULEBOOK.md](docs/RULEBOOK.md); `test/architecture` enforces it.
+2. Notifiers call use cases only; repositories return `Either<Failure, T>`.
+3. Keep PRs focused, no drive-by refactors.
+4. Run `make check` (format, analyze, test) before review.
 
 ## CI
 

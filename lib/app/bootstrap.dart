@@ -19,7 +19,6 @@ Future<void> bootstrap(
   WidgetsFlutterBinding.ensureInitialized();
   final config = flavorConfig.applyOverrides(
     baseUrl: const String.fromEnvironment('BASE_URL'),
-    appName: const String.fromEnvironment('APP_NAME'),
   )..validate();
   installGlobalErrorHandlers(errorReporter);
   AppLogger.info(

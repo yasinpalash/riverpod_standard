@@ -1,12 +1,61 @@
-.PHONY: help get gen watch env-init dev staging prod fmt analyze test cov check
+# riverpod_standard - developer command shortcuts.
+#
+# Per-flavor configuration lives in env/<flavor>.json and is passed with
+# --dart-define-from-file (key: BASE_URL; see env/README.md).
+# Those files are gitignored and created from env/<flavor>.example.json:
+#
+#     make env-init
+#
+# `make dev` and `make staging` create their env file automatically when it is
+# missing (the examples use the demo backend). `make prod` and the release
+# builds refuse to start without env/prod.json, so a real BASE_URL is chosen
+# on purpose.
+#
+# Android has native flavors (dev/staging/prod: own app name and application
+# id, so they install side by side), so every Android run/build needs
+# --flavor; these targets pass it. iOS has no native flavors yet.
 
-# Uses env/<flavor>.json when it exists (BASE_URL, APP_NAME overrides).
-env_flag = $(if $(wildcard env/$(1).json),--dart-define-from-file=env/$(1).json)
+ENV_DIR := env
+FLAVORS := dev staging prod
 
-help: ## Show available commands
-	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-10s %s\n", $$1, $$2}'
+.DEFAULT_GOAL := help
 
-get: ## Install dependencies
+# Fails with a clear message instead of an opaque build error.
+define require_env
+$(if $(wildcard $(ENV_DIR)/$(1).json),,$(error Missing $(ENV_DIR)/$(1).json - run 'make env-init', then set a real BASE_URL in it))
+endef
+
+# Run/build arguments for one flavor.
+flavor_args = --flavor $(1) -t lib/flavors/main_$(1).dart --dart-define-from-file=$(ENV_DIR)/$(1).json
+
+.PHONY: help env-init get clean gen watch dev staging prod \
+        build-dev build-staging build-apk build-aab fmt analyze test cov check
+
+## ---------------------------------------------------------------------------
+## Setup
+## ---------------------------------------------------------------------------
+
+env-init: ## Create missing env/<flavor>.json from the .example.json files
+	@for f in $(FLAVORS); do \
+	    if [ -f $(ENV_DIR)/$$f.json ]; then \
+	        echo "  exists   $(ENV_DIR)/$$f.json"; \
+	    else \
+	        cp $(ENV_DIR)/$$f.example.json $(ENV_DIR)/$$f.json; \
+	        echo "  created  $(ENV_DIR)/$$f.json"; \
+	    fi; \
+	done
+	@echo ""
+	@echo "Edit the files - see $(ENV_DIR)/README.md. prod.json needs a real BASE_URL."
+
+# Only creates a missing dev/staging file; never overwrites (order-only prerequisite).
+$(ENV_DIR)/dev.json $(ENV_DIR)/staging.json: $(ENV_DIR)/%.json: | $(ENV_DIR)/%.example.json
+	cp $(ENV_DIR)/$*.example.json $@
+
+get: ## Fetch dependencies
+	flutter pub get
+
+clean: ## Full clean, then re-fetch dependencies
+	flutter clean
 	flutter pub get
 
 gen: ## Run code generation (Freezed, JSON, routes)
@@ -15,17 +64,46 @@ gen: ## Run code generation (Freezed, JSON, routes)
 watch: ## Code generation in watch mode
 	dart run build_runner watch --delete-conflicting-outputs
 
-env-init: ## Create env/*.json from the examples (never overwrites)
-	@for f in dev staging prod; do [ -f env/$$f.json ] || cp env/$$f.example.json env/$$f.json; done
+## ---------------------------------------------------------------------------
+## Run (debug)
+## ---------------------------------------------------------------------------
 
-dev: ## Run the dev flavor
-	flutter run -t lib/flavors/main_dev.dart $(call env_flag,dev)
+dev: $(ENV_DIR)/dev.json ## Run the dev flavor
+	flutter run $(call flavor_args,dev)
 
-staging: ## Run the staging flavor
-	flutter run -t lib/flavors/main_staging.dart $(call env_flag,staging)
+staging: $(ENV_DIR)/staging.json ## Run the staging flavor
+	flutter run $(call flavor_args,staging)
 
-prod: ## Run the prod flavor
-	flutter run -t lib/flavors/main_prod.dart $(call env_flag,prod)
+prod: ## Run the prod flavor (needs env/prod.json)
+	$(call require_env,prod)
+	flutter run $(call flavor_args,prod)
+
+## ---------------------------------------------------------------------------
+## Build (release). Release builds are signed with the debug key until you add
+## your own signing config in android/app/build.gradle.kts.
+## ---------------------------------------------------------------------------
+
+build-dev: $(ENV_DIR)/dev.json ## Release APK, dev flavor
+	flutter build apk --release $(call flavor_args,dev)
+
+build-staging: $(ENV_DIR)/staging.json ## Release APK, staging flavor
+	flutter build apk --release $(call flavor_args,staging)
+
+build-apk: ## Release APK, prod flavor (cleans first, needs env/prod.json)
+	$(call require_env,prod)
+	flutter clean
+	flutter pub get
+	flutter build apk --release $(call flavor_args,prod)
+
+build-aab: ## Release App Bundle, prod flavor (cleans first, needs env/prod.json)
+	$(call require_env,prod)
+	flutter clean
+	flutter pub get
+	flutter build appbundle --release $(call flavor_args,prod)
+
+## ---------------------------------------------------------------------------
+## Quality
+## ---------------------------------------------------------------------------
 
 fmt: ## Format code
 	dart format lib test
@@ -40,3 +118,17 @@ cov: ## Coverage report (coverage/html)
 	bash scripts/gencov.sh
 
 check: fmt analyze test ## Format, analyze, test
+
+## ---------------------------------------------------------------------------
+## Help
+## ---------------------------------------------------------------------------
+
+help: ## List available targets
+	@echo ""
+	@echo "riverpod_standard - make targets"
+	@echo ""
+	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) \
+	    | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-14s %s\n", $$1, $$2}'
+	@echo ""
+	@echo "Env files: $(ENV_DIR)/<flavor>.json - run 'make env-init' to create them"
+	@echo ""

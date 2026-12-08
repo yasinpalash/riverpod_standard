@@ -50,14 +50,23 @@ dart run build_runner build --delete-conflicting-outputs   # Freezed, JSON, rout
 
 | Flavor | Command |
 |--------|---------|
-| dev (default) | `flutter run -t lib/flavors/main_dev.dart` |
-| staging | `flutter run -t lib/flavors/main_staging.dart` |
-| prod | `flutter run -t lib/flavors/main_prod.dart` |
+| dev | `make dev` |
+| staging | `make staging` |
+| prod | `make prod` (needs `env/prod.json` with a real `BASE_URL`) |
 
-Flavor values live in `lib/config/app_config.dart`. To override `BASE_URL` or
-`APP_NAME` without editing code: `make env-init`, edit `env/<flavor>.json`, then
-`make dev` / `make staging` / `make prod` (they add `--dart-define-from-file`
-when the file exists). `env/*.json` is gitignored.
+`make dev` / `make staging` create their env file from the example when it is
+missing. Without `make`, the equivalent is
+`flutter run --flavor dev -t lib/flavors/main_dev.dart --dart-define-from-file=env/dev.json`
+(Android requires `--flavor`).
+
+Flavor defaults live in `lib/config/app_config.dart`; `env/<flavor>.json`
+overrides `BASE_URL` (see `env/README.md`). The app name belongs to the flavor:
+launcher name and application id in `android/app/build.gradle.kts`, in-app name
+in `app_config.dart`.
+
+Release builds: `make build-apk`, `make build-aab` (prod), `make build-dev`,
+`make build-staging`. They are signed with the debug key until you add a
+signing config in `android/app/build.gradle.kts`.
 
 ### Quality checks
 

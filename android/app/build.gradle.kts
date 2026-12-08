@@ -26,6 +26,31 @@ android {
         versionName = flutter.versionName
     }
 
+    buildFeatures {
+        resValues = true // needed for the per-flavor app_name below
+    }
+
+    // One flavor per environment (matches lib/flavors/main_<flavor>.dart and
+    // env/<flavor>.json). The launcher name and application id differ so dev,
+    // staging and prod can be installed side by side.
+    flavorDimensions += "environment"
+    productFlavors {
+        create("dev") {
+            dimension = "environment"
+            applicationIdSuffix = ".dev"
+            resValue("string", "app_name", "Riverpod Standard Dev")
+        }
+        create("staging") {
+            dimension = "environment"
+            applicationIdSuffix = ".staging"
+            resValue("string", "app_name", "Riverpod Standard Staging")
+        }
+        create("prod") {
+            dimension = "environment"
+            resValue("string", "app_name", "Riverpod Standard")
+        }
+    }
+
     buildTypes {
         release {
             // TODO: Add your own signing config for the release build.

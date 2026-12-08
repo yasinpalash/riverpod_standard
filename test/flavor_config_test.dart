@@ -39,6 +39,7 @@ void main() {
           'https://10.0.2.2',
           'https://127.0.0.1',
           'https://api.test',
+          'https://api.your-company.com',
         ]) {
           expect(() => prodWith(url).validate(), throwsStateError, reason: url);
         }
@@ -62,13 +63,10 @@ void main() {
       });
     });
 
-    test('overrides replace values; empty keeps the default', () {
-      final c = devConfig.applyOverrides(
-        baseUrl: 'https://api.x.com',
-        appName: ' My App ',
-      );
+    test('BASE_URL override replaces the default; empty keeps it', () {
+      final c = devConfig.applyOverrides(baseUrl: ' https://api.x.com ');
       expect(c.baseUrl, 'https://api.x.com');
-      expect(c.appName, 'My App');
+      expect(c.appName, devConfig.appName); // the name belongs to the flavor
       expect(devConfig.applyOverrides().baseUrl, devConfig.baseUrl);
     });
   });

@@ -1,4 +1,3 @@
 {
-  "BASE_URL": "https://api.your-company.com",
-  "APP_NAME": "Riverpod Standard"
+  "BASE_URL": "https://api.your-company.com"
 }
