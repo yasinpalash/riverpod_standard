@@ -10,6 +10,9 @@ void main() {
       expect(FailureCode.fromStatusCode(400), FailureCode.badRequest);
       expect(FailureCode.fromStatusCode(401), FailureCode.unauthorized);
       expect(FailureCode.fromStatusCode(404), FailureCode.notFound);
+      expect(FailureCode.fromStatusCode(409), FailureCode.conflict);
+      expect(FailureCode.fromStatusCode(422), FailureCode.validation);
+      expect(FailureCode.fromStatusCode(429), FailureCode.rateLimited);
       expect(FailureCode.fromStatusCode(503), FailureCode.server);
       expect(FailureCode.fromStatusCode(null), FailureCode.unknown);
     });
@@ -27,6 +30,14 @@ void main() {
     test('falls back to a code-based message without a server message', () {
       const failure = Failure(code: FailureCode.noConnection);
       expect(failure.userMessage, AppStrings.noInternetConnection);
+    });
+
+    test('never shows backend text for server errors', () {
+      const failure = Failure(
+        code: FailureCode.server,
+        serverMessage: 'NullPointerException at Foo.java:12',
+      );
+      expect(failure.userMessage, AppStrings.serverError);
     });
 
     test('never shows diagnostic text for unknown failures', () {

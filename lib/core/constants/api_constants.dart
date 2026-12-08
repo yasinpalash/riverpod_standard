@@ -14,5 +14,4 @@ class ApiConstants {
   static const String skipQuery = 'skip';
   static const String limitQuery = 'limit';
   static const String searchQuery = 'q';
-
 }

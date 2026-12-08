@@ -62,7 +62,9 @@ void main() {
     });
 
     test('maps data-source exceptions to Failure', () async {
-      when(() => datasource.fetchPaginatedProducts(skip: 0, limit: 20)).thenThrow(
+      when(
+        () => datasource.fetchPaginatedProducts(skip: 0, limit: 20),
+      ).thenThrow(
         AppException(message: 'down', statusCode: 503, identifier: 'srv'),
       );
 
@@ -83,8 +85,14 @@ void main() {
   group('ProductListing', () {
     test('has more until the total is reached', () {
       expect(const ProductListing().hasMore, isTrue);
-      expect(const ProductListing(products: [product], total: 2).hasMore, isTrue);
-      expect(const ProductListing(products: [product], total: 1).hasMore, isFalse);
+      expect(
+        const ProductListing(products: [product], total: 2).hasMore,
+        isTrue,
+      );
+      expect(
+        const ProductListing(products: [product], total: 1).hasMore,
+        isFalse,
+      );
     });
 
     test('next skip is the number of loaded items', () {
@@ -125,7 +133,10 @@ void main() {
     test('loads products on start', () async {
       final repository = _MockRepository();
       when(
-        () => repository.fetchProducts(skip: any(named: 'skip'), limit: any(named: 'limit')),
+        () => repository.fetchProducts(
+          skip: any(named: 'skip'),
+          limit: any(named: 'limit'),
+        ),
       ).thenAnswer((_) async => const Right(page));
       final container = ProviderContainer(
         overrides: [homeRepositoryProvider.overrideWithValue(repository)],
@@ -143,7 +154,12 @@ void main() {
 
     test('exposes the failure message when loading fails', () async {
       final repository = _MockRepository();
-      when(() => repository.fetchProducts(skip: any(named: 'skip'), limit: any(named: 'limit'))).thenAnswer(
+      when(
+        () => repository.fetchProducts(
+          skip: any(named: 'skip'),
+          limit: any(named: 'limit'),
+        ),
+      ).thenAnswer(
         (_) async => const Left(
           Failure(
             code: FailureCode.server,
@@ -179,7 +195,9 @@ void main() {
         calls++;
         return calls == 1
             ? slow.future
-            : Future.value(const Right(ProductPage(products: [], total: 0, skip: 0)));
+            : Future.value(
+              const Right(ProductPage(products: [], total: 0, skip: 0)),
+            );
       });
       final container = ProviderContainer(
         overrides: [homeRepositoryProvider.overrideWithValue(repository)],

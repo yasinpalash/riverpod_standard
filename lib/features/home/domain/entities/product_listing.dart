@@ -19,8 +19,10 @@ class ProductListing extends Equatable {
   bool get hasMore => total == null || products.length < total!;
   int get nextSkip => products.length;
 
-  ProductListing append(ProductPage page) =>
-      ProductListing(products: [...products, ...page.products], total: page.total);
+  ProductListing append(ProductPage page) => ProductListing(
+    products: [...products, ...page.products],
+    total: page.total,
+  );
 
   @override
   List<Object?> get props => [products, total];

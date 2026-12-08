@@ -1,9 +1,15 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
-import 'package:riverpod_standard/core/logging/logging.dart';
+import 'package:riverpod_standard/core/constants/api_constants.dart';
+import 'package:riverpod_standard/core/constants/app_strings.dart';
 import 'package:riverpod_standard/core/monitoring/error_reporter.dart';
 import 'package:riverpod_standard/core/network/events/network_event.dart';
 import 'package:riverpod_standard/core/network/events/network_event_bus.dart';
 
+/// Reports failed requests and publishes app-wide events (expired session,
+/// server error). Logging is left to the log interceptor and the repository
+/// layer so each failure is logged once and never with the raw exception.
 class GlobalErrorInterceptor extends Interceptor {
   GlobalErrorInterceptor({
     required NetworkEventBus eventBus,
@@ -15,35 +21,20 @@ class GlobalErrorInterceptor extends Interceptor {
   final ErrorReporter _errorReporter;
 
   @override
-  Future<void> onError(
-    DioException err,
-    ErrorInterceptorHandler handler,
-  ) async {
+  void onError(DioException err, ErrorInterceptorHandler handler) {
     final statusCode = err.response?.statusCode;
     final endpoint = err.requestOptions.path;
-    final message = _messageFrom(err);
 
-    AppLogger.error(
-      'Dio request failed',
-      error: err,
-      stackTrace: err.stackTrace,
-    );
+    // Never let a slow or failing reporter delay or break the error path.
+    unawaited(_report(err, endpoint: endpoint, statusCode: statusCode));
 
-    await _errorReporter.captureException(
-      err,
-      stackTrace: err.stackTrace,
-      context: {
-        'endpoint': endpoint,
-        'method': err.requestOptions.method,
-        'statusCode': statusCode,
-      },
-    );
-
-    if (statusCode == 401) {
+    if (statusCode == 401 && _carriedCredentials(err.requestOptions)) {
+      // A 401 on a request that sent no token (e.g. wrong password at login)
+      // is a normal failure, not an expired session.
       _eventBus.publish(
         NetworkEvent(
           type: NetworkEventType.unauthorized,
-          message: 'Your session has expired. Please login again.',
+          message: AppStrings.sessionExpired,
           statusCode: statusCode,
           endpoint: endpoint,
         ),
@@ -52,7 +43,7 @@ class GlobalErrorInterceptor extends Interceptor {
       _eventBus.publish(
         NetworkEvent(
           type: NetworkEventType.serverError,
-          message: message,
+          message: AppStrings.serverError,
           statusCode: statusCode,
           endpoint: endpoint,
         ),
@@ -62,15 +53,28 @@ class GlobalErrorInterceptor extends Interceptor {
     handler.next(err);
   }
 
-  String _messageFrom(DioException err) {
-    final data = err.response?.data;
-    if (data is Map<String, dynamic>) {
-      final message = data['message'];
-      if (message is String && message.isNotEmpty) {
-        return message;
-      }
+  Future<void> _report(
+    DioException err, {
+    required String endpoint,
+    required int? statusCode,
+  }) async {
+    try {
+      await _errorReporter.captureException(
+        err,
+        stackTrace: err.stackTrace,
+        context: {
+          'endpoint': endpoint,
+          'method': err.requestOptions.method,
+          'statusCode': statusCode,
+        },
+      );
+    } catch (_) {
+      // Reporting must never affect the request result.
     }
-
-    return err.message ?? 'Something went wrong. Please try again.';
   }
+
+  bool _carriedCredentials(RequestOptions options) => options.headers.keys.any(
+    (key) =>
+        key.toLowerCase() == ApiConstants.authorizationHeader.toLowerCase(),
+  );
 }

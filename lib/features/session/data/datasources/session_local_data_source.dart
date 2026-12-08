@@ -1,13 +1,14 @@
 import 'dart:convert';
 import 'package:riverpod_standard/core/constants/storage_keys.dart';
 import 'package:riverpod_standard/core/errors/exceptions.dart';
+import 'package:riverpod_standard/core/errors/failure_code.dart';
 import 'package:riverpod_standard/core/storage/secure_storage_service.dart';
 import 'package:riverpod_standard/features/session/data/models/user_model.dart';
 
 abstract class SessionLocalDataSource {
   String get storageKey;
 
-  /// Throws [AppException] when no user is stored.
+  /// Throws [AppException] when no valid user is stored.
   Future<UserModel> fetchUser();
   Future<bool> saveUser(UserModel user);
   Future<bool> deleteUser();
@@ -31,7 +32,18 @@ class SessionLocalDataSourceImpl extends SessionLocalDataSource {
         message: 'User not found',
       );
     }
-    return UserModel.fromJson(jsonDecode(data) as Map<String, dynamic>);
+    try {
+      return UserModel.fromJson(jsonDecode(data) as Map<String, dynamic>);
+    } on Object {
+      // Corrupt stored value: drop it so the user is treated as logged out
+      // instead of failing on every launch.
+      await storageService.delete(storageKey);
+      throw AppException(
+        identifier: 'SessionLocalDataSourceImpl',
+        code: FailureCode.cache,
+        message: 'Stored session is invalid',
+      );
+    }
   }
 
   @override
@@ -41,7 +53,14 @@ class SessionLocalDataSourceImpl extends SessionLocalDataSource {
   }
 
   @override
-  Future<bool> hasUser() async => await storageService.read(storageKey) != null;
+  Future<bool> hasUser() async {
+    try {
+      await fetchUser();
+      return true;
+    } on AppException {
+      return false;
+    }
+  }
 
   @override
   Future<bool> saveUser(UserModel user) async {

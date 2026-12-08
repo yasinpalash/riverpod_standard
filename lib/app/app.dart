@@ -20,6 +20,10 @@ class MyApp extends ConsumerStatefulWidget {
 
 class _MyAppState extends ConsumerState<MyApp> {
   final AppRouter _appRouter = AppRouter();
+  // MyApp's context sits above MaterialApp, so it cannot look up a
+  // ScaffoldMessenger; the key reaches the one MaterialApp creates.
+  final GlobalKey<ScaffoldMessengerState> _messengerKey =
+      GlobalKey<ScaffoldMessengerState>();
 
   @override
   Widget build(BuildContext context) {
@@ -36,10 +40,10 @@ class _MyAppState extends ConsumerState<MyApp> {
         case NetworkEventType.unauthorized:
           unawaited(ref.read(logoutProvider)());
           unawaited(_appRouter.replaceAll([const LoginRoute()]));
-          _showSnackBar(context, event.message);
+          _showSnackBar(event.message);
           break;
         case NetworkEventType.serverError:
-          _showSnackBar(context, event.message);
+          _showSnackBar(event.message);
           break;
       }
     });
@@ -49,6 +53,7 @@ class _MyAppState extends ConsumerState<MyApp> {
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
       themeMode: themeMode,
+      scaffoldMessengerKey: _messengerKey,
       routerConfig: _appRouter.config(),
       debugShowCheckedModeBanner: !appConfig.isProd,
       builder: (context, child) {
@@ -62,14 +67,10 @@ class _MyAppState extends ConsumerState<MyApp> {
     );
   }
 
-  void _showSnackBar(BuildContext context, String message) {
+  void _showSnackBar(String message) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!context.mounted) {
-        return;
-      }
-
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
+      _messengerKey.currentState
+        ?..hideCurrentSnackBar()
         ..showSnackBar(SnackBar(content: Text(message)));
     });
   }

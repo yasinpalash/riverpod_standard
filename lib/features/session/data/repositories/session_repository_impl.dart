@@ -11,8 +11,9 @@ class SessionRepositoryImpl implements SessionRepository {
   final SessionLocalDataSource _dataSource;
 
   @override
-  ResultFuture<User> fetchUser() =>
-      ExceptionMapper.guard(() async => (await _dataSource.fetchUser()).toEntity());
+  ResultFuture<User> fetchUser() => ExceptionMapper.guard(
+    () async => (await _dataSource.fetchUser()).toEntity(),
+  );
 
   @override
   ResultFuture<void> saveUser(User user) => ExceptionMapper.guard(() async {
@@ -21,10 +22,9 @@ class SessionRepositoryImpl implements SessionRepository {
   });
 
   @override
-  ResultFuture<void> deleteUser() =>
-      ExceptionMapper.guard(() async {
-        await _dataSource.deleteUser();
-      });
+  ResultFuture<void> deleteUser() => ExceptionMapper.guard(() async {
+    await _dataSource.deleteUser();
+  });
 
   @override
   ResultFuture<bool> hasUser() => ExceptionMapper.guard(_dataSource.hasUser);

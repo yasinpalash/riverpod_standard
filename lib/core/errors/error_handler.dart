@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:dio/dio.dart';
 import 'package:riverpod_standard/core/errors/exceptions.dart';
 import 'package:riverpod_standard/core/errors/failure_code.dart';
@@ -23,12 +21,14 @@ mixin ErrorHandler {
       );
       return Right(parsed);
     } catch (e, stackTrace) {
-      AppLogger.error(
-        'Network request failed at $endpoint',
-        error: e,
+      final exception = _toException(e, endpoint);
+      // Summary only: the raw exception can carry URLs and request data.
+      AppLogger.warning(
+        'Request failed at $endpoint (${exception.code.name}, '
+        'status ${exception.statusCode})',
         stackTrace: stackTrace,
       );
-      return Left(_toException(e, endpoint));
+      return Left(exception);
     }
   }
 
@@ -39,12 +39,6 @@ mixin ErrorHandler {
         statusCode: e.statusCode,
         identifier: '${e.identifier}\nat $endpoint',
         code: e.code,
-      );
-    }
-    if (e is SocketException) {
-      return AppException(
-        code: FailureCode.noConnection,
-        identifier: 'SocketException ${e.message}\nat $endpoint',
       );
     }
     if (e is DioException) {

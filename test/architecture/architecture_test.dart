@@ -10,10 +10,7 @@ void main() {
     if (entity is! File || !entity.path.endsWith('.dart')) continue;
     if (RegExp(r'\.(g|freezed|gr)\.dart$').hasMatch(entity.path)) continue;
     imports[entity.path] =
-        entity
-            .readAsLinesSync()
-            .where((l) => l.startsWith('import '))
-            .toList();
+        entity.readAsLinesSync().where((l) => l.startsWith('import ')).toList();
   }
 
   List<String> violations({
@@ -67,8 +64,7 @@ void main() {
       final found = violations(
         appliesTo:
             (p) =>
-                p.startsWith('lib/core/') &&
-                !p.startsWith('lib/core/routes/'),
+                p.startsWith('lib/core/') && !p.startsWith('lib/core/routes/'),
         forbidden: (l) => l.contains('features/'),
       );
       expect(found, isEmpty, reason: found.join('\n'));

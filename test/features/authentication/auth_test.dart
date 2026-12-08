@@ -42,19 +42,23 @@ void main() {
     addTearDown(container.dispose);
   });
 
-  Future<void> login() => container
-      .read(authStateNotifierProvider.notifier)
-      .login('emily', 'pw');
+  Future<void> login() =>
+      container.read(authStateNotifierProvider.notifier).login('emily', 'pw');
 
   test('succeeds and saves the user', () async {
     when(
       () => auth.loginUser(username: 'emily', password: 'pw'),
     ).thenAnswer((_) async => const Right(user));
-    when(() => session.saveUser(user)).thenAnswer((_) async => const Right(null));
+    when(
+      () => session.saveUser(user),
+    ).thenAnswer((_) async => const Right(null));
 
     await login();
 
-    expect(container.read(authStateNotifierProvider), const AuthState.success());
+    expect(
+      container.read(authStateNotifierProvider),
+      const AuthState.success(),
+    );
     verify(() => session.saveUser(user)).called(1);
   });
 
@@ -76,7 +80,9 @@ void main() {
     when(
       () => auth.loginUser(username: 'emily', password: 'pw'),
     ).thenAnswer((_) async => const Right(user));
-    when(() => session.saveUser(user)).thenAnswer((_) async => const Left(failure));
+    when(
+      () => session.saveUser(user),
+    ).thenAnswer((_) async => const Left(failure));
 
     await login();
 

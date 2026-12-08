@@ -15,7 +15,11 @@ void main() {
     test('maps AppException to Failure', () async {
       final result = await ExceptionMapper.guard<int>(
         () async =>
-            throw AppException(message: 'boom', statusCode: 500, identifier: 'x'),
+            throw AppException(
+              message: 'boom',
+              statusCode: 500,
+              identifier: 'x',
+            ),
       );
       expect(
         result.fold((f) => f, (_) => null),

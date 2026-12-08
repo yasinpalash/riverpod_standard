@@ -5,6 +5,9 @@ enum FailureCode {
   unauthorized,
   forbidden,
   notFound,
+  conflict,
+  validation,
+  rateLimited,
   timeout,
   server,
   noConnection,
@@ -21,6 +24,9 @@ enum FailureCode {
       403 => FailureCode.forbidden,
       404 => FailureCode.notFound,
       408 => FailureCode.timeout,
+      409 => FailureCode.conflict,
+      422 => FailureCode.validation,
+      429 => FailureCode.rateLimited,
       _ => FailureCode.unknown,
     };
   }

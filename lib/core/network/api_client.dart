@@ -1,6 +1,5 @@
 import 'package:dio/dio.dart';
 import 'package:riverpod_standard/core/constants/api_constants.dart';
-import 'package:riverpod_standard/core/constants/app_constants.dart';
 import 'package:riverpod_standard/core/errors/error_handler.dart';
 import 'package:riverpod_standard/core/errors/exceptions.dart';
 import 'package:riverpod_standard/core/monitoring/error_reporter.dart';
@@ -34,8 +33,6 @@ class ApiClient with ErrorHandler implements ApiService {
       receiveTimeout: receiveTimeout,
     );
 
-    if (AppConstants.isTestMode) return;
-
     if (connectivityService != null) {
       this.dio.interceptors.add(ConnectivityInterceptor(connectivityService));
     }
@@ -65,13 +62,6 @@ class ApiClient with ErrorHandler implements ApiService {
     ApiConstants.acceptHeader: ApiConstants.jsonMimeType,
     ApiConstants.contentTypeHeader: ApiConstants.jsonMimeType,
   };
-
-  @override
-  Map<String, dynamic>? updateHeader(Map<String, dynamic> data) {
-    final header = {...headers, ...data};
-    dio.options.headers = header;
-    return header;
-  }
 
   @override
   Future<Either<AppException, T>> get<T>(

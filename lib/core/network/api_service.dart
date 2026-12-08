@@ -7,7 +7,6 @@ typedef ApiProgressCallback = void Function(int count, int total);
 abstract class ApiService {
   String get baseUrl;
   Map<String, Object> get headers;
-  Map<String, dynamic>? updateHeader(Map<String, dynamic> data);
 
   Future<Either<AppException, T>> get<T>(
     String endpoint, {

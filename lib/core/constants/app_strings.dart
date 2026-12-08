@@ -18,6 +18,11 @@ class AppStrings {
       'Your session has expired. Please login again.';
   static const String accessDenied = 'You do not have access to this resource';
   static const String notFoundError = 'The requested item was not found';
+  static const String conflictError =
+      'This item was changed elsewhere. Refresh and try again.';
+  static const String validationError = 'Please check the entered details';
+  static const String rateLimitedError =
+      'Too many requests. Please wait a moment and try again.';
   static const String requestTimedOut = 'The request timed out. Try again.';
   static const String serverError = 'Server error. Please try again later.';
   static const String unableToSaveSession = 'Unable to save your session';

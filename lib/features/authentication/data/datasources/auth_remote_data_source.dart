@@ -21,12 +21,12 @@ class LoginUserRemoteDataSource implements LoginUserDataSource {
     required String username,
     required String password,
   }) async {
-    final user = (await networkService.post(
-      ApiConstants.authLogin,
-      data: {'username': username, 'password': password},
-      parser: (json) => AuthUserModel.fromJson(coerceJsonMap(json)),
-    )).getOrThrow();
-    networkService.updateHeader({ApiConstants.authorizationHeader: user.token});
+    final user =
+        (await networkService.post(
+          ApiConstants.authLogin,
+          data: {'username': username, 'password': password},
+          parser: (json) => AuthUserModel.fromJson(coerceJsonMap(json)),
+        )).getOrThrow();
     return user;
   }
 }

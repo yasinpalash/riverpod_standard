@@ -23,7 +23,10 @@ void main() {
   });
 
   test('leaves non-sensitive text untouched', () {
-    expect(LogRedactor.redact('GET /products?limit=20'), 'GET /products?limit=20');
+    expect(
+      LogRedactor.redact('GET /products?limit=20'),
+      'GET /products?limit=20',
+    );
   });
 
   test('truncates long payloads', () {

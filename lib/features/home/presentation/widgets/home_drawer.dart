@@ -26,15 +26,22 @@ class HomeDrawer extends ConsumerWidget {
                 color: Theme.of(context).colorScheme.surface,
               ),
               accountName: Text(
-                '${currentUser?.firstName}',
+                currentUser?.firstName ?? '',
                 style: Theme.of(context).textTheme.displaySmall,
               ),
               accountEmail: Text(
-                '${currentUser?.email}',
+                currentUser?.email ?? '',
                 style: Theme.of(context).textTheme.bodyLarge,
               ),
               currentAccountPicture: CircleAvatar(
-                backgroundImage: NetworkImage('${currentUser?.image}'),
+                backgroundImage:
+                    (currentUser?.image.isNotEmpty ?? false)
+                        ? NetworkImage(currentUser!.image)
+                        : null,
+                child:
+                    (currentUser?.image.isNotEmpty ?? false)
+                        ? null
+                        : const Icon(Icons.person),
               ),
               otherAccountsPictures: [
                 InkWell(

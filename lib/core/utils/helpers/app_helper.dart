@@ -1,4 +1,3 @@
-
 class AppHelper {
   AppHelper._();
 
@@ -17,5 +16,4 @@ class AppHelper {
     }
     return trimmedValue;
   }
-
 }

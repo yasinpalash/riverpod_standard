@@ -17,6 +17,7 @@ class HomeState extends Equatable {
   final int total;
   final bool hasData;
   final HomeConcreteState state;
+
   /// Last failure, or `null`. The widget maps it to text via `userMessage`.
   final Failure? failure;
   final bool isLoading;

@@ -8,6 +8,7 @@ class AuthNotifier extends Notifier<AuthState> {
   AuthState build() => const AuthState.initial();
 
   Future<void> login(String username, String password) async {
+    if (state is AuthLoading) return;
     state = const AuthState.loading();
     final result = await ref.read(loginUserProvider)(
       LoginParams(username: username, password: password),

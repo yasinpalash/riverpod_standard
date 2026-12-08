@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:auto_route/auto_route.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_standard/core/constants/app_strings.dart';
@@ -25,11 +26,12 @@ class LoginScreen extends ConsumerStatefulWidget {
 
 class _LoginScreenState extends ConsumerState<LoginScreen> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+  // Demo credentials are pre-filled in debug builds only.
   final TextEditingController usernameController = TextEditingController(
-    text: 'emilys',
+    text: kDebugMode ? 'emilys' : '',
   );
   final TextEditingController passwordController = TextEditingController(
-    text: 'emilyspass',
+    text: kDebugMode ? 'emilyspass' : '',
   );
 
   @override
@@ -153,9 +155,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             ),
                           ),
                           const SizedBox(height: 12),
-                          loginButton(
-                            isLoading: state is AuthLoading,
-                          ),
+                          loginButton(isLoading: state is AuthLoading),
                         ],
                       ),
                     ),
@@ -190,7 +190,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         .read(authStateNotifierProvider.notifier)
         .login(
           AppHelper.normalizeWhitespace(usernameController.text),
-          passwordController.text.trim(),
+          passwordController.text,
         );
   }
 }
