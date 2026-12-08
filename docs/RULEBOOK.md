@@ -3,7 +3,8 @@
 > Canonical engineering rules for **riverpod_standard**.  
 > How-to tutorials live in **[GUIDELINE.md](./GUIDELINE.md)**.  
 > Architecture, diagrams and session flow live in **[PROJECT_OVERVIEW.md](./PROJECT_OVERVIEW.md)**.  
-> Run instructions live in **[README.md](../README.md)**.
+> Run instructions live in **[README.md](../README.md)**.  
+> Goals, invariants and project-level done: **[ARCHITECTURE_TARGET.md](./ARCHITECTURE_TARGET.md)**.
 
 **Reference feature:** `lib/features/home/` (API list + search + pagination) and
 `lib/features/authentication/` + `lib/features/session/` (login + session).  
@@ -301,7 +302,7 @@ MUST NOT:
 
 ## 13. Definition of done
 
-A change is done when:
+A change is done when (project-level checklist: [ARCHITECTURE_TARGET.md §9](./ARCHITECTURE_TARGET.md)):
 
 - Layer boundaries are respected (`test/architecture` green)
 - Datasources throw, repositories return `Failure`s

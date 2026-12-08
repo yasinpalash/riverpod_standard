@@ -15,7 +15,7 @@ Demo backend: [dummyjson.com](https://dummyjson.com) (login + product list/searc
 | Logout, light/dark/system theme | Live |
 | 401 handling (single logout + snackbar), retry of idempotent requests | Live |
 | Dev / staging / prod flavors (Android native) | Live |
-| Token refresh, localization (en/bn), iOS native flavors | Not built (see [docs/ROADMAP.md](docs/ROADMAP.md)) |
+| Token refresh, localization (en/bn), iOS native flavors | Not built (see RULEBOOK §14 Known gaps) |
 
 This is a foundation: add real product features by following the rulebook and guideline.
 
@@ -41,7 +41,7 @@ This is a foundation: add real product features by following the rulebook and gu
 | [docs/PROJECT_OVERVIEW.md](docs/PROJECT_OVERVIEW.md) | What the app does, architecture diagrams, folder map, request/session flows |
 | [docs/RULEBOOK.md](docs/RULEBOOK.md) | The non-negotiable rules (enforced by tests/CI) |
 | [docs/GUIDELINE.md](docs/GUIDELINE.md) | Conventions, how to add a feature, testing, Git, troubleshooting |
-| [CLAUDE.md](CLAUDE.md) | Short brief for AI coding assistants |
+| [docs/ARCHITECTURE_TARGET.md](docs/ARCHITECTURE_TARGET.md) | Goals, invariants and their tests, workstreams, open decisions, project-level done |
 
 ## Quick start
 

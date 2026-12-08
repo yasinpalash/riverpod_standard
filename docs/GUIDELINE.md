@@ -4,6 +4,7 @@ This guide is for developers joining this Flutter project.
 
 - Project overview, diagrams, session flow: **[PROJECT_OVERVIEW.md](./PROJECT_OVERVIEW.md)**
 - Mandatory rules (compact): **[RULEBOOK.md](./RULEBOOK.md)**
+- Goals and invariants: **[ARCHITECTURE_TARGET.md](./ARCHITECTURE_TARGET.md)**
 - Run commands: **[README.md](../README.md)**
 - This file: **how to implement** features with examples
 
@@ -146,6 +147,28 @@ Read the full diagrams in [PROJECT_OVERVIEW.md](./PROJECT_OVERVIEW.md).
 
 There is no offline/outbox mode in this template (online-only). If you need
 offline, design it first and update the rulebook (see Known gaps).
+
+Quick decision tree:
+
+```text
+Does the feature talk to the API?
+  YES -> API feature (domain + data + di + presentation)
+  NO  -> Does it persist data on the device?
+           YES -> Local storage feature (same layers, local datasource)
+           NO  -> UI-only feature (presentation only)
+```
+
+Where to look next:
+
+| Topic | Path |
+|---|---|
+| API feature example | `lib/features/home/` |
+| Login and session example | `lib/features/authentication/`, `lib/features/session/` |
+| Routes | `lib/core/routes/app_route.dart` |
+| Errors and messages | `lib/core/errors/` |
+| Dio client and interceptors | `lib/core/network/` |
+| Feature wiring | `lib/features/<feature>/di/` |
+| Rules / goals | `docs/RULEBOOK.md`, `docs/ARCHITECTURE_TARGET.md` |
 
 ---
 

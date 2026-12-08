@@ -1,4 +1,8 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:auto_route/auto_route.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:riverpod_standard/core/constants/app_strings.dart';
 import 'package:riverpod_standard/core/routes/app_route.dart';
 
 void main() {
@@ -8,5 +12,21 @@ void main() {
 
   test('everyone else goes to Login', () {
     expect(initialRouteFor(isLoggedIn: false), isA<LoginRoute>());
+  });
+
+  testWidgets('unknown path shows the not-found screen', (tester) async {
+    final router = AppRouter();
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp.router(
+          routerConfig: router.config(
+            deepLinkBuilder: (_) => const DeepLink.path('/does-not-exist'),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppStrings.pageNotFound), findsOneWidget);
   });
 }

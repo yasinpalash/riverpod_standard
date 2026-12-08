@@ -1,4 +1,5 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:riverpod_standard/core/widgets/not_found_screen.dart';
 import 'package:riverpod_standard/features/authentication/presentation/screens/login_screen.dart';
 import 'package:riverpod_standard/features/home/presentation/screens/home_screen.dart';
 import 'package:riverpod_standard/features/splash/presentation/screens/splash_screen.dart';
@@ -18,5 +19,7 @@ class AppRouter extends RootStackRouter {
     AutoRoute(page: SplashRoute.page, initial: true),
     AutoRoute(page: LoginRoute.page),
     AutoRoute(page: HomeRoute.page),
+    // Must stay last: catches every unknown path.
+    AutoRoute(path: '*', page: NotFoundRoute.page),
   ];
 }
