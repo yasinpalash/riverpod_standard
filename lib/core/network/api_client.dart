@@ -10,6 +10,7 @@ import 'package:riverpod_standard/core/network/interceptors/auth_interceptor.dar
 import 'package:riverpod_standard/core/network/interceptors/connectivity_interceptor.dart';
 import 'package:riverpod_standard/core/network/interceptors/global_error_interceptor.dart';
 import 'package:riverpod_standard/core/network/interceptors/redacted_log_interceptor.dart';
+import 'package:riverpod_standard/core/network/interceptors/retry_interceptor.dart';
 import 'package:riverpod_standard/core/result/either.dart';
 import 'package:riverpod_standard/core/services/connectivity_service.dart';
 import 'package:riverpod_standard/core/storage/secure_storage_service.dart';
@@ -39,6 +40,7 @@ class ApiClient with ErrorHandler implements ApiService {
     if (storageService != null) {
       this.dio.interceptors.add(AuthInterceptor(storageService));
     }
+    this.dio.interceptors.add(RetryInterceptor(dio: this.dio));
     if (networkEventBus != null && errorReporter != null) {
       this.dio.interceptors.add(
         GlobalErrorInterceptor(

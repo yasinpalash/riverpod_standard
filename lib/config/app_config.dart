@@ -21,6 +21,23 @@ class AppConfig {
   bool get isStaging => environment == AppEnvironment.staging;
   bool get isProd => environment == AppEnvironment.prod;
 
+  /// Returns a copy with build-time overrides applied (empty = keep default).
+  /// Values come from `--dart-define-from-file=env/<flavor>.json`.
+  AppConfig applyOverrides({String baseUrl = '', String appName = ''}) =>
+      AppConfig(
+        environment: environment,
+        appName: appName.trim().isEmpty ? this.appName : appName.trim(),
+        baseUrl: baseUrl.trim().isEmpty ? this.baseUrl : baseUrl.trim(),
+        enableLogging: enableLogging,
+        connectTimeout: connectTimeout,
+        receiveTimeout: receiveTimeout,
+      );
+
+  /// Hosts that are never a real production backend.
+  static final RegExp _placeholderHost = RegExp(
+    r'(^|\.)(localhost|example\.(com|org|net)|invalid|test|local)$|^127\.|^10\.0\.2\.2$|^0\.0\.0\.0$',
+  );
+
   void validate() {
     if (appName.trim().isEmpty) {
       throw StateError('appName cannot be empty');
@@ -32,6 +49,15 @@ class AppConfig {
         !uri.hasScheme ||
         !uri.hasAuthority) {
       throw StateError('Invalid baseUrl: $baseUrl');
+    }
+
+    if (isProd) {
+      if (uri.scheme != 'https') {
+        throw StateError('Production baseUrl must use https: $baseUrl');
+      }
+      if (_placeholderHost.hasMatch(uri.host)) {
+        throw StateError('Production baseUrl is a placeholder: $baseUrl');
+      }
     }
 
     if (connectTimeout <= Duration.zero) {
@@ -56,7 +82,7 @@ const AppConfig devConfig = AppConfig(
 const AppConfig stagingConfig = AppConfig(
   environment: AppEnvironment.staging,
   appName: 'Riverpod Standard Staging',
-  baseUrl: 'https://dummyjson-stage.com',
+  baseUrl: 'https://dummyjson.com', // demo backend; set env/staging.json
   enableLogging: true,
   connectTimeout: Duration(seconds: 20),
   receiveTimeout: Duration(seconds: 20),

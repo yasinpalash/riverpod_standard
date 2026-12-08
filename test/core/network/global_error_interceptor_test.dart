@@ -6,6 +6,8 @@ import 'package:riverpod_standard/core/monitoring/error_reporter.dart';
 import 'package:riverpod_standard/core/network/events/network_event.dart';
 import 'package:riverpod_standard/core/network/events/network_event_bus.dart';
 import 'package:riverpod_standard/core/network/interceptors/global_error_interceptor.dart';
+import 'package:riverpod_standard/core/network/request_extras.dart';
+import 'package:riverpod_standard/core/network/request_failure.dart';
 
 /// Dio completes the handler with the error; consume it so it is not reported
 /// as unhandled.
@@ -85,4 +87,58 @@ void main() {
     );
     expect(events.single.type, NetworkEventType.unauthorized);
   });
+
+  test('concurrent 401s announce the session expiry once', () async {
+    final interceptor = build();
+    final err = error(401, headers: {'Authorization': 'Bearer t'});
+    await run(interceptor, err);
+    await run(interceptor, err);
+    expect(events, hasLength(1));
+  });
+
+  test('a later successful response re-arms the expiry announcement', () async {
+    final interceptor = build();
+    final err = error(401, headers: {'Authorization': 'Bearer t'});
+    await run(interceptor, err);
+    interceptor.onResponse(
+      Response<dynamic>(requestOptions: err.requestOptions, statusCode: 200),
+      ResponseInterceptorHandler(),
+    );
+    await run(interceptor, err);
+    expect(events, hasLength(2));
+  });
+
+  test('errors of a pending retry are not reported', () async {
+    final err = error(503)
+      ..requestOptions.extra[RequestExtras.deferErrorHandling] = true;
+    await run(build(), err);
+    expect(events, isEmpty);
+  });
+
+  test(
+    'the reporter gets a sanitized failure, never headers or body',
+    () async {
+      final reporter = _CaptureReporter();
+      await run(
+        build(reporter),
+        error(401, headers: {'Authorization': 'Bearer secret-token'}),
+      );
+
+      final reported = reporter.errors.single;
+      expect(reported, isA<RequestFailure>());
+      expect('$reported', isNot(contains('secret-token')));
+      expect('$reported', contains('401'));
+    },
+  );
+}
+
+class _CaptureReporter implements ErrorReporter {
+  final List<Object> errors = [];
+
+  @override
+  Future<void> captureException(
+    Object error, {
+    StackTrace? stackTrace,
+    Map<String, Object?> context = const {},
+  }) async => errors.add(error);
 }

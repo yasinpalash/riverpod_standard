@@ -21,5 +21,55 @@ void main() {
       expect(prodConfig.environment, AppEnvironment.prod);
       expect(prodConfig.enableLogging, isFalse);
     });
+
+    group('production guard', () {
+      AppConfig prodWith(String url) => prodConfig.applyOverrides(baseUrl: url);
+
+      test('rejects http', () {
+        expect(
+          () => prodWith('http://api.company.com').validate(),
+          throwsStateError,
+        );
+      });
+
+      test('rejects placeholder and local hosts', () {
+        for (final url in [
+          'https://localhost',
+          'https://example.com',
+          'https://10.0.2.2',
+          'https://127.0.0.1',
+          'https://api.test',
+        ]) {
+          expect(() => prodWith(url).validate(), throwsStateError, reason: url);
+        }
+      });
+
+      test('accepts a real https host', () {
+        expect(
+          () => prodWith('https://api.company.com').validate(),
+          returnsNormally,
+        );
+      });
+
+      test('the same placeholders are fine outside prod', () {
+        expect(
+          () =>
+              devConfig
+                  .applyOverrides(baseUrl: 'http://10.0.2.2:3000')
+                  .validate(),
+          returnsNormally,
+        );
+      });
+    });
+
+    test('overrides replace values; empty keeps the default', () {
+      final c = devConfig.applyOverrides(
+        baseUrl: 'https://api.x.com',
+        appName: ' My App ',
+      );
+      expect(c.baseUrl, 'https://api.x.com');
+      expect(c.appName, 'My App');
+      expect(devConfig.applyOverrides().baseUrl, devConfig.baseUrl);
+    });
   });
 }

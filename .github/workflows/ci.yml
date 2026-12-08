@@ -21,6 +21,8 @@ jobs:
       - run: dart format --output=none --set-exit-if-changed lib test
       - run: flutter analyze --fatal-infos
       - run: flutter test --coverage
+      - name: Coverage threshold
+        run: bash scripts/check_coverage.sh 55
       - uses: actions/upload-artifact@v4
         with:
           name: coverage

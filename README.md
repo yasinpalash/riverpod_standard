@@ -40,6 +40,7 @@ flutter run -t lib/flavors/main_dev.dart                   # or main_staging / m
 | Task | Command |
 |---|---|
 | All commands | `make help` |
+| Local env overrides | `make env-init`, then edit `env/*.json` (`BASE_URL`, `APP_NAME`) |
 | Analyze | `flutter analyze` |
 | Format | `dart format lib test` |
 | Test | `flutter test` |

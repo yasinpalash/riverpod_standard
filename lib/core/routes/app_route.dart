@@ -5,6 +5,10 @@ import 'package:riverpod_standard/features/splash/presentation/screens/splash_sc
 
 part 'app_route.gr.dart';
 
+/// Where the app goes after the splash check. Pure, so it is unit-tested.
+PageRouteInfo initialRouteFor({required bool isLoggedIn}) =>
+    isLoggedIn ? const HomeRoute() : const LoginRoute();
+
 @AutoRouterConfig(replaceInRouteName: 'Screen,Route')
 class AppRouter extends RootStackRouter {
   @override

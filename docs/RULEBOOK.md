@@ -82,6 +82,12 @@ Cross-feature work goes through the other feature's **domain**, its public
 **presentation provider** (`logoutProvider`, `currentUserProvider`) or
 navigation. A feature MUST NOT import another feature's `data/`.
 
+Also **[enforced]** by `test/architecture`: only a feature's own `data/` and
+`di/` import its `data/`; `presentation/` never imports `dio` or
+`core/network`; `core/` never uses `dart:io` (keeps web builds working); `shared/`
+knows no feature; `app/` sees only `presentation/providers`; `lib/` uses
+package imports only; `domain/` never imports `material_ui`.
+
 ---
 
 ## 2. DI and state
@@ -94,7 +100,7 @@ navigation. A feature MUST NOT import another feature's `data/`.
 - Sealed Freezed unions for state with distinct cases (`AuthState`); a flat
   immutable class with `copyWith` for list state (`HomeState`).
 - State MUST NOT hold UI strings, API constants or tokens. It carries
-  enums/flags; the widget chooses text. A domain `Failure.message` MAY be shown.
+  enums/flags; the widget chooses text via `failure.userMessage`.
 - Widgets MUST NOT call APIs, datasources or repositories.
 - MUST NOT use `setState` for feature business state (local ephemeral UI state
   such as a text controller is fine).
@@ -113,14 +119,28 @@ navigation. A feature MUST NOT import another feature's `data/`.
   `SocketException`; they only see `Failure`.
 - `Failure` carries a typed `FailureCode` (enum) plus optional `serverMessage`; it has
   no dependency on exceptions. Mapping lives in `ExceptionMapper` (and Dio →
-  code mapping in `ErrorHandler`) only. Magic status numbers are prohibited.
+  code mapping in `ErrorHandler`) only. HTTP status numbers become a
+  `FailureCode` in `HttpStatusMapper` and nowhere else.
 - State holds the `Failure` (not a message string). Widgets show
-  `failure.userMessage` (`core/errors/failure_messages.dart`), which prefers the
-  backend message for client/server errors and otherwise a code-based string.
+  `failure.userMessage` (`core/errors/failure_messages.dart`), which is chosen
+  **only by `FailureCode`**. Backend text is never shown to users. A rejected
+  login (400/401) becomes `FailureCode.invalidCredentials` in the auth repository.
 - Stale responses MUST be dropped: a Notifier that can be reset or re-queried
   keeps a generation counter (see `HomeNotifier`).
 - 401 handling is global (`GlobalErrorInterceptor` → `NetworkEventBus` →
   logout + redirect in `app/app.dart`); features MUST NOT handle it themselves.
+  Only a 401 on a request that **carried a token** means "session expired"
+  (a wrong password at login is a normal failure), and it is announced once
+  until a request succeeds again.
+- Only `AuthInterceptor` sets `Authorization`; MUST NOT set it by hand or keep a
+  token in a Dio default header (it goes stale after logout).
+- `RetryInterceptor` retries only idempotent requests (GET/HEAD/PUT/DELETE/
+  OPTIONS) on timeouts, connection errors and 502/503/504. A new interceptor that
+  re-sends requests MUST NOT retry POST. Opt out per request with
+  `RequestExtras.disableRetry`.
+- Snackbars from outside the widget tree use the `scaffoldMessengerKey` in
+  `app/app.dart`; MyApp's own `context` sits above `MaterialApp` and cannot find
+  a `ScaffoldMessenger`.
 - Timeouts and base URLs live in `AppConfig`.
 - MUST NOT invent production endpoints or payload fields.
 - MUST NOT hardcode secrets or environment base URLs in feature code.
@@ -158,7 +178,8 @@ Only the `session` feature reads/writes the stored user; other features use
 - Login is one use case: `LoginUser` authenticates **and** saves the session.
 - `AuthInterceptor` adds `Authorization: Bearer <token>` to every request; new
   API calls need no token code.
-- App start routes by `HasSession` (Splash). Logout clears secure storage via
+- App start routes by `HasSession` (Splash) as soon as the check finishes (no
+  fixed delay); the decision is the pure `initialRouteFor` in `core/routes`. Logout clears secure storage via
   `DeleteSession` and resets the router to Login.
 - Session expiry (HTTP 401) follows the global flow in §3.
 
@@ -167,12 +188,18 @@ Only the `session` feature reads/writes the stored user; other features use
 ## 7. Config, flavors, security, logging
 
 - Flavor entry points: `lib/flavors/main_{dev,staging,prod}.dart` → `bootstrap(config)`.
-- `AppConfig.validate()` runs at startup and MUST stay strict.
+- `BASE_URL` and `APP_NAME` can be overridden per build with
+  `--dart-define-from-file=env/<flavor>.json` (`make env-init`; `env/*.json` is
+  gitignored, `env/*.example.json` is committed).
+- `AppConfig.validate()` runs at startup and MUST stay strict. In prod it
+  requires `https` and rejects placeholder/local hosts.
 - MUST NOT enable request/response body logging in prod (`enableLogging` is
   `false` in `prodConfig`); treat staging logs as sensitive.
 - MUST NOT commit secrets; use flavor config or CI secrets.
-- Provide a real `ErrorReporter` by overriding `errorReporterProvider`
-  (the default is a no-op).
+- Uncaught errors (`FlutterError.onError`, `PlatformDispatcher.onError`) go to
+  the `ErrorReporter` passed to `bootstrap` (default `LoggingErrorReporter`:
+  redacted log line). Plug in Sentry/Crashlytics there. Reporters MUST receive
+  sanitized errors (`RequestFailure`), never a raw `DioException` (headers, body).
 - Use `AppLogger`; MUST NOT use `print`.
 - Anything that may contain credentials is logged only through `LogRedactor`
   (`RedactedLogInterceptor` for Dio, the provider `Observers`). MUST NOT use
@@ -213,8 +240,10 @@ Before merge:
 ```bash
 dart format --output=none --set-exit-if-changed lib test
 flutter analyze --fatal-infos
-flutter test
+flutter test --coverage && bash scripts/check_coverage.sh 55
 ```
+
+(`make check` runs format, analyze and test.)
 
 - Every use case, repository impl and notifier SHOULD ship with a test.
 - Mock at the boundary (mocktail): repositories for use cases/notifiers,
@@ -222,7 +251,9 @@ flutter test
   overrides; never a real network or secure storage.
 - A bug fix includes a regression test.
 - `test/architecture` MUST stay green; never weaken it to pass a change.
-- Analysis is strict: `strict-casts`, `strict-raw-types`, `always_use_package_imports`.
+- Analysis is strict: `strict-casts`, `strict-raw-types`, `always_use_package_imports`,
+  `avoid_dynamic_calls`, `only_throw_errors`, `avoid_catching_errors`, `throw_in_finally`.
+- UI imports come from `package:material_ui/material_ui.dart` (Flutter 3.47+); `package:flutter/material.dart` is deprecated.
 
 ---
 
@@ -244,6 +275,10 @@ MUST NOT:
 - Store tokens or user PII in SharedPreferences, logs or state
 - Use `StateNotifier`, GetIt or global mutable DI
 - Hand-edit generated files
+- Use `dart:io` in `core/`
+- Retry non-idempotent requests, or set `Authorization` outside `AuthInterceptor`
+- Report or log a raw `DioException` (use `RequestFailure` / `LogRedactor`)
+- Use `late final` for values assigned in a Notifier's `build()` (it can re-run)
 - Hardcode secrets or environment URLs in feature code
 - Use `print` or leave dead code / empty placeholder files
 - Weaken `test/architecture` to make a change pass
@@ -281,14 +316,14 @@ A change is done when:
 
 | Area | Gap |
 |------|-----|
-| Staging URL | Placeholder in `app_config.dart`; set real values before shipping |
+| Backend URLs | Staging and prod point at the demo backend (`dummyjson.com`); set real values in `env/*.json` before shipping |
 | Offline / cache | No local database or offline strategy; online-only |
 | Localization | Strings in `AppStrings`; no l10n/ARB yet |
-| Token refresh | Only 401 → logout; no refresh-token flow |
-| Observability | `ErrorReporter` is a no-op; no crash/analytics adapter |
+| Token refresh | Only 401 → logout; no refresh-token flow (needs a backend refresh endpoint) |
+| Observability | `ErrorReporter` default only logs; no crash/analytics SDK adapter |
 | Accessibility | No semantics / text-scale tests |
-| Tests | New layers covered; widget and integration tests still missing |
-| Env config | Flavor values are Dart consts, not `--dart-define-from-file` |
+| Tests | Unit, widget (app shell, home) and architecture tests exist; no integration tests |
+| Platform | `material_ui` needs Flutter 3.47+; web build is not checked in CI |
 
 ---
 

@@ -16,6 +16,8 @@ class AppStrings {
   static const String badRequestError = 'The request could not be processed';
   static const String sessionExpired =
       'Your session has expired. Please login again.';
+  static const String invalidCredentials = 'Incorrect username or password';
+  static const String splashLoading = 'Loading...';
   static const String accessDenied = 'You do not have access to this resource';
   static const String notFoundError = 'The requested item was not found';
   static const String conflictError =

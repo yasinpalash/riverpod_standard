@@ -28,3 +28,7 @@ linter:
     - use_super_parameters
     - directives_ordering
     - always_use_package_imports
+    - avoid_dynamic_calls
+    - only_throw_errors
+    - avoid_catching_errors
+    - throw_in_finally

@@ -65,6 +65,53 @@ void main() {
       expect(found, isEmpty, reason: found.join('\n'));
     });
 
+    test('only a feature\'s own data layer and di import its data layer', () {
+      final found = <String>[];
+      for (final e in imports.entries) {
+        final own = RegExp(
+          r'lib/features/([^/]+)/',
+        ).firstMatch(e.key)?.group(1);
+        final inOwnDataOrDi =
+            own != null &&
+            RegExp('lib/features/$own/(data|di)/').hasMatch(e.key);
+        if (inOwnDataOrDi) continue;
+        for (final line in e.value) {
+          if (RegExp(r'features/[^/]+/data/').hasMatch(line)) {
+            found.add('${e.key}: $line');
+          }
+        }
+      }
+      expect(found, isEmpty, reason: found.join('\n'));
+    });
+
+    test('presentation does not use the HTTP client directly', () {
+      final found = violations(
+        appliesTo: (p) => inLayer(p, 'presentation'),
+        forbidden:
+            (l) => l.contains('package:dio/') || l.contains('/core/network/'),
+      );
+      expect(found, isEmpty, reason: found.join('\n'));
+    });
+
+    test('shared/ knows no feature; app/ sees only presentation providers', () {
+      final shared = violations(
+        appliesTo: (p) => p.startsWith('lib/shared/'),
+        forbidden: (l) => l.contains('features/'),
+      );
+      final app = violations(
+        appliesTo: (p) => p.startsWith('lib/app/'),
+        forbidden:
+            (l) => RegExp(
+              r'features/[^/]+/(data|domain|di)/|features/[^/]+/presentation/(?!providers/)',
+            ).hasMatch(l),
+      );
+      expect(
+        [...shared, ...app],
+        isEmpty,
+        reason: [...shared, ...app].join('\n'),
+      );
+    });
+
     test('core does not use dart:io (keeps web builds working)', () {
       final found = violations(
         appliesTo: (p) => p.startsWith('lib/core/'),

@@ -33,7 +33,8 @@ and `lib/features/authentication/` + `lib/features/session/` (login, session).
 
 ### Prerequisites
 
-- Flutter stable **3.44+** / Dart **^3.7.2** (see `pubspec.yaml`)
+- Flutter stable **3.47+** (developed on 3.50.1) / Dart **^3.7.2** (see `pubspec.yaml`)
+- `make help` lists shortcuts for everything below
 - Android and/or iOS toolchain working (`flutter doctor`)
 - Apple Silicon: Rosetta is needed for `flutter test` with this Flutter
   install (`softwareupdate --install-rosetta`)
@@ -53,7 +54,10 @@ dart run build_runner build --delete-conflicting-outputs   # Freezed, JSON, rout
 | staging | `flutter run -t lib/flavors/main_staging.dart` |
 | prod | `flutter run -t lib/flavors/main_prod.dart` |
 
-Flavor values live in `lib/config/app_config.dart`.
+Flavor values live in `lib/config/app_config.dart`. To override `BASE_URL` or
+`APP_NAME` without editing code: `make env-init`, edit `env/<flavor>.json`, then
+`make dev` / `make staging` / `make prod` (they add `--dart-define-from-file`
+when the file exists). `env/*.json` is gitignored.
 
 ### Quality checks
 
@@ -62,7 +66,10 @@ dart format --output=none --set-exit-if-changed lib test
 flutter analyze --fatal-infos
 flutter test
 flutter test --coverage
+bash scripts/check_coverage.sh 55   # CI minimum line coverage
 ```
+
+`make check` runs format, analyze and test in one go.
 
 HTML coverage report (generated files excluded; needs `lcov`, on macOS
 `brew install lcov`):
@@ -84,7 +91,8 @@ fails if they drift.
 ### Where the app starts
 
 `lib/flavors/main_*.dart` → `bootstrap(config)` (`lib/app/bootstrap.dart`):
-validate config → apply system UI → `ProviderScope(overrides: appConfig,
+apply env overrides and validate config → install global error handlers →
+apply system UI → `ProviderScope(overrides: appConfig, errorReporter,
 observers)` → `MyApp` → router initial route `Splash`.
 
 ---
@@ -279,6 +287,9 @@ Never copy the token into state, logs or other storage.
 | Repository impl | Mock datasource; success → entity, thrown `AppException` → `Left(Failure)` |
 | DTO | `fromJson` + `toEntity` with edge values (int vs double, missing keys) |
 | Notifier | `ProviderContainer(overrides: [...])`, `container.listen` to keep it alive, await microtasks |
+| Interceptor | Real `Dio` + a scripted `HttpClientAdapter` (`test/core/network/retry_interceptor_test.dart`) |
+| Screen / app shell | `testWidgets` with `ProviderScope` overrides and fakes from `test/support/fakes.dart` (`home_screen_test.dart`, `app_test.dart`) |
+| autoDispose | `container.listen(...).close()` then `container.read(provider.exists)` is `false` |
 | Architecture | `test/architecture/architecture_test.dart` — do not edit to pass |
 
 Notifier test example (`test/features/authentication/auth_test.dart`):
@@ -331,7 +342,7 @@ verify(() => session.saveUser(user)).called(1);
 | Notifier calls a repository directly | Go through a use case |
 | Datasource returns `Either` | Throw; the repository maps to `Failure` |
 | Catching `DioException` in a notifier | Only handle `Failure` |
-| Showing `failure.serverMessage` / `identifier` directly | Use `failure.userMessage` |
+| Showing `failure.serverMessage` / `identifier` directly | Use `failure.userMessage` (chosen by code only) |
 | Async notifier applies a late response after reset | Capture a generation counter and drop stale results |
 | Logging bodies/headers directly | Go through `LogRedactor` |
 | Pagination math in the notifier | Put it in a domain entity/use case |
@@ -351,6 +362,8 @@ verify(() => session.saveUser(user)).called(1);
 | Missing `*.freezed.dart` / `*.g.dart` / `*.gr.dart` | Run build_runner |
 | Architecture test fails | You added a forbidden import; move code to the right layer |
 | Loop back to Login | Token expired/invalid; check secure storage and `AuthInterceptor` |
+| App refuses to start in prod | `AppConfig.validate()`: prod needs an `https` non-placeholder `BASE_URL` (see `env/prod.example.json`) |
+| `material_ui` / deprecated `material.dart` | Use Flutter 3.47+ and import `package:material_ui/material_ui.dart` |
 | `flutter test` cannot start (architecture error) | Install Rosetta |
 
 ---

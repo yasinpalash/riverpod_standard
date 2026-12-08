@@ -1,4 +1,5 @@
 import 'package:riverpod_standard/core/errors/failure_code.dart';
+import 'package:riverpod_standard/core/errors/http_status_mapper.dart';
 
 /// Data-layer exception. Thrown by datasources, mapped to a `Failure` by
 /// `ExceptionMapper`. [message] is the backend-provided text (may be empty);
@@ -9,7 +10,7 @@ class AppException implements Exception {
     this.statusCode = 0,
     this.identifier = '',
     FailureCode? code,
-  }) : code = code ?? FailureCode.fromStatusCode(statusCode);
+  }) : code = code ?? HttpStatusMapper.toCode(statusCode);
 
   final String message;
   final int statusCode;

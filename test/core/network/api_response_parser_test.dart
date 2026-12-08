@@ -14,7 +14,7 @@ void main() {
 
       final result = ApiResponseParser.parse<String>(
         response,
-        parser: (json) => json['name'] as String,
+        parser: (json) => (json as Map<String, dynamic>)['name'] as String,
       );
 
       expect(result, 'Neo');
@@ -34,7 +34,7 @@ void main() {
       final result = ApiResponseParser.parse<String>(
         response,
         unwrapEnvelope: true,
-        parser: (json) => json['name'] as String,
+        parser: (json) => (json as Map<String, dynamic>)['name'] as String,
       );
 
       expect(result, 'Neo');

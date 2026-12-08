@@ -91,7 +91,7 @@ tested separately.
 
 ```
 lib/
-├── app/            app.dart (MaterialApp.router, session-expiry listener), bootstrap, observers
+├── app/            app.dart (MaterialApp.router, session-expiry listener), bootstrap, global_error_handlers, observers
 ├── config/         AppConfig + dev/staging/prod configs, config provider
 ├── core/
 │   ├── constants/  api, colors, strings, storage keys, routes
@@ -99,7 +99,7 @@ lib/
 │   ├── result/     either.dart (Either, Left, Right, map, getOrThrow)
 │   ├── typedefs/   ResultFuture<T>, Result<T>, DataMap
 │   ├── usecases/   UseCase<T, P>, NoParams
-│   ├── network/    ApiClient (Dio), ApiService, interceptors, event bus
+│   ├── network/    ApiClient (Dio), ApiService, interceptors (connectivity, auth, retry, global error, log), event bus, request extras
 │   ├── storage/    LocalStorageService (SharedPreferences), SecureStorageService (Keychain/Keystore)
 │   ├── services/   connectivity, haptics, micro-interactions
 │   ├── routes/     auto_route AppRouter
@@ -114,7 +114,7 @@ lib/
 └── main.dart       defaults to dev flavor
 test/
 ├── architecture/   enforces the dependency rules
-├── core/  features/  flavor_config_test.dart
+├── app/  core/  features/  support/ (fakes)  flavor_config_test.dart
 ```
 
 ### 2.4 Error model
@@ -130,7 +130,8 @@ flowchart LR
 
 - `AppException` (core/errors/exceptions.dart): data-layer, thrown; carries a `FailureCode`.
 - `Failure` (core/errors/failures.dart): domain-layer value, returned in `Left`;
-  typed `code` + optional `serverMessage`. UI text comes from
+  typed `code` + optional `serverMessage` (diagnostic only, never shown).
+  `HttpStatusMapper` turns status numbers into codes. UI text comes from
   `failure.userMessage` (core/errors/failure_messages.dart).
 - `ExceptionMapper.guard(() async => ...)` is the only place exceptions become
   failures.
@@ -158,12 +159,11 @@ sequenceDiagram
 |---|---|---|
 | Login | `LoginParams` → `LoginUser` use case → `AuthenticationRepository.loginUser` → `POST /auth/login` → `AuthUserModel` → `User` entity | `features/authentication` |
 | Start session | Same use case then calls `SessionRepository.saveUser`; user JSON (including `token`) is written to **secure storage** under `StorageKeys.user` | `features/session/data` |
-| Header set | Login data source calls `ApiService.updateHeader({Authorization: token})` | `auth_remote_data_source.dart` |
-| Every request | `AuthInterceptor` reads `access_token` or the `token` inside the stored user and sets `Authorization: Bearer …` | `core/network/interceptors/auth_interceptor.dart` |
+| Every request | `AuthInterceptor` (the only place that sets the header) reads `access_token` or the `token` inside the stored user and sets `Authorization: Bearer …` | `core/network/interceptors/auth_interceptor.dart` |
 | App relaunch | Splash runs `HasSession`; if a user exists go Home, else Login | `features/splash` |
 | Current user | `currentUserProvider` (`GetCurrentUser`) feeds the drawer | `session/presentation` |
 | Logout | `logoutProvider` → `DeleteSession` use case clears secure storage; router resets to Login | `HomeDrawer`, `session_provider.dart` |
-| Expiry (HTTP 401) | `GlobalErrorInterceptor` publishes `NetworkEventType.unauthorized` on `NetworkEventBus`; `app.dart` listens, calls `logoutProvider`, `replaceAll([LoginRoute])`, shows a snackbar | `core/network`, `app/app.dart` |
+| Expiry (HTTP 401) | For a request that carried a token, `GlobalErrorInterceptor` publishes `NetworkEventType.unauthorized` once on `NetworkEventBus`; `app.dart` listens, calls `logoutProvider`, `replaceAll([LoginRoute])`, shows a snackbar via `scaffoldMessengerKey` | `core/network`, `app/app.dart` |
 
 ```mermaid
 sequenceDiagram
@@ -258,18 +258,20 @@ the notifier emits `HomeConcreteState.endReached` (UI shows the snackbar text).
 
 | Concern | Implementation |
 |---|---|
-| Config / flavors | `AppConfig` (+ `validate()`), entry points per flavor |
-| Networking | `ApiClient` (Dio) with Connectivity, Auth, GlobalError, Log interceptors; test mode skips interceptors |
+| Config / flavors | `AppConfig` (+ prod guard in `validate()`), entry points per flavor, optional `env/<flavor>.json` overrides |
+| Networking | `ApiClient` (Dio) with Connectivity, Auth, Retry (idempotent only), GlobalError, Log interceptors |
 | Connectivity | `ConnectivityService` → `connectivityStatusProvider` → `InternetStatusBanner` |
 | Theme | `appThemeProvider` (`Notifier<ThemeMode>`), persisted in SharedPreferences |
-| Logging / monitoring | `AppLogger`; `ErrorReporter` (no-op by default, override in `errorReporterProvider`) |
+| Logging / monitoring | `AppLogger`, `LogRedactor`; global error hooks send uncaught errors to the `ErrorReporter` given to `bootstrap` (default: redacted log) |
 | Routing | auto_route 11, `RootStackRouter`, routes: Splash (initial), Login, Home |
 | Codegen | Freezed, json_serializable, auto_route_generator via build_runner |
 
 ## 5. Known gaps / roadmap
 
-- The staging URL in `app_config.dart` is a placeholder; prod points at the
-  demo backend. Set real URLs before shipping.
+- Staging and prod point at the demo backend; set real URLs in `env/*.json`
+  before shipping. Prod rejects `http` and placeholder hosts.
+- No token refresh (401 logs out); add only if the backend has a refresh endpoint.
+- Requires Flutter 3.47+ (`material_ui`).
 - No offline cache / `NetworkInfo` (removed as unused); add when required.
 - No l10n, analytics or feature-flag abstractions yet.
 - Splash has no domain/data layer by design (UI-only, calls `HasSession`).

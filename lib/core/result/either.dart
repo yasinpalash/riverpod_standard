@@ -29,7 +29,7 @@ class Right<L, R> extends Either<L, R> {
   R get value => _r;
 }
 
-extension EitherUnwrap<L extends Object, R> on Either<L, R> {
+extension EitherUnwrap<L extends Exception, R> on Either<L, R> {
   /// Returns the right value or throws the left one. For data sources.
   R getOrThrow() => fold((l) => throw l, (r) => r);
 }

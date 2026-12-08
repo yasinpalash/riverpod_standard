@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:riverpod_standard/app/app.dart';
 import 'package:riverpod_standard/config/app_config.dart';
 import 'package:riverpod_standard/config/app_config_provider.dart';
+import 'package:riverpod_standard/core/constants/app_strings.dart';
 import 'package:riverpod_standard/core/network/events/network_event.dart';
 import 'package:riverpod_standard/shared/providers/app_provider.dart';
 
@@ -30,6 +31,30 @@ void main() {
     await tester.pump(const Duration(seconds: 3));
     await tester.pumpAndSettle();
   }
+
+  testWidgets('splash goes to Login right after the session check', (
+    tester,
+  ) async {
+    secure = FakeSecureStorage();
+    container = ProviderContainer(
+      overrides: [
+        appConfigProvider.overrideWithValue(devConfig),
+        secureStorageProvider.overrideWithValue(secure),
+        storageServiceProvider.overrideWithValue(FakeLocalStorage()),
+        connectivityServiceProvider.overrideWithValue(FakeConnectivity()),
+      ],
+    );
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(container: container, child: const MyApp()),
+    );
+    // No fixed 2-second wait: a short pump is enough.
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppStrings.splashLoading), findsNothing);
+    expect(find.text(AppStrings.welcomeBack), findsOneWidget);
+  });
 
   testWidgets('server error event shows a snackbar without crashing', (
     tester,
