@@ -20,7 +20,7 @@ class AppBarForTheme {
       elevation: elevation,
       backgroundColor: backgroundColor,
       iconTheme: IconThemeData(color: iconColor),
-      titleTextStyle: AppTextStyles.h2.copyWith(color: titleColor),
+      titleTextStyle: AppTextStyles.displayMedium.copyWith(color: titleColor),
       actionsIconTheme: IconThemeData(color: iconColor),
       centerTitle: true,
       systemOverlayStyle: SystemUiConfig.overlayStyleFor(
