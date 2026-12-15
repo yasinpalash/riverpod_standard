@@ -188,9 +188,7 @@ domain or data.
 ### 5.7 Authentication
 - Login, session restore and logout are separate features (`authentication`,
   `session`).
-- A 401 on a request that carried a token announces session expiry **once** (until
-  a response succeeds), through `NetworkEventBus`; `app.dart` logs out and shows
-  one snackbar.
+- Session expiry (401) is handled globally and announced once; rules in [RULEBOOK §3](./RULEBOOK.md).
 - Login rejects concurrent double submission.
 - Tokens only in secure storage.
 
@@ -216,7 +214,7 @@ tests override them.
 For every package ask: used, required by the architecture, duplicated, maintained,
 adds coupling? `pubspec.lock` is tracked. Do not upgrade blindly; check Flutter and
 Dart constraints.
-**Open:** `cupertino_icons` has no import in `lib` or `test`.
+`cupertino_icons` was removed (no import in `lib` or `test`).
 
 ### 5.11 Lints and static analysis
 `flutter analyze --fatal-infos` runs in CI and in `make analyze`. A static
@@ -228,10 +226,8 @@ Never hand-edit `*.g.dart`, `*.freezed.dart`, `*.gr.dart`. CI regenerates and fa
 if committed output differs.
 
 ### 5.13 Configuration and flavors
-`AppConfig` per flavor; only `BASE_URL` comes from `env/<flavor>.json`
-(`--dart-define-from-file`). The app name belongs to the flavor, not env. Prod
-`validate()` rejects non-https or placeholder hosts at startup. The Makefile
-passes `--flavor`, `-t` and the env file together.
+`AppConfig` per flavor; prod `validate()` rejects non-https or placeholder hosts
+at startup. Env keys and the app-name location: [env/README.md](../env/README.md).
 **Open:** iOS has no native flavors.
 
 ### 5.14 Release configuration
@@ -270,10 +266,15 @@ the code.
 
 ---
 
-## 6. Out of scope (on purpose)
+## 6. Out of scope and known gaps
+
+Single list of what is not built. Other docs link here.
 
 | Excluded | Note |
 |---|---|
+| Real backend URLs | Staging and prod point at the demo backend (`dummyjson.com`); set real values in `env/*.json` before shipping. Prod rejects `http` and placeholder hosts |
+| Feature-flag and analytics abstractions | None yet |
+| Web build in CI | `material_ui` needs the Flutter version in README Prerequisites; web is not checked in CI |
 | Local database, offline sync, outbox, background sync | Online-only template; design first, then update the rulebook |
 | Crash/analytics vendor | `ErrorReporter` is the integration point |
 | Token refresh | Needs a backend refresh endpoint |
@@ -370,18 +371,3 @@ For a release or a large change (per-change checklist: RULEBOOK §13).
 - [ ] No unrelated rewrites, no unneeded dependencies, docs updated
 
 ---
-
-## 10. Reporting requirements
-
-When finishing a task, report:
-
-- **Changed:** each important modification and why
-- **Removed:** files and dependencies, and why
-- **Preserved:** decisions intentionally kept
-- **Skipped:** items found already fixed or wrong, with evidence
-- **Deferred:** what was intentionally not done
-- **Verification:** exactly which commands were run and their real results
-- **Remaining risks:** real risks only
-
-**Never claim a command passed unless it was run and its output observed.**
-Distinguish *verified* (command run) from *inspected* (source read).

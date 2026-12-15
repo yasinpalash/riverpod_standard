@@ -15,7 +15,7 @@ Demo backend: [dummyjson.com](https://dummyjson.com) (login + product list/searc
 | Logout, light/dark/system theme | Live |
 | 401 handling (single logout + snackbar), retry of idempotent requests | Live |
 | Dev / staging / prod flavors (Android native) | Live |
-| Token refresh, localization (en/bn), iOS native flavors | Not built (see RULEBOOK §14 Known gaps) |
+| Token refresh, localization (en/bn), iOS native flavors | Not built (see [ARCHITECTURE_TARGET §6](docs/ARCHITECTURE_TARGET.md)) |
 
 This is a foundation: add real product features by following the rulebook and guideline.
 
@@ -107,7 +107,7 @@ main_<flavor>.dart
 
 ## Prerequisites
 
-- Flutter stable 3.47+ (developed on 3.50.1), Dart ^3.7.2
+- Flutter stable 3.47+ (developed on 3.50.1 / Dart 3.14); the minimum is enforced in `pubspec.yaml`
 - `make` (preinstalled on macOS; Windows: use Git Bash or WSL)
 - Android and/or iOS toolchain
 - Apple Silicon: Rosetta is needed for `flutter test` with this Flutter install
@@ -228,21 +228,14 @@ bash scripts/gencov.sh      # HTML coverage report (needs lcov: brew install lco
 
 ## Environment config
 
-Each flavor reads `env/<flavor>.json` via `--dart-define-from-file`. The `*.example.json`
-templates are committed; real `env/*.json` files are gitignored.
-
-| Key | Meaning |
-|---|---|
-| `BASE_URL` | API base URL. Empty keeps the flavor's built-in default (DummyJSON demo) |
-
-The app name is not an env key; it belongs to the flavor (see [env/README.md](env/README.md)).
+Each flavor reads `env/<flavor>.json` (create with `make env-init`). Keys, git rules and
+where the app name lives: [env/README.md](env/README.md).
 
 ## Flavors
 
 Entry points: `lib/flavors/main_{dev,staging,prod}.dart`. Config lives in
 `lib/config/app_config.dart` (base URL, timeouts, logging) and is validated at
-startup. The per-build `BASE_URL` override comes from
-`env/<flavor>.json`; see [env/README.md](env/README.md).
+startup. The `BASE_URL` override: [env/README.md](env/README.md).
 
 Android has native flavors, so dev, staging and prod install side by side:
 

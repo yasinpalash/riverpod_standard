@@ -149,7 +149,7 @@ sequenceDiagram
   B->>B: config.validate(), apply system UI
   B->>B: ProviderScope(overrides: appConfig, observers)
   B->>S: MyApp -> router initial route
-  S->>S: wait 2s, HasSession use case
+  S->>S: HasSession use case
   S-->>S: logged in ? HomeRoute : LoginRoute
 ```
 
@@ -268,10 +268,5 @@ the notifier emits `HomeConcreteState.endReached` (UI shows the snackbar text).
 
 ## 5. Known gaps / roadmap
 
-- Staging and prod point at the demo backend; set real URLs in `env/*.json`
-  before shipping. Prod rejects `http` and placeholder hosts.
-- No token refresh (401 logs out); add only if the backend has a refresh endpoint.
-- Requires Flutter 3.47+ (`material_ui`).
-- No offline cache / `NetworkInfo` (removed as unused); add when required.
-- No l10n, analytics or feature-flag abstractions yet.
-- Splash has no domain/data layer by design (UI-only, calls `HasSession`).
+See [ARCHITECTURE_TARGET §6](./ARCHITECTURE_TARGET.md). Note: Splash has no
+domain/data layer by design (UI-only, calls `HasSession`).

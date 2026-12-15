@@ -34,36 +34,17 @@ and `lib/features/authentication/` + `lib/features/session/` (login, session).
 
 ### Prerequisites
 
-- Flutter stable **3.47+** (developed on 3.50.1) / Dart **^3.7.2** (see `pubspec.yaml`)
-- `make help` lists shortcuts for everything below
-- Android and/or iOS toolchain working (`flutter doctor`)
-- Apple Silicon: Rosetta is needed for `flutter test` with this Flutter
-  install (`softwareupdate --install-rosetta`)
-
-### First-time setup
+See [README Prerequisites](../README.md#prerequisites) (Flutter version, `make`,
+toolchain, Rosetta). `make help` lists shortcuts for everything below.
 
 ```bash
 flutter pub get
 dart run build_runner build --delete-conflicting-outputs   # Freezed, JSON, routes
 ```
 
-### Run
+See [README Quick start](../README.md#quick-start) (`make env-init`, `make get`, `make gen`, `make dev|staging|prod`).
 
-| Flavor | Command |
-|--------|---------|
-| dev | `make dev` |
-| staging | `make staging` |
-| prod | `make prod` (needs `env/prod.json` with a real `BASE_URL`) |
-
-`make dev` / `make staging` create their env file from the example when it is
-missing. Without `make`, the equivalent is
-`flutter run --flavor dev -t lib/flavors/main_dev.dart --dart-define-from-file=env/dev.json`
-(Android requires `--flavor`).
-
-Flavor defaults live in `lib/config/app_config.dart`; `env/<flavor>.json`
-overrides `BASE_URL` (see `env/README.md`). The app name belongs to the flavor:
-launcher name and application id in `android/app/build.gradle.kts`, in-app name
-in `app_config.dart`.
+Flavor and env details (`BASE_URL`, app name, application id): [env/README.md](../env/README.md).
 
 Release builds: `make build-apk`, `make build-aab` (prod), `make build-dev`,
 `make build-staging`. They are signed with the debug key until you add a
@@ -90,11 +71,7 @@ bash scripts/gencov.sh      # writes coverage/html/index.html and opens it
 
 ### Code generation
 
-| Task | Command |
-|------|---------|
-| One-off | `dart run build_runner build --delete-conflicting-outputs` |
-| Watch | `dart run build_runner watch --delete-conflicting-outputs` |
-
+`make gen` / `make watch` (commands: [README](../README.md#quick-start)).
 Generated files (`*.freezed.dart`, `*.g.dart`, `*.gr.dart`) are committed; CI
 fails if they drift.
 
@@ -109,26 +86,10 @@ observers)` → `MyApp` → router initial route `Splash`.
 
 ## 2. Big picture (2 minutes)
 
-```text
-presentation ──► domain ◄── data        (di/ wires data → domain)
-```
+Diagrams (layers, request flow, error model): [PROJECT_OVERVIEW.md](./PROJECT_OVERVIEW.md) §2.
 
-```text
-Screen → Notifier → UseCase → Repository (contract)
-                                  ▲
-                    RepositoryImpl (data) → DataSource → ApiService (Dio)
-```
-
-| Piece | Where | Job |
-|-------|-------|-----|
-| Entity | `domain/entities` | Pure business object + rules |
-| Repository contract | `domain/repositories` | Returns `ResultFuture<T>` |
-| Use case | `domain/usecases` | One action, extends `UseCase<T, P>` |
-| DTO | `data/models` | Freezed + JSON, `toEntity()` |
-| DataSource | `data/datasources` | Calls API/storage, **throws** |
-| RepositoryImpl | `data/repositories` | `ExceptionMapper.guard`, DTO → entity |
-| DI | `di/<feature>_di.dart` | datasource → repository → use case providers |
-| Notifier | `presentation/providers` | Calls use cases, holds UI state |
+Layer responsibilities (what each piece contains and must not do):
+[PROJECT_OVERVIEW.md §2.2](./PROJECT_OVERVIEW.md). File layout per feature: §4 below.
 
 Error flow: datasource throws `AppException` → repository returns
 `Left(Failure)` → use case passes it up → notifier maps to state → widget shows.
@@ -146,7 +107,7 @@ Read the full diagrams in [PROJECT_OVERVIEW.md](./PROJECT_OVERVIEW.md).
 | **UI-only feature** | `presentation/` only (+ a provider file if needed) | `splash` |
 
 There is no offline/outbox mode in this template (online-only). If you need
-offline, design it first and update the rulebook (see Known gaps).
+offline, design it first and update the rulebook (see [ARCHITECTURE_TARGET §6](./ARCHITECTURE_TARGET.md)).
 
 Quick decision tree:
 
@@ -158,10 +119,10 @@ Does the feature talk to the API?
            NO  -> UI-only feature (presentation only)
 ```
 
-Where to look next:
+Where to look next: [README Key paths](../README.md#key-paths). Reference features:
+`lib/features/home/` (API), `lib/features/authentication/` + `session/` (login, session).
 
-| Topic | Path |
-|---|---|
+---|---|
 | API feature example | `lib/features/home/` |
 | Login and session example | `lib/features/authentication/`, `lib/features/session/` |
 | Routes | `lib/core/routes/app_route.dart` |
@@ -245,7 +206,7 @@ final getOrderProvider = Provider(
 
 ## 5. Step-by-step: add a new feature
 
-Example: feature `orders`, action "get orders".
+Example: feature `orders`, action "get orders". File layout and code for each layer: §4.
 
 ### Step 1 — Domain
 `entities/order.dart` (Equatable), `repositories/order_repository.dart`
@@ -324,9 +285,7 @@ Never copy the token into state, logs or other storage.
 | autoDispose | `container.listen(...).close()` then `container.read(provider.exists)` is `false` |
 | Architecture | `test/architecture/architecture_test.dart` — do not edit to pass |
 
-Notifier test example (`test/features/authentication/auth_test.dart`):
-
-Notifier test (override the repository, assert state and side effects):
+Notifier test example (`test/features/authentication/auth_test.dart`; override the repository, assert state and side effects):
 ```dart
 final container = ProviderContainer(overrides: [
   authRepositoryProvider.overrideWithValue(auth),
@@ -361,6 +320,7 @@ verify(() => session.saveUser(user)).called(1);
 - [ ] `flutter analyze --fatal-infos`, `flutter test` green
 
 ### Before opening a PR
+(Per-change Definition of done: [RULEBOOK §13](./RULEBOOK.md).)
 - [ ] Format clean, generated files current
 - [ ] No unrelated rewrites
 - [ ] Docs updated if architecture changed
@@ -395,8 +355,8 @@ verify(() => session.saveUser(user)).called(1);
 | Architecture test fails | You added a forbidden import; move code to the right layer |
 | Loop back to Login | Token expired/invalid; check secure storage and `AuthInterceptor` |
 | App refuses to start in prod | `AppConfig.validate()`: prod needs an `https` non-placeholder `BASE_URL` (see `env/prod.example.json`) |
-| `material_ui` / deprecated `material.dart` | Use Flutter 3.47+ and import `package:material_ui/material_ui.dart` |
-| `flutter test` cannot start (architecture error) | Install Rosetta |
+| `material_ui` / deprecated `material.dart` | Import `package:material_ui/material_ui.dart`; Flutter version: [README Prerequisites](../README.md#prerequisites) |
+| `flutter test` cannot start (architecture error) | See Rosetta in [README Prerequisites](../README.md#prerequisites) |
 
 ---
 

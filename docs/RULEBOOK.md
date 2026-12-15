@@ -189,11 +189,8 @@ Only the `session` feature reads/writes the stored user; other features use
 ## 7. Config, flavors, security, logging
 
 - Flavor entry points: `lib/flavors/main_{dev,staging,prod}.dart` → `bootstrap(config)`.
-  Android native flavors (`android/app/build.gradle.kts`) use the same names; run
-  and build through `make` so `--flavor` and the env file are always passed.
-- `BASE_URL` can be overridden per build with
-  `--dart-define-from-file=env/<flavor>.json` (`make env-init`; `env/*.json` is
-  gitignored, `env/*.example.json` is committed).
+  Run and build through `make` so `--flavor` and the env file are always passed.
+  Env keys and file rules: [env/README.md](../env/README.md).
 - `AppConfig.validate()` runs at startup and MUST stay strict. In prod it
   requires `https` and rejects placeholder/local hosts.
 - MUST NOT enable request/response body logging in prod (`enableLogging` is
@@ -218,7 +215,7 @@ Only the `session` feature reads/writes the stored user; other features use
 - MUST NOT use `BuildContext` across async gaps without a `mounted` check;
   fire-and-forget futures use `unawaited(...)`.
 - Loading, error and empty states MUST exist for every data-driven screen.
-- User-facing strings come from `AppStrings` (no localization yet; see §14).
+- User-facing strings come from `AppStrings` (no localization yet; see [ARCHITECTURE_TARGET §6](./ARCHITECTURE_TARGET.md)).
 
 ---
 
@@ -254,9 +251,8 @@ flutter test --coverage && bash scripts/check_coverage.sh 55
   overrides; never a real network or secure storage.
 - A bug fix includes a regression test.
 - `test/architecture` MUST stay green; never weaken it to pass a change.
-- Analysis is strict: `strict-casts`, `strict-raw-types`, `always_use_package_imports`,
-  `avoid_dynamic_calls`, `only_throw_errors`, `avoid_catching_errors`, `throw_in_finally`.
-- UI imports come from `package:material_ui/material_ui.dart` (Flutter 3.47+); `package:flutter/material.dart` is deprecated.
+- Analysis: `flutter analyze --fatal-infos`. There is no custom `analysis_options.yaml` yet (see ARCHITECTURE_TARGET D-8).
+- UI imports come from `package:material_ui/material_ui.dart`; `package:flutter/material.dart` is deprecated.
 
 ---
 
@@ -297,6 +293,18 @@ MUST NOT:
 4. Do not invent endpoints or payloads.
 5. Run codegen if needed, then format, analyze and tests for the touched area.
 6. Keep diffs focused; update these docs in the same PR when architecture changes.
+7. When finishing a task, report:
+
+   - **Changed:** each important modification and why
+   - **Removed:** files and dependencies, and why
+   - **Preserved:** decisions intentionally kept
+   - **Skipped:** items found already fixed or wrong, with evidence
+   - **Deferred:** what was intentionally not done
+   - **Verification:** exactly which commands were run and their real results
+   - **Remaining risks:** real risks only
+
+   **Never claim a command passed unless it was run and its output observed.**
+   Distinguish *verified* (command run) from *inspected* (source read).
 
 ---
 
@@ -317,16 +325,7 @@ A change is done when (project-level checklist: [ARCHITECTURE_TARGET.md §9](./A
 
 ## 14. Known gaps
 
-| Area | Gap |
-|------|-----|
-| Backend URLs | Staging and prod point at the demo backend (`dummyjson.com`); set real values in `env/*.json` before shipping |
-| Offline / cache | No local database or offline strategy; online-only |
-| Localization | Strings in `AppStrings`; no l10n/ARB yet |
-| Token refresh | Only 401 → logout; no refresh-token flow (needs a backend refresh endpoint) |
-| Observability | `ErrorReporter` default only logs; no crash/analytics SDK adapter |
-| Accessibility | No semantics / text-scale tests |
-| Tests | Unit, widget (app shell, home) and architecture tests exist; no integration tests |
-| Platform | `material_ui` needs Flutter 3.47+; web build is not checked in CI |
+Maintained in one place: [ARCHITECTURE_TARGET §6](./ARCHITECTURE_TARGET.md).
 
 ---
 
