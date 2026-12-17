@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:riverpod_standard/core/widgets/app_loading.dart';
+import 'package:riverpod_standard/core/theme/app_spacing.dart';
 
 class AppButton extends StatelessWidget {
   const AppButton({
@@ -13,7 +14,7 @@ class AppButton extends StatelessWidget {
     this.borderRadius = 16,
     this.gradient,
     this.textStyle,
-    this.padding = const EdgeInsets.symmetric(horizontal: 20),
+    this.padding = const EdgeInsets.symmetric(horizontal: AppSpacing.md),
     this.minWidth = 96,
     this.leading,
     this.trailing,
@@ -87,16 +88,11 @@ class AppButton extends StatelessWidget {
                     mainAxisSize:
                         isFullWidth ? MainAxisSize.max : MainAxisSize.min,
                     mainAxisAlignment: MainAxisAlignment.center,
+                    spacing: AppSpacing.sm,
                     children: [
-                      if (leading != null) ...[
-                        leading!,
-                        const SizedBox(width: 8),
-                      ],
+                      if (leading != null) leading!,
                       Text(label, style: textStyle),
-                      if (trailing != null) ...[
-                        const SizedBox(width: 8),
-                        trailing!,
-                      ],
+                      if (trailing != null) trailing!,
                     ],
                   ),
         ),

@@ -1,5 +1,4 @@
 import 'dart:async';
-
 import 'package:auto_route/annotations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -158,7 +157,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ),
                   if (state.state == HomeConcreteState.fetchingMore)
                     const Padding(
-                      padding: EdgeInsets.only(bottom: 16.0),
+                      padding: EdgeInsets.only(bottom: AppSpacing.md),
                       child: AppLoading(size: 28),
                     ),
                 ],

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_standard/core/widgets/app_button.dart';
+import 'package:riverpod_standard/core/theme/app_spacing.dart';
 
 class AppErrorView extends StatelessWidget {
   const AppErrorView({
@@ -11,7 +12,7 @@ class AppErrorView extends StatelessWidget {
     this.onRetry,
     this.retryLabel = 'Retry',
     this.maxWidth = 360,
-    this.padding = const EdgeInsets.symmetric(horizontal: 22.0),
+    this.padding = const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
   });
 
   final String title;
@@ -29,8 +30,10 @@ class AppErrorView extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final resolvedIconColor = iconColor ?? colorScheme.error;
 
+    // Scrolls when content is taller than the window (long message, landscape
+    // phone, large text) instead of overflowing.
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: padding,
         child: ConstrainedBox(
           constraints: BoxConstraints(maxWidth: maxWidth),
@@ -43,11 +46,11 @@ class AppErrorView extends StatelessWidget {
                   shape: BoxShape.circle,
                 ),
                 child: Padding(
-                  padding: const EdgeInsets.all(14),
+                  padding: const EdgeInsets.all(AppSpacing.md),
                   child: Icon(icon, size: 34.0, color: resolvedIconColor),
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.md),
               Text(
                 title,
                 textAlign: TextAlign.center,
@@ -56,7 +59,7 @@ class AppErrorView extends StatelessWidget {
                   color: colorScheme.onSurface,
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpacing.sm),
               Text(
                 message,
                 textAlign: TextAlign.center,
@@ -66,13 +69,13 @@ class AppErrorView extends StatelessWidget {
                 ),
               ),
               if (onRetry != null) ...[
-                const SizedBox(height: 20),
+                const SizedBox(height: AppSpacing.md),
                 AppButton(
                   label: retryLabel,
                   onPressed: onRetry,
                   isFullWidth: false,
                   height: 44,
-                  borderRadius: 12,
+                  borderRadius: AppRadius.md,
                 ),
               ],
             ],

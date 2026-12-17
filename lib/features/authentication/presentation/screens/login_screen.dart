@@ -102,31 +102,27 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           color: scheme.primary,
                         ),
                       ),
-                      const SizedBox(height: 40),
+                      const SizedBox(height: AppSpacing.xl),
                       Text(
                         AppStrings.welcomeBack,
-                        style: TextStyle(
-                          fontSize: 32,
-                          fontWeight: FontWeight.bold,
+                        style: context.textTheme.displayLarge?.copyWith(
                           color: scheme.onSurface,
                           letterSpacing: -0.5,
                         ),
                       ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: AppSpacing.sm),
                       Text(
                         AppStrings.loginSubtitle,
-                        style: TextStyle(
+                        style: context.textTheme.bodyLarge?.copyWith(
                           color: scheme.onSurface.withValues(alpha: 0.6),
-                          fontSize: 16,
-                          fontWeight: FontWeight.w400,
                         ),
                       ),
-                      const SizedBox(height: 48),
+                      const SizedBox(height: AppSpacing.xxl),
                       Container(
-                        padding: const EdgeInsets.all(24),
+                        padding: const EdgeInsets.all(AppSpacing.lg),
                         decoration: BoxDecoration(
                           color: scheme.surfaceContainer,
-                          borderRadius: BorderRadius.circular(24),
+                          borderRadius: BorderRadius.circular(AppRadius.xl),
                           boxShadow: [
                             BoxShadow(
                               color: scheme.shadow.withValues(alpha: 0.05),
@@ -136,10 +132,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           ],
                         ),
                         child: Column(
+                          spacing: AppSpacing.md,
                           children: [
                             Form(
                               key: _formKey,
                               child: Column(
+                                spacing: AppSpacing.md,
                                 children: [
                                   AuthField(
                                     hintText: AppStrings.username,
@@ -147,7 +145,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                     validator: AppValidator.validateUsername,
                                     textInputAction: TextInputAction.next,
                                   ),
-                                  const SizedBox(height: 16),
                                   AuthField(
                                     hintText: AppStrings.password,
                                     obscureText: true,
@@ -159,12 +156,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                 ],
                               ),
                             ),
-                            const SizedBox(height: 12),
                             loginButton(isLoading: state is AuthLoading),
                           ],
                         ),
                       ),
-                      const SizedBox(height: 24),
+                      const SizedBox(height: AppSpacing.lg),
                     ],
                   ),
                 ),

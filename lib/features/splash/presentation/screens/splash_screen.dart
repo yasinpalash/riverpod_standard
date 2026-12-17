@@ -8,6 +8,7 @@ import 'package:riverpod_standard/core/constants/app_strings.dart';
 import 'package:riverpod_standard/core/constants/route_constants.dart';
 import 'package:riverpod_standard/core/routes/app_route.dart';
 import 'package:riverpod_standard/features/splash/presentation/providers/splash_provider.dart';
+import 'package:riverpod_standard/core/theme/app_spacing.dart';
 
 @RoutePage()
 class SplashScreen extends ConsumerStatefulWidget {
@@ -44,12 +45,12 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
       body: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
+          spacing: AppSpacing.md,
           children: [
             Text(
               ref.watch(appConfigProvider).appName,
               style: theme.textTheme.titleLarge,
             ),
-            const SizedBox(height: 16),
             Text(AppStrings.splashLoading, style: theme.textTheme.bodyMedium),
           ],
         ),

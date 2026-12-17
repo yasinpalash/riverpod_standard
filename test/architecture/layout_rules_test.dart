@@ -49,6 +49,28 @@ void main() {
       expect(found, isEmpty, reason: found.join('\n'));
     });
 
+    test('no hardcoded spacing, radius or font size (use AppSpacing/AppRadius/'
+        'textTheme)', () {
+      final themeFree = [
+        for (final f in files)
+          if (!f.path.startsWith('lib/core/theme/')) f,
+      ];
+      final pattern = RegExp(
+        r'SizedBox\((height|width):\s*[1-9]'
+        r'|EdgeInsets\.\w+\(\s*[1-9]'
+        r'|EdgeInsets\.\w+\([^)]*:\s*[1-9]'
+        r'|BorderRadius\.circular\(\s*[1-9]'
+        r'|fontSize:\s*[1-9]',
+      );
+      final found = [
+        for (final f in themeFree)
+          for (final (i, line) in f.readAsLinesSync().indexed)
+            if (!line.trimLeft().startsWith('//') && pattern.hasMatch(line))
+              '${f.path}:${i + 1}: ${line.trim()}',
+      ];
+      expect(found, isEmpty, reason: found.join('\n'));
+    });
+
     test('allowlisted files still exist (no stale entries)', () {
       final missing = [
         for (final p in [...scaffoldAllowlist.keys, ...mediaQueryAllowlist])

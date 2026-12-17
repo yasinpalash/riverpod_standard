@@ -5,6 +5,9 @@ import 'package:mocktail/mocktail.dart';
 import 'package:riverpod_standard/core/result/either.dart';
 import 'package:riverpod_standard/core/theme/app_theme.dart';
 import 'package:riverpod_standard/core/utils/responsive/responsive.dart';
+import 'package:riverpod_standard/core/widgets/app_error_view.dart';
+import 'package:riverpod_standard/core/widgets/app_loading.dart';
+import 'package:riverpod_standard/core/widgets/not_found_screen.dart';
 import 'package:riverpod_standard/features/authentication/presentation/screens/login_screen.dart';
 import 'package:riverpod_standard/features/home/di/home_di.dart';
 import 'package:riverpod_standard/features/home/domain/entities/product.dart';
@@ -110,6 +113,23 @@ void main() {
       });
       testWidgets('login @ ${d.key} x$scale', (t) async {
         await pump(t, d.value, scale, const LoginScreen());
+        expect(t.takeException(), isNull);
+      });
+      testWidgets('not-found @ ${d.key} x$scale', (t) async {
+        await pump(t, d.value, scale, const NotFoundScreen());
+        expect(t.takeException(), isNull);
+      });
+      testWidgets('error @ ${d.key} x$scale', (t) async {
+        await pump(
+          t,
+          d.value,
+          scale,
+          AppError(message: 'A long error message ' * 12, onRetry: () {}),
+        );
+        expect(t.takeException(), isNull);
+      });
+      testWidgets('loading @ ${d.key} x$scale', (t) async {
+        await pump(t, d.value, scale, const AppLoading(fullScreen: true));
         expect(t.takeException(), isNull);
       });
     }

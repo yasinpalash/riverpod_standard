@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_standard/core/constants/app_strings.dart';
 import 'package:riverpod_standard/shared/providers/app_provider.dart';
+import 'package:riverpod_standard/core/theme/app_spacing.dart';
 
 class InternetStatusBanner extends ConsumerWidget {
   const InternetStatusBanner({super.key});
@@ -15,7 +16,12 @@ class InternetStatusBanner extends ConsumerWidget {
     return IgnorePointer(
       ignoring: !showBanner,
       child: SafeArea(
-        minimum: const EdgeInsets.fromLTRB(12, 0, 12, 16),
+        minimum: const EdgeInsets.fromLTRB(
+          AppSpacing.md,
+          0,
+          AppSpacing.md,
+          AppSpacing.md,
+        ),
         child: Align(
           alignment: Alignment.bottomCenter,
           child: AnimatedSlide(
@@ -30,7 +36,7 @@ class InternetStatusBanner extends ConsumerWidget {
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     color: colorScheme.inverseSurface,
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
                     boxShadow: [
                       BoxShadow(
                         color: colorScheme.shadow.withValues(alpha: 0.18),
@@ -51,7 +57,7 @@ class InternetStatusBanner extends ConsumerWidget {
                           color: colorScheme.onInverseSurface,
                           size: 20,
                         ),
-                        const SizedBox(width: 10),
+                        const SizedBox(width: AppSpacing.sm),
                         Expanded(
                           child: Text(
                             AppStrings.noInternetConnection,

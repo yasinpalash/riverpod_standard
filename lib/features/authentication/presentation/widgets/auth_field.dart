@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:riverpod_standard/core/theme/app_spacing.dart';
 
 class AuthField extends StatelessWidget {
   const AuthField({
@@ -23,7 +24,10 @@ class AuthField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 8.0),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.sm,
+      ),
       child: TextFormField(
         controller: controller,
         obscureText: obscureText,

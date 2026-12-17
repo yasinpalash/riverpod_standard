@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_standard/core/theme/app_colors_extension.dart';
+import 'package:riverpod_standard/core/theme/app_spacing.dart';
 
 extension BuildContextX on BuildContext {
   // ── Theme shortcuts ──
@@ -32,7 +33,9 @@ extension BuildContextX on BuildContext {
         content: Text(message),
         backgroundColor: backgroundColor,
         behavior: behavior,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.sm),
+        ),
       ),
     );
   }
