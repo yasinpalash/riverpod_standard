@@ -42,6 +42,7 @@ This is a foundation: add real product features by following the rulebook and gu
 | [docs/RULEBOOK.md](docs/RULEBOOK.md) | The non-negotiable rules (enforced by tests/CI) |
 | [docs/GUIDELINE.md](docs/GUIDELINE.md) | Conventions, how to add a feature, testing, Git, troubleshooting |
 | [docs/ARCHITECTURE_TARGET.md](docs/ARCHITECTURE_TARGET.md) | Goals, invariants and their tests, workstreams, open decisions, project-level done |
+| [docs/theming.md](docs/theming.md) | Color/typography/spacing tokens, responsive layout (`AdaptiveScaffold`, `context.*` helpers) and how to build a new screen |
 
 ## Quick start
 
@@ -91,6 +92,41 @@ flutter build appbundle --release --flavor prod -t lib/flavors/main_prod.dart --
 
 dart format --set-exit-if-changed . && flutter analyze --fatal-infos && flutter test
 ```
+
+## Start a new project from this template
+
+Rename the template once, right after cloning (or using it as a GitHub template). The script reads the
+current name from the project, so it works on a fresh copy and on an already renamed one.
+
+1. Start from a clean git tree (commit or stash first; the script refuses to run on uncommitted changes).
+2. Preview, then apply:
+   ```bash
+   dart scripts/rename_project.dart --name shop_app --title "Shop App" --org com.acme --dry-run
+   dart scripts/rename_project.dart --name shop_app --title "Shop App" --org com.acme
+   ```
+   Use plain `dart`, not `dart run` (the script has no package dependencies).
+3. Rebuild and verify:
+   ```bash
+   flutter pub get
+   dart run build_runner build --delete-conflicting-outputs
+   make check
+   ```
+4. Review `git diff`, then finish by hand (the script does not touch these):
+   - Real `BASE_URL` in `env/<flavor>.json` and a release signing config in `android/app/build.gradle.kts`.
+   - Launcher icons, splash and any demo-backend code you do not need (dummyjson login and products).
+
+| Flag | Meaning |
+|---|---|
+| `--name` | New Dart package name, `lower_snake_case` (e.g. `shop_app`) |
+| `--title` | App display name (e.g. `"Shop App"`; Android gets `Shop App Dev` / `Shop App Staging`) |
+| `--org` | Reverse-domain organisation (e.g. `com.acme`), used for the Android application id and iOS bundle id |
+| `--dry-run` | Show what would change and write nothing |
+| `--force` | Run even with uncommitted changes |
+
+What it changes: the package name and every `package:` import, the Android application id, namespace and
+`MainActivity` package folder, iOS bundle identifiers, app display names, and the bare name in `web/`, README,
+Makefile, docs and tests. It lists anything that still mentions the old name so you can review it. iOS changes
+are text only and have not been built in CI.
 
 ## App flow
 

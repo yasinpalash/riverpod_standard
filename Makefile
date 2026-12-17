@@ -117,7 +117,11 @@ test: ## Run tests (includes test/architecture)
 cov: ## Coverage report (coverage/html)
 	bash scripts/gencov.sh
 
-check: fmt analyze test ## Format, analyze, test
+check: ## Same gates as CI: format check, analyze, tests + coverage minimum
+	dart format --output=none --set-exit-if-changed lib test
+	flutter analyze --fatal-infos
+	flutter test --coverage
+	bash scripts/check_coverage.sh 55
 
 ## ---------------------------------------------------------------------------
 ## Help
