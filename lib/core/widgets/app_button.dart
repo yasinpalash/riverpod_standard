@@ -79,7 +79,10 @@ class AppButton extends StatelessWidget {
                   ),
           child:
               isLoading
-                  ? const AppLoading(size: 22, color: Colors.white)
+                  ? AppLoading(
+                    size: 22,
+                    color: Theme.of(context).colorScheme.onPrimary,
+                  )
                   : Row(
                     mainAxisSize:
                         isFullWidth ? MainAxisSize.max : MainAxisSize.min,

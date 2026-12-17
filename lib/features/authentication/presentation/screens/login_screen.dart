@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_standard/core/constants/app_strings.dart';
+import 'package:riverpod_standard/core/theme/app_spacing.dart';
 import 'package:riverpod_standard/core/constants/route_constants.dart';
 import 'package:riverpod_standard/core/errors/failure_messages.dart';
 import 'package:riverpod_standard/core/routes/app_route.dart';
@@ -59,6 +60,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       }
     }));
 
+    final scheme = context.colors;
     return Scaffold(
       appBar: AppBar(title: const Text(AppStrings.appTitle)),
       body: Container(
@@ -66,101 +68,105 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Colors.blue.shade50, Colors.purple.shade50],
+            colors: [scheme.primaryContainer, scheme.surfaceContainer],
           ),
         ),
         child: SafeArea(
           child: Center(
             child: SingleChildScrollView(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Container(
-                      width: 100,
-                      height: 100,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.blue.withValues(alpha: 0.2),
-                            blurRadius: 20,
-                            offset: const Offset(0, 10),
-                          ),
-                        ],
-                      ),
-                      child: Icon(
-                        Icons.lock_outline_rounded,
-                        size: 50,
-                        color: Colors.blue.shade600,
-                      ),
-                    ),
-                    const SizedBox(height: 40),
-                    const Text(
-                      AppStrings.welcomeBack,
-                      style: TextStyle(
-                        fontSize: 32,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF2D3142),
-                        letterSpacing: -0.5,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    const Text(
-                      AppStrings.loginSubtitle,
-                      style: TextStyle(
-                        color: Colors.grey,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w400,
-                      ),
-                    ),
-                    const SizedBox(height: 48),
-                    Container(
-                      padding: const EdgeInsets.all(24),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(24),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.05),
-                            blurRadius: 30,
-                            offset: const Offset(0, 10),
-                          ),
-                        ],
-                      ),
-                      child: Column(
-                        children: [
-                          Form(
-                            key: _formKey,
-                            child: Column(
-                              children: [
-                                AuthField(
-                                  hintText: AppStrings.username,
-                                  controller: usernameController,
-                                  validator: AppValidator.validateUsername,
-                                  textInputAction: TextInputAction.next,
-                                ),
-                                const SizedBox(height: 16),
-                                AuthField(
-                                  hintText: AppStrings.password,
-                                  obscureText: true,
-                                  controller: passwordController,
-                                  validator: AppValidator.validatePassword,
-                                  textInputAction: TextInputAction.done,
-                                  onFieldSubmitted: (_) => login(),
-                                ),
-                              ],
+              child: ContentConstraint(
+                maxWidth: AppLayout.formMaxWidth,
+                alignment: Alignment.center,
+                child: Padding(
+                  padding: EdgeInsets.all(context.gutter),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Container(
+                        width: 100,
+                        height: 100,
+                        decoration: BoxDecoration(
+                          color: scheme.surface,
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: scheme.primary.withValues(alpha: 0.2),
+                              blurRadius: 20,
+                              offset: const Offset(0, 10),
                             ),
-                          ),
-                          const SizedBox(height: 12),
-                          loginButton(isLoading: state is AuthLoading),
-                        ],
+                          ],
+                        ),
+                        child: Icon(
+                          Icons.lock_outline_rounded,
+                          size: 50,
+                          color: scheme.primary,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 24),
-                  ],
+                      const SizedBox(height: 40),
+                      Text(
+                        AppStrings.welcomeBack,
+                        style: TextStyle(
+                          fontSize: 32,
+                          fontWeight: FontWeight.bold,
+                          color: scheme.onSurface,
+                          letterSpacing: -0.5,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        AppStrings.loginSubtitle,
+                        style: TextStyle(
+                          color: scheme.onSurface.withValues(alpha: 0.6),
+                          fontSize: 16,
+                          fontWeight: FontWeight.w400,
+                        ),
+                      ),
+                      const SizedBox(height: 48),
+                      Container(
+                        padding: const EdgeInsets.all(24),
+                        decoration: BoxDecoration(
+                          color: scheme.surfaceContainer,
+                          borderRadius: BorderRadius.circular(24),
+                          boxShadow: [
+                            BoxShadow(
+                              color: scheme.shadow.withValues(alpha: 0.05),
+                              blurRadius: 30,
+                              offset: const Offset(0, 10),
+                            ),
+                          ],
+                        ),
+                        child: Column(
+                          children: [
+                            Form(
+                              key: _formKey,
+                              child: Column(
+                                children: [
+                                  AuthField(
+                                    hintText: AppStrings.username,
+                                    controller: usernameController,
+                                    validator: AppValidator.validateUsername,
+                                    textInputAction: TextInputAction.next,
+                                  ),
+                                  const SizedBox(height: 16),
+                                  AuthField(
+                                    hintText: AppStrings.password,
+                                    obscureText: true,
+                                    controller: passwordController,
+                                    validator: AppValidator.validatePassword,
+                                    textInputAction: TextInputAction.done,
+                                    onFieldSubmitted: (_) => login(),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            loginButton(isLoading: state is AuthLoading),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                    ],
+                  ),
                 ),
               ),
             ),

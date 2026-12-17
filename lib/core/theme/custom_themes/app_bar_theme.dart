@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:riverpod_standard/core/constants/app_colors.dart';
 import 'package:riverpod_standard/core/system/system_ui_config.dart';
 import 'package:riverpod_standard/core/theme/custom_themes/app_text_styles.dart';
 
@@ -29,19 +28,19 @@ class AppBarForTheme {
     );
   }
 
-  static final AppBarTheme lightAppBarTheme = _baseAppBarTheme(
-    backgroundColor: AppColors.primary,
-    iconColor: AppColors.white,
-    titleColor: AppColors.white,
-    surfaceTintColor: AppColors.primary,
+  static AppBarTheme light(ColorScheme scheme) => _baseAppBarTheme(
+    backgroundColor: scheme.primary,
+    iconColor: scheme.onPrimary,
+    titleColor: scheme.onPrimary,
+    surfaceTintColor: scheme.primary,
     elevation: 0,
     systemOverlayBrightness: Brightness.dark,
   );
 
-  static final AppBarTheme darkAppBarTheme = _baseAppBarTheme(
-    backgroundColor: AppColors.black,
-    iconColor: Colors.white,
-    titleColor: Colors.white,
+  static AppBarTheme dark(ColorScheme scheme) => _baseAppBarTheme(
+    backgroundColor: scheme.surface,
+    iconColor: scheme.onSurface,
+    titleColor: scheme.onSurface,
     surfaceTintColor: Colors.transparent,
     elevation: 0,
     systemOverlayBrightness: Brightness.dark,

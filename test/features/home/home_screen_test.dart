@@ -24,15 +24,23 @@ void main() {
 
   setUp(() => repository = _MockRepository());
 
-  Future<void> pumpHome(WidgetTester tester) => tester.pumpWidget(
-    ProviderScope(
-      overrides: [
-        homeRepositoryProvider.overrideWithValue(repository),
-        storageServiceProvider.overrideWithValue(FakeLocalStorage()),
-      ],
-      child: const MaterialApp(home: HomeScreen()),
-    ),
-  );
+  Future<void> pumpHome(
+    WidgetTester tester, {
+    Size size = const Size(400, 800),
+  }) {
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    return tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          homeRepositoryProvider.overrideWithValue(repository),
+          storageServiceProvider.overrideWithValue(FakeLocalStorage()),
+        ],
+        child: const MaterialApp(home: HomeScreen()),
+      ),
+    );
+  }
 
   void stubFetch(Future<Either<Failure, ProductPage>> Function(int skip) f) {
     when(
@@ -98,5 +106,42 @@ void main() {
 
     expect(find.byType(SnackBar), findsOneWidget);
     expect(find.byType(ListView), findsOneWidget);
+  });
+
+  group('adaptive layout', () {
+    Future<void> pumpWithProducts(WidgetTester tester, Size size) async {
+      stubFetch(
+        (_) async => Right(
+          ProductPage(
+            products: [
+              for (var i = 1; i <= 6; i++)
+                Product(id: i, title: 'Item $i', price: 9.5),
+            ],
+            total: 6,
+            skip: 0,
+          ),
+        ),
+      );
+      await pumpHome(tester, size: size);
+      await tester.pump();
+      await tester.pump();
+    }
+
+    testWidgets('phone: one-column list and a modal drawer', (tester) async {
+      await pumpWithProducts(tester, const Size(400, 800));
+      expect(find.byType(ListView), findsOneWidget);
+      expect(find.byType(GridView), findsNothing);
+      expect(find.byType(VerticalDivider), findsNothing);
+      expect(find.byIcon(Icons.menu), findsOneWidget);
+    });
+
+    testWidgets('tablet: card grid and a permanent side panel', (tester) async {
+      await pumpWithProducts(tester, const Size(1000, 800));
+      expect(find.byType(GridView), findsOneWidget);
+      expect(find.byType(Card), findsWidgets);
+      expect(find.byType(VerticalDivider), findsOneWidget);
+      expect(find.byType(Drawer), findsOneWidget);
+      expect(find.byIcon(Icons.menu), findsNothing);
+    });
   });
 }

@@ -7,6 +7,7 @@ import 'package:riverpod_standard/core/network/events/network_event.dart';
 import 'package:riverpod_standard/core/routes/app_route.dart';
 import 'package:riverpod_standard/core/system/system_ui_config.dart';
 import 'package:riverpod_standard/core/theme/app_theme.dart';
+import 'package:riverpod_standard/core/utils/responsive/responsive.dart';
 import 'package:riverpod_standard/core/widgets/internet_status_banner.dart';
 import 'package:riverpod_standard/features/session/presentation/providers/session_provider.dart';
 import 'package:riverpod_standard/shared/providers/app_provider.dart';
@@ -59,8 +60,13 @@ class _MyAppState extends ConsumerState<MyApp> {
       builder: (context, child) {
         return AnnotatedRegion(
           value: SystemUiConfig.overlayStyleFor(Theme.of(context).brightness),
-          child: Stack(
-            children: [if (child != null) child, const InternetStatusBanner()],
+          child: ResponsiveTextScope(
+            child: Stack(
+              children: [
+                if (child != null) child,
+                const InternetStatusBanner(),
+              ],
+            ),
           ),
         );
       },

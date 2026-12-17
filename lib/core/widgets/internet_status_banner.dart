@@ -33,7 +33,7 @@ class InternetStatusBanner extends ConsumerWidget {
                     borderRadius: BorderRadius.circular(8),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.18),
+                        color: colorScheme.shadow.withValues(alpha: 0.18),
                         blurRadius: 16,
                         offset: const Offset(0, 8),
                       ),

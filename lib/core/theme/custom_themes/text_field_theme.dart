@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:riverpod_standard/core/theme/app_colors_extension.dart';
 
 class AppTextFormFieldTheme {
   AppTextFormFieldTheme._();
@@ -50,43 +51,24 @@ class AppTextFormFieldTheme {
     );
   }
 
-  static final InputDecorationTheme lightInputDecorationTheme =
-      _baseInputDecorationTheme(
-        labelColor: Colors.black,
-        hintColor: Colors.black54,
-        errorColor: Colors.red,
-        focusedErrorColor: Colors.orange,
-        prefixIconColor: Colors.grey,
-        suffixIconColor: Colors.grey,
-        borderColor: Colors.grey,
-        enabledBorderColor: Colors.grey,
-        focusedBorderColor: Colors.black,
-        errorBorderColor: Colors.red,
-        focusedErrorBorderColor: Colors.orange,
-        borderRadius: BorderRadius.circular(14),
-        contentPadding: const EdgeInsets.symmetric(
-          vertical: 16,
-          horizontal: 16,
-        ),
-      );
-
-  static final InputDecorationTheme darkInputDecorationTheme =
-      _baseInputDecorationTheme(
-        labelColor: Colors.white,
-        hintColor: Colors.white70,
-        errorColor: Colors.redAccent,
-        focusedErrorColor: Colors.orangeAccent,
-        prefixIconColor: Colors.grey,
-        suffixIconColor: Colors.grey,
-        borderColor: Colors.grey,
-        enabledBorderColor: Colors.grey,
-        focusedBorderColor: Colors.white,
-        errorBorderColor: Colors.redAccent,
-        focusedErrorBorderColor: Colors.orangeAccent,
-        borderRadius: BorderRadius.circular(14),
-        contentPadding: const EdgeInsets.symmetric(
-          vertical: 16,
-          horizontal: 16,
-        ),
-      );
+  /// Built from the active [ColorScheme] / semantic colors so light/dark
+  /// follow the theme.
+  static InputDecorationTheme fromScheme(
+    ColorScheme scheme,
+    AppColorsExtension appColors,
+  ) => _baseInputDecorationTheme(
+    labelColor: scheme.onSurface,
+    hintColor: scheme.onSurface.withValues(alpha: 0.6),
+    errorColor: scheme.error,
+    focusedErrorColor: appColors.warning,
+    prefixIconColor: scheme.outline,
+    suffixIconColor: scheme.outline,
+    borderColor: scheme.outline,
+    enabledBorderColor: scheme.outline,
+    focusedBorderColor: scheme.onSurface,
+    errorBorderColor: scheme.error,
+    focusedErrorBorderColor: appColors.warning,
+    borderRadius: BorderRadius.circular(14),
+    contentPadding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+  );
 }

@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:riverpod_standard/core/constants/app_colors.dart';
 
 class AppElevatedButtonTheme {
   AppElevatedButtonTheme._();
@@ -40,22 +39,13 @@ class AppElevatedButtonTheme {
     );
   }
 
-  static final ElevatedButtonThemeData lightElevatedButtonTheme = _baseTheme(
-    defaultTextColor: Colors.white,
-    disabledTextColor: Colors.grey,
-    defaultBackgroundColor: AppColors.primary,
-    disabledBackgroundColor: Colors.grey.shade300,
-    borderColor: Colors.blue,
-    padding: const EdgeInsets.symmetric(vertical: 18),
-    borderRadius: BorderRadius.circular(12),
-  );
-
-  static final ElevatedButtonThemeData darkElevatedButtonTheme = _baseTheme(
-    defaultTextColor: Colors.white,
-    disabledTextColor: Colors.grey.shade600,
-    defaultBackgroundColor: AppColors.primary,
-    disabledBackgroundColor: Colors.grey.shade800,
-    borderColor: Colors.blueGrey,
+  /// Built from the active [ColorScheme] so light/dark follow the theme.
+  static ElevatedButtonThemeData fromScheme(ColorScheme scheme) => _baseTheme(
+    defaultTextColor: scheme.onPrimary,
+    disabledTextColor: scheme.onSurface.withValues(alpha: 0.38),
+    defaultBackgroundColor: scheme.primary,
+    disabledBackgroundColor: scheme.onSurface.withValues(alpha: 0.12),
+    borderColor: scheme.primary,
     padding: const EdgeInsets.symmetric(vertical: 18),
     borderRadius: BorderRadius.circular(12),
   );

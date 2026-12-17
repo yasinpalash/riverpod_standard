@@ -7,9 +7,12 @@ import 'package:riverpod_standard/core/constants/app_strings.dart';
 import 'package:riverpod_standard/core/constants/route_constants.dart';
 import 'package:riverpod_standard/core/errors/failure_messages.dart';
 import 'package:riverpod_standard/core/theme/app_motion.dart';
+import 'package:riverpod_standard/core/theme/app_spacing.dart';
 import 'package:riverpod_standard/core/utils/utils.dart';
 import 'package:riverpod_standard/core/widgets/app_error_view.dart';
+import 'package:riverpod_standard/core/widgets/adaptive_scaffold.dart';
 import 'package:riverpod_standard/core/widgets/app_loading.dart';
+import 'package:riverpod_standard/features/home/domain/entities/product.dart';
 import 'package:riverpod_standard/features/home/presentation/providers/home_state_provider.dart';
 import 'package:riverpod_standard/features/home/presentation/providers/state/home_state.dart';
 import 'package:riverpod_standard/features/home/presentation/widgets/home_drawer.dart';
@@ -78,7 +81,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       }
     }));
 
-    return Scaffold(
+    return AdaptiveScaffold(
       appBar: AppBar(
         title:
             isSearchActive
@@ -136,6 +139,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ],
       ),
       drawer: const HomeDrawer(),
+      maxBodyWidth: AppLayout.contentMaxWidth,
       body:
           state.state == HomeConcreteState.loading ||
                   (state.state == HomeConcreteState.initial && !isSearchActive)
@@ -146,35 +150,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   Expanded(
                     child: Scrollbar(
                       controller: scrollController,
-                      child: ListView.separated(
+                      child: _ProductList(
                         controller: scrollController,
-                        itemBuilder: (context, index) {
-                          final product = state.productList[index];
-                          return ListTile(
-                            leading: CircleAvatar(
-                              backgroundImage:
-                                  product.thumbnail.isEmpty
-                                      ? null
-                                      : NetworkImage(product.thumbnail),
-                            ),
-                            title: Text(
-                              product.title,
-                              style: Theme.of(context).textTheme.bodyLarge,
-                            ),
-                            trailing: Text(
-                              '\$${product.price.toStringAsFixed(2)}',
-                              style: Theme.of(context).textTheme.bodyMedium,
-                            ),
-                            subtitle: Text(
-                              product.description,
-                              style: Theme.of(context).textTheme.bodyMedium,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          );
-                        },
-                        separatorBuilder: (_, _) => const Divider(),
-                        itemCount: state.productList.length,
+                        products: state.productList,
                       ),
                     ),
                   ),
@@ -224,5 +202,82 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     _debounce = Timer(const Duration(milliseconds: 500), () {
       ref.read(homeNotifierProvider.notifier).searchProducts(query);
     });
+  }
+}
+
+/// One column on phones (divided list), a card grid on tablets.
+class _ProductList extends StatelessWidget {
+  const _ProductList({required this.controller, required this.products});
+
+  final ScrollController controller;
+  final List<Product> products;
+
+  @override
+  Widget build(BuildContext context) {
+    if (context.isMobile) {
+      return ListView.separated(
+        controller: controller,
+        itemBuilder: (context, i) => _ProductTile(product: products[i]),
+        separatorBuilder: (_, _) => const Divider(),
+        itemCount: products.length,
+      );
+    }
+    // Tiles must grow with the user's text size or ListTile overflows.
+    final textFactor = (MediaQuery.textScalerOf(context).scale(14) / 14).clamp(
+      1.0,
+      3.0,
+    );
+    return LayoutBuilder(
+      builder: (context, box) {
+        final padding = context.gutter;
+        // Column count follows the width actually available (the side panel
+        // eats space on tablets), never dropping tiles below a readable width.
+        final columns = ((box.maxWidth - padding * 2 + AppSpacing.md) /
+                (AppLayout.minTileWidth + AppSpacing.md))
+            .floor()
+            .clamp(1, 4);
+        return GridView.builder(
+          controller: controller,
+          padding: EdgeInsets.all(padding),
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: columns,
+            mainAxisExtent: AppLayout.tileHeight * textFactor,
+            crossAxisSpacing: AppSpacing.md,
+            mainAxisSpacing: AppSpacing.md,
+          ),
+          itemCount: products.length,
+          itemBuilder:
+              (context, i) => Card(child: _ProductTile(product: products[i])),
+        );
+      },
+    );
+  }
+}
+
+class _ProductTile extends StatelessWidget {
+  const _ProductTile({required this.product});
+
+  final Product product;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return ListTile(
+      leading: CircleAvatar(
+        backgroundImage:
+            product.thumbnail.isEmpty ? null : NetworkImage(product.thumbnail),
+      ),
+      title: Text(product.title, style: text.bodyLarge, maxLines: 1),
+      trailing: Text(
+        '\$${product.price.toStringAsFixed(2)}',
+        style: text.bodyMedium,
+      ),
+      subtitle: Text(
+        product.description,
+        style: text.bodyMedium,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
+    );
   }
 }

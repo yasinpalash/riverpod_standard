@@ -1,6 +1,18 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:riverpod_standard/core/theme/app_colors_extension.dart';
 
 extension BuildContextX on BuildContext {
+  // ── Theme shortcuts ──
+  ThemeData get theme => Theme.of(this);
+  TextTheme get textTheme => theme.textTheme;
+  ColorScheme get colors => theme.colorScheme;
+  bool get isDarkMode => theme.brightness == Brightness.dark;
+
+  /// Semantic colors (success / warning / info), light/dark aware.
+  AppColorsExtension get appColors =>
+      theme.extension<AppColorsExtension>() ??
+      (isDarkMode ? AppColorsExtension.dark : AppColorsExtension.light);
+
   void dismissKeyboard() {
     final focusScope = FocusScope.of(this);
     if (!focusScope.hasPrimaryFocus) {
@@ -28,6 +40,6 @@ extension BuildContextX on BuildContext {
   ScaffoldFeatureController<SnackBar, SnackBarClosedReason> showErrorSnackBar(
     String message,
   ) {
-    return showSnackBar(message, backgroundColor: Colors.red.shade400);
+    return showSnackBar(message, backgroundColor: colors.error);
   }
 }
