@@ -10,6 +10,14 @@ sealed class Either<L, R> {
   Either<L, T> map<T>(T Function(R) transform) =>
       fold<Either<L, T>>(Left.new, (r) => Right(transform(r)));
 
+  Either<L, T> flatMap<T>(Either<L, T> Function(R) next) =>
+      fold<Either<L, T>>(Left.new, next);
+
+  Either<T, R> mapLeft<T>(T Function(L) transform) =>
+      fold<Either<T, R>>((l) => Left(transform(l)), Right.new);
+
+  R getOrElse(R Function(L) orElse) => fold(orElse, (r) => r);
+
   bool isLeft() => switch (this) {
     Left() => true,
     Right() => false,

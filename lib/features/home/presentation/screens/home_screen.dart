@@ -2,9 +2,8 @@ import 'dart:async';
 import 'package:auto_route/annotations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:riverpod_standard/core/constants/app_strings.dart';
+import 'package:riverpod_standard/l10n/l10n.dart';
 import 'package:riverpod_standard/core/constants/route_constants.dart';
-import 'package:riverpod_standard/core/errors/failure_messages.dart';
 import 'package:riverpod_standard/core/theme/app_motion.dart';
 import 'package:riverpod_standard/core/theme/app_spacing.dart';
 import 'package:riverpod_standard/core/utils/utils.dart';
@@ -15,7 +14,7 @@ import 'package:riverpod_standard/features/home/domain/entities/product.dart';
 import 'package:riverpod_standard/features/home/presentation/providers/home_state_provider.dart';
 import 'package:riverpod_standard/features/home/presentation/providers/state/home_state.dart';
 import 'package:riverpod_standard/features/home/presentation/widgets/home_drawer.dart';
-import 'package:riverpod_standard/shared/providers/app_provider.dart';
+import 'package:riverpod_standard/shared/providers/service_providers.dart';
 
 @RoutePage()
 class HomeScreen extends ConsumerStatefulWidget {
@@ -70,13 +69,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       HomeState next,
     ) {
       if (next.state == HomeConcreteState.endReached) {
-        context.showSnackBar(AppStrings.noMoreProductsAvailable);
+        context.showSnackBar(context.l10n.noMoreProductsAvailable);
       } else if (next.state == HomeConcreteState.failure &&
           next.hasData &&
           next.failure != null) {
         // A page failed while the list is on screen: say so instead of
         // failing silently. Scrolling to the end again retries.
-        context.showSnackBar(next.failure!.userMessage);
+        context.showSnackBar(context.l10n.failureMessage(next.failure!));
       }
     }));
 
@@ -87,7 +86,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ? TextField(
                   style: Theme.of(context).textTheme.bodyMedium,
                   decoration: InputDecoration(
-                    hintText: AppStrings.searchHere,
+                    hintText: context.l10n.searchHere,
                     hintStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: Theme.of(context).colorScheme.onSurface,
                     ),
@@ -105,7 +104,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   controller: searchController,
                   onChanged: _onSearchChanged,
                 )
-                : const Text(AppStrings.home),
+                : Text(context.l10n.home),
         actions: [
           IconButton(
             onPressed: () {
@@ -165,14 +164,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               : AppErrorView(
                 title:
                     state.state == HomeConcreteState.failure
-                        ? AppStrings.somethingWentWrong
-                        : AppStrings.noProductsFound,
+                        ? context.l10n.somethingWentWrong
+                        : context.l10n.noProductsFound,
                 message:
                     state.failure != null
-                        ? state.failure!.userMessage
+                        ? context.l10n.failureMessage(state.failure!)
                         : isSearchActive
-                        ? AppStrings.tryDifferentSearchKeyword
-                        : AppStrings.refreshListAndTryAgain,
+                        ? context.l10n.tryDifferentSearchKeyword
+                        : context.l10n.refreshListAndTryAgain,
                 icon:
                     state.state == HomeConcreteState.failure
                         ? Icons.error_outline
@@ -183,8 +182,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         : Theme.of(context).colorScheme.primary,
                 retryLabel:
                     state.state == HomeConcreteState.failure
-                        ? AppStrings.retry
-                        : AppStrings.refresh,
+                        ? context.l10n.retry
+                        : context.l10n.refresh,
                 onRetry: () {
                   unawaited(
                     ref.read(microInteractionServiceProvider).buttonTap(),

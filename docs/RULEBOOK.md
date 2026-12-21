@@ -9,7 +9,7 @@
 **Reference feature:** `lib/features/home/` (API list + search + pagination) and
 `lib/features/authentication/` + `lib/features/session/` (login + session).  
 **Feature wiring file:** `lib/features/<feature>/di/<feature>_di.dart`  
-**App-wide providers:** `lib/shared/providers/app_provider.dart`  
+**App-wide providers:** `lib/shared/providers/*_providers.dart`  
 **Tunables / endpoints:** `lib/core/constants/`, `lib/config/app_config.dart`  
 **Enforced by test:** `test/architecture/architecture_test.dart`
 
@@ -77,7 +77,7 @@ empty folders or `.gitkeep` placeholders.
 | `data/` | Domain, `core/`, own DTOs | `presentation/` |
 | `presentation/` | Domain, `core/` UI/utils, **own** feature's `di/`, other features' public presentation providers | Any `features/*/data/*` |
 | `di/` | Own data + domain, other features' `di/` providers | Logic |
-| `core/` | Framework libs | `features/` (only `core/routes` may) |
+| `core/` | Framework libs | `features/`, `shared/`, `app/`, Riverpod |
 
 Cross-feature work goes through the other feature's **domain**, its public
 **presentation provider** (`logoutProvider`, `currentUserProvider`) or
@@ -94,7 +94,7 @@ package imports only; `domain/` never imports `material_ui`.
 ## 2. DI and state
 
 - Riverpod 3 only. No GetIt / service locators.
-- App-wide infrastructure: `shared/providers/app_provider.dart`.
+- App-wide infrastructure: `shared/providers/*_providers.dart`.
 - Feature wiring: `features/<name>/di/<name>_di.dart` (datasource → repository → use case).
 - Feature state: `Notifier` / `AsyncNotifier` with `NotifierProvider`.
   `StateNotifier` is legacy; MUST NOT add new ones.
@@ -180,7 +180,7 @@ Only the `session` feature reads/writes the stored user; other features use
 - `AuthInterceptor` adds `Authorization: Bearer <token>` to every request; new
   API calls need no token code.
 - App start routes by `HasSession` (Splash) as soon as the check finishes (no
-  fixed delay); the decision is the pure `initialRouteFor` in `core/routes`. Logout clears secure storage via
+  fixed delay); the decision is the pure `initialRouteFor` in `app/router`. Logout clears secure storage via
   `DeleteSession` and resets the router to Login.
 - Session expiry (HTTP 401) follows the global flow in §3.
 
@@ -210,7 +210,7 @@ Only the `session` feature reads/writes the stored user; other features use
 ## 8. UI, routing
 
 - auto_route 11 (`RootStackRouter`); a new screen needs an `@RoutePage()`, a
-  route entry in `core/routes/app_route.dart`, and a build_runner run.
+  route entry in `app/router/app_route.dart`, and a build_runner run.
 - Use `ref.listen` in widgets for side effects (snackbars, navigation).
 - MUST NOT use `BuildContext` across async gaps without a `mounted` check;
   fire-and-forget futures use `unawaited(...)`.
@@ -264,7 +264,7 @@ MUST NOT:
 - Call APIs, datasources or repositories from widgets or Notifiers
 - Import `data/` from `presentation/` or `domain/`
 - Import Flutter, Dio or storage into `domain/`
-- Import `features/` from `core/` (except `core/routes`)
+- Import `features/` or `shared/`, `app/` from `core/`
 - Import another feature's `data/`
 - Return `Either` from a datasource, or throw from a repository
 - Catch `AppException` / `DioException` above the repository

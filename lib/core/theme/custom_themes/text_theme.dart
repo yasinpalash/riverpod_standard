@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:riverpod_standard/core/constants/app_colors.dart';
+import 'package:riverpod_standard/core/theme/app_palette.dart';
 import 'package:riverpod_standard/core/theme/custom_themes/app_text_styles.dart';
 
 class TextThemes {

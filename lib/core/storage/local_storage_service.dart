@@ -1,66 +1,65 @@
-import 'dart:async';
-
 import 'package:shared_preferences/shared_preferences.dart';
 
+/// Typed, synchronous-read key/value store for non-sensitive settings.
+///
+/// Reads are synchronous because the implementation is created and loaded
+/// once in `bootstrap` (before `runApp`); writes are async. Secrets (tokens)
+/// belong in `SecureStorageService`, never here.
 abstract class LocalStorageService {
-  void init();
+  String? getString(String key);
+  bool? getBool(String key);
+  int? getInt(String key);
 
-  bool get hasInitialized;
+  Future<bool> setString(String key, String value);
+  Future<bool> setBool(String key, bool value);
+  Future<bool> setInt(String key, int value);
 
+  bool has(String key);
   Future<bool> remove(String key);
-
-  Future<Object?> get(String key);
-
-  Future<bool> set(String key, String data);
-
   Future<void> clear();
-
-  Future<bool> has(String key);
 }
 
+/// `SharedPreferencesWithCache`-backed implementation. Build it with
+/// [SharedPrefsLocalStorageService.create] and await it before `runApp`.
 class SharedPrefsLocalStorageService implements LocalStorageService {
-  SharedPreferences? sharedPreferences;
+  const SharedPrefsLocalStorageService(this._prefs);
 
-  final Completer<SharedPreferences> initCompleter =
-      Completer<SharedPreferences>();
+  static Future<SharedPrefsLocalStorageService> create() async =>
+      SharedPrefsLocalStorageService(
+        await SharedPreferencesWithCache.create(
+          cacheOptions: const SharedPreferencesWithCacheOptions(),
+        ),
+      );
 
-  @override
-  void init() {
-    if (!initCompleter.isCompleted) {
-      initCompleter.complete(SharedPreferences.getInstance());
-    }
-  }
-
-  @override
-  bool get hasInitialized => sharedPreferences != null;
+  final SharedPreferencesWithCache _prefs;
 
   @override
-  Future<void> clear() async {
-    sharedPreferences = await initCompleter.future;
-    await sharedPreferences!.clear();
-  }
+  String? getString(String key) => _prefs.getString(key);
 
   @override
-  Future<Object?> get(String key) async {
-    sharedPreferences = await initCompleter.future;
-    return sharedPreferences!.get(key);
-  }
+  bool? getBool(String key) => _prefs.getBool(key);
 
   @override
-  Future<bool> has(String key) async {
-    sharedPreferences = await initCompleter.future;
-    return sharedPreferences?.containsKey(key) ?? false;
-  }
+  int? getInt(String key) => _prefs.getInt(key);
 
   @override
-  Future<bool> remove(String key) async {
-    sharedPreferences = await initCompleter.future;
-    return sharedPreferences!.remove(key);
-  }
+  Future<bool> setString(String key, String value) =>
+      _prefs.setString(key, value).then((_) => true);
 
   @override
-  Future<bool> set(String key, String data) async {
-    sharedPreferences = await initCompleter.future;
-    return sharedPreferences!.setString(key, data);
-  }
+  Future<bool> setBool(String key, bool value) =>
+      _prefs.setBool(key, value).then((_) => true);
+
+  @override
+  Future<bool> setInt(String key, int value) =>
+      _prefs.setInt(key, value).then((_) => true);
+
+  @override
+  bool has(String key) => _prefs.containsKey(key);
+
+  @override
+  Future<bool> remove(String key) => _prefs.remove(key).then((_) => true);
+
+  @override
+  Future<void> clear() => _prefs.clear();
 }

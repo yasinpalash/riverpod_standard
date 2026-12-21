@@ -3,11 +3,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:riverpod_standard/app/app.dart';
 import 'package:riverpod_standard/config/app_config.dart';
 import 'package:riverpod_standard/config/app_config_provider.dart';
-import 'package:riverpod_standard/core/constants/app_strings.dart';
+import 'package:riverpod_standard/l10n/app_localizations_en.dart';
 import 'package:riverpod_standard/core/network/events/network_event.dart';
-import 'package:riverpod_standard/shared/providers/app_provider.dart';
 
 import '../support/fakes.dart';
+import 'package:riverpod_standard/shared/providers/storage_providers.dart';
+import 'package:riverpod_standard/shared/providers/service_providers.dart';
+import 'package:riverpod_standard/shared/providers/network_providers.dart';
+
+final _l10n = AppLocalizationsEn();
 
 void main() {
   late FakeSecureStorage secure;
@@ -52,8 +56,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
     await tester.pumpAndSettle();
 
-    expect(find.text(AppStrings.splashLoading), findsNothing);
-    expect(find.text(AppStrings.welcomeBack), findsOneWidget);
+    expect(find.text(_l10n.splashLoading), findsNothing);
+    expect(find.text(_l10n.welcomeBack), findsOneWidget);
   });
 
   testWidgets('server error event shows a snackbar without crashing', (
@@ -63,16 +67,11 @@ void main() {
 
     container
         .read(networkEventBusProvider)
-        .publish(
-          const NetworkEvent(
-            type: NetworkEventType.serverError,
-            message: 'Server is down',
-          ),
-        );
+        .publish(const NetworkEvent(type: NetworkEventType.serverError));
     await tester.pump(const Duration(milliseconds: 100));
     await tester.pump(const Duration(milliseconds: 100));
 
-    expect(find.text('Server is down'), findsOneWidget);
+    expect(find.text(_l10n.serverError), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pump(const Duration(seconds: 10)); // snackbar auto-dismiss
     await tester.pumpAndSettle();
@@ -85,17 +84,12 @@ void main() {
 
     container
         .read(networkEventBusProvider)
-        .publish(
-          const NetworkEvent(
-            type: NetworkEventType.unauthorized,
-            message: 'Session expired',
-          ),
-        );
+        .publish(const NetworkEvent(type: NetworkEventType.unauthorized));
     await tester.pump(const Duration(milliseconds: 100));
     await tester.pump(const Duration(milliseconds: 100));
 
     // Two copies can exist briefly while the login route replaces the old one.
-    expect(find.text('Session expired'), findsWidgets);
+    expect(find.text(_l10n.sessionExpired), findsWidgets);
     expect(tester.takeException(), isNull);
     await tester.pump(const Duration(seconds: 10)); // snackbar auto-dismiss
     await tester.pumpAndSettle();

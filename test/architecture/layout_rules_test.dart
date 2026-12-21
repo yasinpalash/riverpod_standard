@@ -10,7 +10,7 @@ void main() {
   const scaffoldAllowlist = {
     'lib/core/widgets/adaptive_scaffold.dart': 'the adaptive wrapper itself',
     'lib/core/widgets/app_error_view.dart': 'centered full-page error state',
-    'lib/core/widgets/not_found_screen.dart': 'centered message page',
+    'lib/shared/widgets/not_found_screen.dart': 'centered message page',
     'lib/core/widgets/app_loading.dart': 'centered loader',
     'lib/features/splash/presentation/screens/splash_screen.dart':
         'centered splash',

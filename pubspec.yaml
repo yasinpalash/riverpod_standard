@@ -13,6 +13,9 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  intl: any
 
   auto_route: ^11.2.0
   connectivity_plus: ^7.3.2
@@ -42,6 +45,7 @@ dev_dependencies:
 
 flutter:
 
+  generate: true
   uses-material-design: true
 
   # assets:

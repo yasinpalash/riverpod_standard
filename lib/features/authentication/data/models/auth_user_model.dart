@@ -18,6 +18,7 @@ abstract class AuthUserModel with _$AuthUserModel {
     @Default('') String gender,
     @Default('') String image,
     @Default('') String token,
+    @Default('') String refreshToken,
   }) = _AuthUserModel;
 
   factory AuthUserModel.fromJson(Map<String, dynamic> json) =>
@@ -32,5 +33,6 @@ abstract class AuthUserModel with _$AuthUserModel {
     gender: gender,
     image: image,
     token: token,
+    refreshToken: refreshToken,
   );
 }

@@ -3,11 +3,11 @@ import 'dart:async';
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:riverpod_standard/core/routes/app_route.dart';
-import 'package:riverpod_standard/core/theme/app_theme.dart';
+import 'package:riverpod_standard/app/router/app_route.dart';
 import 'package:riverpod_standard/features/session/presentation/providers/current_user_provider.dart';
 import 'package:riverpod_standard/features/session/presentation/providers/session_provider.dart';
-import 'package:riverpod_standard/shared/providers/app_provider.dart';
+import 'package:riverpod_standard/shared/providers/service_providers.dart';
+import 'package:riverpod_standard/shared/providers/theme_provider.dart';
 
 class HomeDrawer extends ConsumerWidget {
   const HomeDrawer({super.key});

@@ -93,24 +93,29 @@ void main() {
       expect(found, isEmpty, reason: found.join('\n'));
     });
 
-    test('shared/ knows no feature; app/ sees only presentation providers', () {
-      final shared = violations(
-        appliesTo: (p) => p.startsWith('lib/shared/'),
-        forbidden: (l) => l.contains('features/'),
-      );
-      final app = violations(
-        appliesTo: (p) => p.startsWith('lib/app/'),
-        forbidden:
-            (l) => RegExp(
-              r'features/[^/]+/(data|domain|di)/|features/[^/]+/presentation/(?!providers/)',
-            ).hasMatch(l),
-      );
-      expect(
-        [...shared, ...app],
-        isEmpty,
-        reason: [...shared, ...app].join('\n'),
-      );
-    });
+    test(
+      'shared/ knows no feature; app/ sees only presentation providers (router lists screens)',
+      () {
+        final shared = violations(
+          appliesTo: (p) => p.startsWith('lib/shared/'),
+          forbidden: (l) => l.contains('features/'),
+        );
+        final app = violations(
+          appliesTo:
+              (p) =>
+                  p.startsWith('lib/app/') && !p.startsWith('lib/app/router/'),
+          forbidden:
+              (l) => RegExp(
+                r'features/[^/]+/(data|domain|di)/|features/[^/]+/presentation/(?!providers/)',
+              ).hasMatch(l),
+        );
+        expect(
+          [...shared, ...app],
+          isEmpty,
+          reason: [...shared, ...app].join('\n'),
+        );
+      },
+    );
 
     test('core does not use dart:io (keeps web builds working)', () {
       final found = violations(
@@ -148,12 +153,15 @@ void main() {
       },
     );
 
-    test('core never depends on features (except the router)', () {
+    test('core depends on no feature, shared or app code', () {
       final found = violations(
-        appliesTo:
-            (p) =>
-                p.startsWith('lib/core/') && !p.startsWith('lib/core/routes/'),
-        forbidden: (l) => l.contains('features/'),
+        appliesTo: (p) => p.startsWith('lib/core/'),
+        forbidden:
+            (l) =>
+                l.contains('/features/') ||
+                l.contains('/shared/') ||
+                l.contains('/app/') ||
+                l.contains('flutter_riverpod'),
       );
       expect(found, isEmpty, reason: found.join('\n'));
     });

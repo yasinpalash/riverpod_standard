@@ -1,4 +1,3 @@
-import 'package:riverpod_standard/core/constants/api_constants.dart';
 import 'package:riverpod_standard/core/network/api_response_parser.dart';
 import 'package:riverpod_standard/core/network/api_service.dart';
 import 'package:riverpod_standard/core/result/either.dart';
@@ -19,6 +18,12 @@ abstract class HomeDatasource {
 
 class HomeRemoteDatasource extends HomeDatasource {
   HomeRemoteDatasource(this.networkService);
+  static const _productsPath = '/products';
+  static const _searchPath = '/products/search';
+  static const _skipQuery = 'skip';
+  static const _limitQuery = 'limit';
+  static const _searchQuery = 'q';
+
   final ApiService networkService;
 
   @override
@@ -27,11 +32,8 @@ class HomeRemoteDatasource extends HomeDatasource {
     required int limit,
   }) async {
     final result = await networkService.get<ProductPageModel>(
-      ApiConstants.products,
-      queryParameters: {
-        ApiConstants.skipQuery: skip,
-        ApiConstants.limitQuery: limit,
-      },
+      _productsPath,
+      queryParameters: {_skipQuery: skip, _limitQuery: limit},
       parser: _parse,
     );
     return result.getOrThrow();
@@ -44,11 +46,11 @@ class HomeRemoteDatasource extends HomeDatasource {
     required String query,
   }) async {
     final result = await networkService.get<ProductPageModel>(
-      ApiConstants.searchProducts,
+      _searchPath,
       queryParameters: {
-        ApiConstants.searchQuery: query,
-        ApiConstants.skipQuery: skip,
-        ApiConstants.limitQuery: limit,
+        _searchQuery: query,
+        _skipQuery: skip,
+        _limitQuery: limit,
       },
       parser: _parse,
     );

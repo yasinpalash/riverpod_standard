@@ -3,11 +3,11 @@ import 'package:riverpod_standard/features/home/data/datasources/home_remote_dat
 import 'package:riverpod_standard/features/home/data/repositories/home_repository_impl.dart';
 import 'package:riverpod_standard/features/home/domain/repositories/home_repository.dart';
 import 'package:riverpod_standard/features/home/domain/usecases/product_usecases.dart';
-import 'package:riverpod_standard/shared/providers/app_provider.dart';
+import 'package:riverpod_standard/shared/providers/network_providers.dart';
 
 // Composition root for the home feature.
 final homeDatasourceProvider = Provider<HomeDatasource>(
-  (ref) => HomeRemoteDatasource(ref.watch(networkServiceProvider)),
+  (ref) => HomeRemoteDatasource(ref.watch(apiServiceProvider)),
 );
 
 final homeRepositoryProvider = Provider<HomeRepository>(

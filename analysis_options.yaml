@@ -5,6 +5,7 @@ analyzer:
     - "**/*.g.dart"
     - "**/*.freezed.dart"
     - "**/*.gr.dart"
+    - lib/l10n/app_localizations*.dart
     - build/**
     - android/**
     - ios/**

@@ -1,6 +1,11 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:riverpod_standard/core/auth/token_store.dart';
+import 'package:riverpod_standard/core/monitoring/error_reporter.dart';
 import 'package:riverpod_standard/core/network/api_client.dart';
+import 'package:riverpod_standard/core/network/events/network_event_bus.dart';
+
+import '../../support/fakes.dart';
 
 void main() {
   group('ApiClient', () {
@@ -11,6 +16,10 @@ void main() {
         enableLogging: false,
         connectTimeout: const Duration(seconds: 10),
         receiveTimeout: const Duration(seconds: 20),
+        connectivityService: FakeConnectivity(),
+        tokenStore: TokenStore(FakeSecureStorage()),
+        networkEventBus: NetworkEventBus(),
+        errorReporter: const NoopErrorReporter(),
         dio: dio,
       );
 

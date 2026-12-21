@@ -18,6 +18,7 @@ abstract class UserModel with _$UserModel {
     @Default('') String gender,
     @Default('') String image,
     @Default('') String token,
+    @Default('') String refreshToken,
   }) = _UserModel;
 
   factory UserModel.fromJson(Map<String, dynamic> json) =>
@@ -32,6 +33,7 @@ abstract class UserModel with _$UserModel {
     gender: user.gender,
     image: user.image,
     token: user.token,
+    refreshToken: user.refreshToken,
   );
 
   User toEntity() => User(
@@ -43,5 +45,6 @@ abstract class UserModel with _$UserModel {
     gender: gender,
     image: image,
     token: token,
+    refreshToken: refreshToken,
   );
 }

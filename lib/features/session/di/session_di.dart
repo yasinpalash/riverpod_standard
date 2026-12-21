@@ -3,12 +3,15 @@ import 'package:riverpod_standard/features/session/data/datasources/session_loca
 import 'package:riverpod_standard/features/session/data/repositories/session_repository_impl.dart';
 import 'package:riverpod_standard/features/session/domain/repositories/session_repository.dart';
 import 'package:riverpod_standard/features/session/domain/usecases/session_usecases.dart';
-import 'package:riverpod_standard/shared/providers/app_provider.dart';
+import 'package:riverpod_standard/shared/providers/storage_providers.dart';
 
 // Composition root for the session feature: the only place that wires
 // data-layer implementations to domain contracts.
 final sessionLocalDataSourceProvider = Provider<SessionLocalDataSource>(
-  (ref) => SessionLocalDataSourceImpl(ref.watch(secureStorageProvider)),
+  (ref) => SessionLocalDataSourceImpl(
+    ref.watch(secureStorageProvider),
+    ref.watch(tokenStoreProvider),
+  ),
 );
 
 final sessionRepositoryProvider = Provider<SessionRepository>(

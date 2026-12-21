@@ -4,7 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:riverpod_standard/core/constants/app_strings.dart';
+import 'package:riverpod_standard/l10n/app_localizations_en.dart';
+import 'package:riverpod_standard/l10n/l10n.dart';
 import 'package:riverpod_standard/core/errors/failure_code.dart';
 import 'package:riverpod_standard/core/errors/failures.dart';
 import 'package:riverpod_standard/core/result/either.dart';
@@ -13,11 +14,13 @@ import 'package:riverpod_standard/features/home/domain/entities/product.dart';
 import 'package:riverpod_standard/features/home/domain/entities/product_page.dart';
 import 'package:riverpod_standard/features/home/domain/repositories/home_repository.dart';
 import 'package:riverpod_standard/features/home/presentation/screens/home_screen.dart';
-import 'package:riverpod_standard/shared/providers/app_provider.dart';
 
 import '../../support/fakes.dart';
+import 'package:riverpod_standard/shared/providers/storage_providers.dart';
 
 class _MockRepository extends Mock implements HomeRepository {}
+
+final _l10n = AppLocalizationsEn();
 
 void main() {
   late _MockRepository repository;
@@ -37,7 +40,11 @@ void main() {
           homeRepositoryProvider.overrideWithValue(repository),
           storageServiceProvider.overrideWithValue(FakeLocalStorage()),
         ],
-        child: const MaterialApp(home: HomeScreen()),
+        child: const MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: HomeScreen(),
+        ),
       ),
     );
   }
@@ -58,7 +65,7 @@ void main() {
 
     await pumpHome(tester);
 
-    expect(find.text(AppStrings.noProductsFound), findsNothing);
+    expect(find.text(_l10n.noProductsFound), findsNothing);
     expect(find.byType(ListView), findsNothing);
   });
 
@@ -73,7 +80,7 @@ void main() {
     await tester.pump();
     await tester.pump();
 
-    expect(find.text(AppStrings.noProductsFound), findsOneWidget);
+    expect(find.text(_l10n.noProductsFound), findsOneWidget);
     expect(find.byType(ListView), findsNothing);
   });
 

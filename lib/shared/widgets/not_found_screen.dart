@@ -1,7 +1,7 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:riverpod_standard/core/constants/app_strings.dart';
-import 'package:riverpod_standard/core/routes/app_route.dart';
+import 'package:riverpod_standard/app/router/app_route.dart';
+import 'package:riverpod_standard/l10n/l10n.dart';
 import 'package:riverpod_standard/core/theme/app_spacing.dart';
 
 /// Shown for any route the app does not know (bad deep link, stale route).
@@ -17,11 +17,11 @@ class NotFoundScreen extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           spacing: AppSpacing.md,
           children: [
-            const Text(AppStrings.pageNotFound),
+            Text(context.l10n.pageNotFound),
             FilledButton(
               // Splash re-checks the session and picks Home or Login.
               onPressed: () => context.router.replaceAll([const SplashRoute()]),
-              child: const Text(AppStrings.goBack),
+              child: Text(context.l10n.goBack),
             ),
           ],
         ),

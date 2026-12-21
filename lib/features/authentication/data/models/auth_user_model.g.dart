@@ -16,6 +16,7 @@ _AuthUserModel _$AuthUserModelFromJson(Map<String, dynamic> json) =>
       gender: json['gender'] as String? ?? '',
       image: json['image'] as String? ?? '',
       token: json['token'] as String? ?? '',
+      refreshToken: json['refreshToken'] as String? ?? '',
     );
 
 Map<String, dynamic> _$AuthUserModelToJson(_AuthUserModel instance) =>
@@ -28,4 +29,5 @@ Map<String, dynamic> _$AuthUserModelToJson(_AuthUserModel instance) =>
       'gender': instance.gender,
       'image': instance.image,
       'token': instance.token,
+      'refreshToken': instance.refreshToken,
     };

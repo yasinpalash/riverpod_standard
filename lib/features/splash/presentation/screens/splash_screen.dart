@@ -4,9 +4,9 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_standard/config/app_config_provider.dart';
-import 'package:riverpod_standard/core/constants/app_strings.dart';
+import 'package:riverpod_standard/l10n/l10n.dart';
 import 'package:riverpod_standard/core/constants/route_constants.dart';
-import 'package:riverpod_standard/core/routes/app_route.dart';
+import 'package:riverpod_standard/app/router/app_route.dart';
 import 'package:riverpod_standard/features/splash/presentation/providers/splash_provider.dart';
 import 'package:riverpod_standard/core/theme/app_spacing.dart';
 
@@ -51,7 +51,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
               ref.watch(appConfigProvider).appName,
               style: theme.textTheme.titleLarge,
             ),
-            Text(AppStrings.splashLoading, style: theme.textTheme.bodyMedium),
+            Text(context.l10n.splashLoading, style: theme.textTheme.bodyMedium),
           ],
         ),
       ),

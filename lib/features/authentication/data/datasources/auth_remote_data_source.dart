@@ -1,4 +1,3 @@
-import 'package:riverpod_standard/core/constants/api_constants.dart';
 import 'package:riverpod_standard/core/network/api_response_parser.dart';
 import 'package:riverpod_standard/core/network/api_service.dart';
 import 'package:riverpod_standard/core/result/either.dart';
@@ -14,6 +13,8 @@ abstract class LoginUserDataSource {
 
 class LoginUserRemoteDataSource implements LoginUserDataSource {
   LoginUserRemoteDataSource(this.networkService);
+  static const _loginPath = '/auth/login';
+
   final ApiService networkService;
 
   @override
@@ -23,7 +24,7 @@ class LoginUserRemoteDataSource implements LoginUserDataSource {
   }) async {
     final user =
         (await networkService.post(
-          ApiConstants.authLogin,
+          _loginPath,
           data: {'username': username, 'password': password},
           parser: (json) => AuthUserModel.fromJson(coerceJsonMap(json)),
         )).getOrThrow();

@@ -25,28 +25,40 @@ class FakeLocalStorage implements LocalStorageService {
   final Map<String, Object> values = {};
 
   @override
-  bool get hasInitialized => true;
+  String? getString(String key) => values[key] as String?;
 
   @override
-  void init() {}
+  bool? getBool(String key) => values[key] as bool?;
 
   @override
-  Future<void> clear() async => values.clear();
+  int? getInt(String key) => values[key] as int?;
 
   @override
-  Future<Object?> get(String key) async => values[key];
+  Future<bool> setString(String key, String value) async {
+    values[key] = value;
+    return true;
+  }
 
   @override
-  Future<bool> has(String key) async => values.containsKey(key);
+  Future<bool> setBool(String key, bool value) async {
+    values[key] = value;
+    return true;
+  }
+
+  @override
+  Future<bool> setInt(String key, int value) async {
+    values[key] = value;
+    return true;
+  }
+
+  @override
+  bool has(String key) => values.containsKey(key);
 
   @override
   Future<bool> remove(String key) async => values.remove(key) != null;
 
   @override
-  Future<bool> set(String key, String data) async {
-    values[key] = data;
-    return true;
-  }
+  Future<void> clear() async => values.clear();
 }
 
 class FakeConnectivity implements ConnectivityService {

@@ -8,4 +8,8 @@ class RequestExtras {
   /// Set by [RetryInterceptor] on attempts whose failure it will handle, so
   /// the global error interceptor reports once, for the final outcome.
   static const String deferErrorHandling = 'deferErrorHandling';
+
+  /// Set by [AuthInterceptor] once a request was replayed after a token
+  /// refresh, so a second 401 is not refreshed again.
+  static const String authRetried = 'authRetried';
 }

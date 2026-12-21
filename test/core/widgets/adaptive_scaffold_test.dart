@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:riverpod_standard/l10n/l10n.dart';
 import 'package:riverpod_standard/core/widgets/adaptive_scaffold.dart';
 
 void main() {
@@ -12,7 +13,13 @@ void main() {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(MaterialApp(home: scaffold));
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: scaffold,
+      ),
+    );
   }
 
   testWidgets('destinations: bottom bar on phone', (tester) async {

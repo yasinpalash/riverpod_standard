@@ -11,7 +11,7 @@ void main() {
       if (e is File &&
           e.path.endsWith('.dart') &&
           !e.path.startsWith('lib/core/theme/') &&
-          e.path != 'lib/core/constants/app_colors.dart')
+          e.path != 'lib/core/theme/app_palette.dart')
         e,
   ];
 

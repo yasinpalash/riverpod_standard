@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 import 'package:riverpod_standard/core/constants/api_constants.dart';
-import 'package:riverpod_standard/core/constants/app_strings.dart';
 import 'package:riverpod_standard/core/monitoring/error_reporter.dart';
 import 'package:riverpod_standard/core/network/events/network_event.dart';
 import 'package:riverpod_standard/core/network/events/network_event_bus.dart';
@@ -57,7 +56,6 @@ class GlobalErrorInterceptor extends Interceptor {
         _eventBus.publish(
           NetworkEvent(
             type: NetworkEventType.unauthorized,
-            message: AppStrings.sessionExpired,
             statusCode: statusCode,
             endpoint: endpoint,
           ),
@@ -67,7 +65,6 @@ class GlobalErrorInterceptor extends Interceptor {
       _eventBus.publish(
         NetworkEvent(
           type: NetworkEventType.serverError,
-          message: AppStrings.serverError,
           statusCode: statusCode,
           endpoint: endpoint,
         ),

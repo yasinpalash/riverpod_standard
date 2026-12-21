@@ -18,7 +18,7 @@ class HomeState extends Equatable {
   final bool hasData;
   final HomeConcreteState state;
 
-  /// Last failure, or `null`. The widget maps it to text via `userMessage`.
+  /// Last failure, or `null`. The widget maps it to text via `AppLocalizations.failureMessage`.
   final Failure? failure;
   final bool isLoading;
   const HomeState({

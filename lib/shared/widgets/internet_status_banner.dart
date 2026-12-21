@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:riverpod_standard/core/constants/app_strings.dart';
-import 'package:riverpod_standard/shared/providers/app_provider.dart';
+import 'package:riverpod_standard/l10n/l10n.dart';
 import 'package:riverpod_standard/core/theme/app_spacing.dart';
+import 'package:riverpod_standard/shared/providers/service_providers.dart';
 
 class InternetStatusBanner extends ConsumerWidget {
   const InternetStatusBanner({super.key});
@@ -60,7 +60,7 @@ class InternetStatusBanner extends ConsumerWidget {
                         const SizedBox(width: AppSpacing.sm),
                         Expanded(
                           child: Text(
-                            AppStrings.noInternetConnection,
+                            context.l10n.noInternetConnection,
                             style: Theme.of(
                               context,
                             ).textTheme.bodyMedium?.copyWith(

@@ -125,7 +125,7 @@ Where to look next: [README Key paths](../README.md#key-paths). Reference featur
 ---|---|
 | API feature example | `lib/features/home/` |
 | Login and session example | `lib/features/authentication/`, `lib/features/session/` |
-| Routes | `lib/core/routes/app_route.dart` |
+| Routes | `lib/app/router/app_route.dart` |
 | Errors and messages | `lib/core/errors/` |
 | Dio client and interceptors | `lib/core/network/` |
 | Feature wiring | `lib/features/<feature>/di/` |
@@ -220,12 +220,12 @@ Example: feature `orders`, action "get orders". File layout and code for each la
 Add the endpoint to `core/constants/api_constants.dart`.
 
 ### Step 3 — DI
-`di/orders_di.dart`: datasource (watches `networkServiceProvider` from
-`shared/providers/app_provider.dart`) → repository → use case providers.
+`di/orders_di.dart`: datasource (watches `apiServiceProvider` from
+`shared/providers/*_providers.dart`) → repository → use case providers.
 
 ### Step 4 — Presentation
 A `Notifier`/`AsyncNotifier` that reads the use-case provider. Screen under
-`presentation/screens`. Register the route in `core/routes/app_route.dart`.
+`presentation/screens`. Register the route in `app/router/app_route.dart`.
 
 ### Step 5 — Codegen
 ```bash

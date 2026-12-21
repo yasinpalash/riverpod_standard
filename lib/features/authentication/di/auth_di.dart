@@ -4,11 +4,11 @@ import 'package:riverpod_standard/features/authentication/data/repositories/auth
 import 'package:riverpod_standard/features/authentication/domain/repositories/auth_repository.dart';
 import 'package:riverpod_standard/features/authentication/domain/usecases/login_user.dart';
 import 'package:riverpod_standard/features/session/di/session_di.dart';
-import 'package:riverpod_standard/shared/providers/app_provider.dart';
+import 'package:riverpod_standard/shared/providers/network_providers.dart';
 
 // Composition root for the authentication feature.
 final authDataSourceProvider = Provider<LoginUserDataSource>(
-  (ref) => LoginUserRemoteDataSource(ref.watch(networkServiceProvider)),
+  (ref) => LoginUserRemoteDataSource(ref.watch(apiServiceProvider)),
 );
 
 final authRepositoryProvider = Provider<AuthenticationRepository>(

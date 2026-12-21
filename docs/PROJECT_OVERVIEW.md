@@ -110,7 +110,7 @@ lib/
 │   ├── home/           {data, di, domain, presentation}
 │   └── splash/         {presentation}
 ├── flavors/        main_dev.dart, main_staging.dart, main_prod.dart
-├── shared/providers/app_provider.dart   app-wide infrastructure providers
+├── shared/providers/*_providers.dart   app-wide infrastructure providers
 └── main.dart       defaults to dev flavor
 test/
 ├── architecture/   enforces the dependency rules

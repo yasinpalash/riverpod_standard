@@ -29,7 +29,7 @@ endef
 flavor_args = --flavor $(1) -t lib/flavors/main_$(1).dart --dart-define-from-file=$(ENV_DIR)/$(1).json
 
 .PHONY: help env-init get clean gen watch dev staging prod \
-        build-dev build-staging build-apk build-aab fmt analyze test cov check
+        build-dev build-staging build-apk build-aab fmt analyze test golden-update cov check hooks
 
 ## ---------------------------------------------------------------------------
 ## Setup
@@ -114,6 +114,10 @@ analyze: ## Static analysis (same as CI)
 test: ## Run tests (includes test/architecture)
 	flutter test
 
+golden-update: ## Regenerate golden images after an intentional UI change
+	flutter test --update-goldens test/app/responsive_golden_test.dart
+	@echo "Review test/goldens/*.png, then commit them with the UI change."
+
 cov: ## Coverage report (coverage/html)
 	bash scripts/gencov.sh
 
@@ -122,6 +126,10 @@ check: ## Same gates as CI: format check, analyze, tests + coverage minimum
 	flutter analyze --fatal-infos
 	flutter test --coverage
 	bash scripts/check_coverage.sh 55
+
+hooks: ## Install the git pre-push hook (runs 'make check' before every push)
+	git config core.hooksPath .githooks
+	@echo "Installed: .githooks/pre-push now runs 'make check'."
 
 ## ---------------------------------------------------------------------------
 ## Help

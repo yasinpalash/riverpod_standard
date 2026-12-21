@@ -34,7 +34,7 @@ Non-negotiable. The work must not weaken them.
 
 ```text
 presentation -> domain <- data
-core         must NOT depend on features   (only core/routes lists screens)
+core         must NOT depend on features, shared, app or Riverpod
 shared       must NOT know any feature
 domain       must NOT import Flutter, Riverpod, Dio or platform APIs
 domain       must NOT import data, presentation or di
@@ -45,7 +45,7 @@ di/          is the only place that binds data impls to domain contracts
 | Invariant | Checked by |
 |---|---|
 | Layer direction; domain imports no frameworks | `test/architecture` |
-| `core` never imports a feature (except `core/routes`); `shared` knows no feature | `test/architecture` |
+| `core` imports no feature/shared/app/Riverpod; `shared` knows no feature | `test/architecture` |
 | Feature data reached only through its own `data`/`di` | `test/architecture` |
 | Presentation never imports Dio or `core/network` | `test/architecture` |
 | Package imports only | `test/architecture` |
@@ -136,11 +136,11 @@ a churn commit.
 ## 5. Workstreams
 
 ### 5.1 Core → feature decoupling
-`core` knows no feature. `core/routes` is the one exception because it lists
+`core` knows no feature, shared or app code. The router lives in `app/router`, since it lists
 screens. Enforced by `test/architecture`.
 
 ### 5.2 Navigation
-`auto_route` with generated typed routes in `lib/core/routes/app_route.dart`.
+`auto_route` with generated typed routes in `lib/app/router/app_route.dart`.
 Adding a route means editing `AppRouter.routes` and rerunning codegen, never core
 internals. The post-splash target is the pure function `initialRouteFor`.
 Unknown paths land on `NotFoundScreen` (wildcard route, kept last); covered by a widget test.

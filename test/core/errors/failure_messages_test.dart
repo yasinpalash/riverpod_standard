@@ -1,9 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:riverpod_standard/core/constants/app_strings.dart';
+import 'package:riverpod_standard/l10n/app_localizations_en.dart';
+import 'package:riverpod_standard/l10n/l10n.dart';
 import 'package:riverpod_standard/core/errors/failure_code.dart';
-import 'package:riverpod_standard/core/errors/failure_messages.dart';
 import 'package:riverpod_standard/core/errors/failures.dart';
 import 'package:riverpod_standard/core/errors/http_status_mapper.dart';
+
+final _l10n = AppLocalizationsEn();
 
 void main() {
   group('HttpStatusMapper.toCode', () {
@@ -19,24 +21,28 @@ void main() {
     });
   });
 
-  group('Failure.userMessage', () {
+  group('_l10n.failureMessage(Failure)', () {
     test('never shows backend text, even for client errors', () {
       const failure = Failure(
         code: FailureCode.badRequest,
         serverMessage: 'SQL error near "users"',
       );
-      expect(failure.userMessage, AppStrings.badRequestError);
+      expect(_l10n.failureMessage(failure), _l10n.badRequestError);
     });
 
     test('every code has a non-empty message', () {
       for (final code in FailureCode.values) {
-        expect(Failure(code: code).userMessage, isNotEmpty, reason: '$code');
+        expect(
+          _l10n.failureMessage(Failure(code: code)),
+          isNotEmpty,
+          reason: '$code',
+        );
       }
     });
 
     test('falls back to a code-based message without a server message', () {
       const failure = Failure(code: FailureCode.noConnection);
-      expect(failure.userMessage, AppStrings.noInternetConnection);
+      expect(_l10n.failureMessage(failure), _l10n.noInternetConnection);
     });
 
     test('never shows backend text for server errors', () {
@@ -44,7 +50,7 @@ void main() {
         code: FailureCode.server,
         serverMessage: 'NullPointerException at Foo.java:12',
       );
-      expect(failure.userMessage, AppStrings.serverError);
+      expect(_l10n.failureMessage(failure), _l10n.serverError);
     });
 
     test('never shows diagnostic text for unknown failures', () {
@@ -53,7 +59,7 @@ void main() {
         serverMessage: 'stack trace here',
         identifier: 'DioException ...',
       );
-      expect(failure.userMessage, AppStrings.somethingWentWrong);
+      expect(_l10n.failureMessage(failure), _l10n.somethingWentWrong);
     });
   });
 }

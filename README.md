@@ -58,6 +58,7 @@ Day-to-day work goes through the `Makefile`; it passes the right `--flavor`, `-t
    ```bash
    make get     # dependencies
    make gen     # build_runner (Freezed, JSON, routes)
+   make hooks   # optional: run `make check` before every git push
    make dev     # or: make staging / make prod
    ```
 
@@ -73,6 +74,8 @@ Day-to-day work goes through the `Makefile`; it passes the right `--flavor`, `-t
 | Release bundle prod | `make build-aab` (cleans first, needs `env/prod.json`) |
 | Format, analyze, test | `make check` |
 | Coverage report | `make cov` |
+| Update golden images (intended UI change) | `make golden-update` |
+| Pre-push hook | `make hooks` |
 | List targets | `make help` |
 
 A missing env file fails the target with a clear message; it never builds with the wrong config.
@@ -248,6 +251,10 @@ test/                      mirrors lib/ + test/architecture (dependency rules)
 - `test/architecture` enforces the layer rules; do not edit it to make a build pass.
 - Examples and patterns: [docs/GUIDELINE.md §8](docs/GUIDELINE.md).
 
+- `test/app/responsive_golden_test.dart` compares screens at phone/tablet/desktop sizes with
+  `test/goldens/*.png` (0.5% tolerance for OS anti-aliasing). After an intended UI change run
+  `make golden-update` and commit the images. CI uploads diffs as `golden-failures` on a mismatch.
+
 ```bash
 flutter test
 bash scripts/gencov.sh      # HTML coverage report (needs lcov: brew install lcov)
@@ -293,7 +300,7 @@ iOS has no native flavors yet.
 |---|---|
 | Per-flavor config, timeouts, prod guard | `lib/config/app_config.dart` |
 | Startup and error handlers | `lib/app/bootstrap.dart`, `lib/app/global_error_handlers.dart` |
-| Routes | `lib/core/routes/app_route.dart` |
+| Routes | `lib/app/router/app_route.dart` |
 | Dio client and interceptors | `lib/core/network/` |
 | Error types and mapping | `lib/core/errors/` |
 | User-facing messages | `lib/core/errors/failure_messages.dart`, `lib/core/constants/app_strings.dart` |
@@ -320,7 +327,8 @@ More: [docs/GUIDELINE.md §11](docs/GUIDELINE.md).
 1. Follow [docs/RULEBOOK.md](docs/RULEBOOK.md); `test/architecture` enforces it.
 2. Notifiers call use cases only; repositories return `Either<Failure, T>`.
 3. Keep PRs focused, no drive-by refactors.
-4. Run `make check` (format, analyze, test) before review.
+4. Run `make check` (format, analyze, test) before review; `make hooks` does it on every push.
+5. See [CONTRIBUTING.md](CONTRIBUTING.md) and the PR template.
 
 ## CI
 

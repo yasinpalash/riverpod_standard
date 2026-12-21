@@ -2,9 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:riverpod_standard/features/session/presentation/providers/current_user_provider.dart';
 import 'package:riverpod_standard/features/splash/presentation/providers/splash_provider.dart';
-import 'package:riverpod_standard/shared/providers/app_provider.dart';
 
 import '../../support/fakes.dart';
+import 'package:riverpod_standard/shared/providers/storage_providers.dart';
 
 void main() {
   late ProviderContainer container;

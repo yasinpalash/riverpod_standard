@@ -10,6 +10,7 @@ class User extends Equatable {
     this.gender = '',
     this.image = '',
     this.token = '',
+    this.refreshToken = '',
   });
 
   final int id;
@@ -20,6 +21,7 @@ class User extends Equatable {
   final String gender;
   final String image;
   final String token;
+  final String refreshToken;
 
   @override
   List<Object?> get props => [
@@ -31,5 +33,6 @@ class User extends Equatable {
     gender,
     image,
     token,
+    refreshToken,
   ];
 }

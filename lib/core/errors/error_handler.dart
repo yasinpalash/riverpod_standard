@@ -44,7 +44,14 @@ mixin ErrorHandler {
     }
     if (e is DioException) {
       final inner = e.error;
-      if (inner is AppException) return _toException(inner, endpoint);
+      if (inner is AppException) {
+        return AppException(
+          message: inner.message,
+          statusCode: inner.statusCode,
+          identifier: '${inner.identifier}\nat $endpoint',
+          code: inner.code,
+        );
+      }
       final status = e.response?.statusCode;
       final code = switch (e.type) {
         DioExceptionType.connectionTimeout ||

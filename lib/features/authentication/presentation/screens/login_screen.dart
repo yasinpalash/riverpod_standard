@@ -4,17 +4,16 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:riverpod_standard/core/constants/app_strings.dart';
+import 'package:riverpod_standard/l10n/l10n.dart';
 import 'package:riverpod_standard/core/theme/app_spacing.dart';
 import 'package:riverpod_standard/core/constants/route_constants.dart';
-import 'package:riverpod_standard/core/errors/failure_messages.dart';
-import 'package:riverpod_standard/core/routes/app_route.dart';
+import 'package:riverpod_standard/app/router/app_route.dart';
 import 'package:riverpod_standard/core/utils/utils.dart';
 import 'package:riverpod_standard/core/widgets/app_button.dart';
 import 'package:riverpod_standard/features/authentication/presentation/providers/auth_provider.dart';
 import 'package:riverpod_standard/features/authentication/presentation/providers/state/auth_state.dart';
 import 'package:riverpod_standard/features/authentication/presentation/widgets/auth_field.dart';
-import 'package:riverpod_standard/shared/providers/app_provider.dart';
+import 'package:riverpod_standard/shared/providers/service_providers.dart';
 
 @RoutePage()
 class LoginScreen extends ConsumerStatefulWidget {
@@ -51,7 +50,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     ) {
       if (next is AuthFailure) {
         unawaited(ref.read(microInteractionServiceProvider).error());
-        context.showErrorSnackBar(next.failure.userMessage);
+        context.showErrorSnackBar(context.l10n.failureMessage(next.failure));
       } else if (next is AuthSuccess) {
         unawaited(ref.read(microInteractionServiceProvider).success());
         AutoRouter.of(
@@ -62,7 +61,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
     final scheme = context.colors;
     return Scaffold(
-      appBar: AppBar(title: const Text(AppStrings.appTitle)),
+      appBar: AppBar(title: Text(context.l10n.appTitle)),
       body: Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(
@@ -104,7 +103,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       ),
                       const SizedBox(height: AppSpacing.xl),
                       Text(
-                        AppStrings.welcomeBack,
+                        context.l10n.welcomeBack,
                         style: context.textTheme.displayLarge?.copyWith(
                           color: scheme.onSurface,
                           letterSpacing: -0.5,
@@ -112,7 +111,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       ),
                       const SizedBox(height: AppSpacing.sm),
                       Text(
-                        AppStrings.loginSubtitle,
+                        context.l10n.loginSubtitle,
                         style: context.textTheme.bodyLarge?.copyWith(
                           color: scheme.onSurface.withValues(alpha: 0.6),
                         ),
@@ -140,13 +139,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                 spacing: AppSpacing.md,
                                 children: [
                                   AuthField(
-                                    hintText: AppStrings.username,
+                                    hintText: context.l10n.username,
                                     controller: usernameController,
                                     validator: AppValidator.validateUsername,
                                     textInputAction: TextInputAction.next,
                                   ),
                                   AuthField(
-                                    hintText: AppStrings.password,
+                                    hintText: context.l10n.password,
                                     obscureText: true,
                                     controller: passwordController,
                                     validator: AppValidator.validatePassword,
@@ -174,7 +173,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   Widget loginButton({required bool isLoading}) {
     return AppButton(
-      label: AppStrings.login,
+      label: context.l10n.login,
       onPressed: login,
       isLoading: isLoading,
     );

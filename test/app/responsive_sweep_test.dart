@@ -2,21 +2,22 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:riverpod_standard/l10n/l10n.dart';
 import 'package:riverpod_standard/core/result/either.dart';
 import 'package:riverpod_standard/core/theme/app_theme.dart';
 import 'package:riverpod_standard/core/utils/responsive/responsive.dart';
 import 'package:riverpod_standard/core/widgets/app_error_view.dart';
 import 'package:riverpod_standard/core/widgets/app_loading.dart';
-import 'package:riverpod_standard/core/widgets/not_found_screen.dart';
+import 'package:riverpod_standard/shared/widgets/not_found_screen.dart';
 import 'package:riverpod_standard/features/authentication/presentation/screens/login_screen.dart';
 import 'package:riverpod_standard/features/home/di/home_di.dart';
 import 'package:riverpod_standard/features/home/domain/entities/product.dart';
 import 'package:riverpod_standard/features/home/domain/entities/product_page.dart';
 import 'package:riverpod_standard/features/home/domain/repositories/home_repository.dart';
 import 'package:riverpod_standard/features/home/presentation/screens/home_screen.dart';
-import 'package:riverpod_standard/shared/providers/app_provider.dart';
 
 import '../support/fakes.dart';
+import 'package:riverpod_standard/shared/providers/storage_providers.dart';
 
 class _MockRepository extends Mock implements HomeRepository {}
 
@@ -80,6 +81,9 @@ void main() {
           storageServiceProvider.overrideWithValue(FakeLocalStorage()),
         ],
         child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+
           theme: AppTheme.lightTheme,
           builder:
               (context, child) => MediaQuery(

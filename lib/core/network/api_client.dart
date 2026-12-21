@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:riverpod_standard/core/auth/token_store.dart';
 import 'package:riverpod_standard/core/constants/api_constants.dart';
 import 'package:riverpod_standard/core/errors/error_handler.dart';
 import 'package:riverpod_standard/core/errors/exceptions.dart';
@@ -13,7 +14,7 @@ import 'package:riverpod_standard/core/network/interceptors/redacted_log_interce
 import 'package:riverpod_standard/core/network/interceptors/retry_interceptor.dart';
 import 'package:riverpod_standard/core/result/either.dart';
 import 'package:riverpod_standard/core/services/connectivity_service.dart';
-import 'package:riverpod_standard/core/storage/secure_storage_service.dart';
+import 'package:riverpod_standard/core/network/token_refresher.dart';
 
 class ApiClient with ErrorHandler implements ApiService {
   ApiClient({
@@ -21,10 +22,10 @@ class ApiClient with ErrorHandler implements ApiService {
     required bool enableLogging,
     required Duration connectTimeout,
     required Duration receiveTimeout,
-    ConnectivityService? connectivityService,
-    SecureStorageService? storageService,
-    NetworkEventBus? networkEventBus,
-    ErrorReporter? errorReporter,
+    required ConnectivityService connectivityService,
+    required TokenStore tokenStore,
+    required NetworkEventBus networkEventBus,
+    required ErrorReporter errorReporter,
     Dio? dio,
   }) : dio = dio ?? Dio() {
     this.dio.options = BaseOptions(
@@ -34,24 +35,32 @@ class ApiClient with ErrorHandler implements ApiService {
       receiveTimeout: receiveTimeout,
     );
 
-    if (connectivityService != null) {
-      this.dio.interceptors.add(ConnectivityInterceptor(connectivityService));
-    }
-    if (storageService != null) {
-      this.dio.interceptors.add(AuthInterceptor(storageService));
-    }
-    this.dio.interceptors.add(RetryInterceptor(dio: this.dio));
-    if (networkEventBus != null && errorReporter != null) {
-      this.dio.interceptors.add(
-        GlobalErrorInterceptor(
-          eventBus: networkEventBus,
-          errorReporter: errorReporter,
+    // Order matters: errors flow through interceptors in this order, so auth
+    // refresh and retry resolve a failure before the global handler sees it.
+    this.dio.interceptors.addAll([
+      ConnectivityInterceptor(connectivityService),
+      AuthInterceptor(
+        tokenStore: tokenStore,
+        dio: this.dio,
+        refresher: TokenRefresher(
+          tokenStore: tokenStore,
+          dio: Dio(
+            BaseOptions(
+              baseUrl: baseUrl,
+              headers: headers,
+              connectTimeout: connectTimeout,
+              receiveTimeout: receiveTimeout,
+            ),
+          ),
         ),
-      );
-    }
-    if (enableLogging) {
-      this.dio.interceptors.add(RedactedLogInterceptor());
-    }
+      ),
+      RetryInterceptor(dio: this.dio),
+      GlobalErrorInterceptor(
+        eventBus: networkEventBus,
+        errorReporter: errorReporter,
+      ),
+      if (enableLogging) RedactedLogInterceptor(),
+    ]);
   }
 
   final Dio dio;
@@ -65,20 +74,44 @@ class ApiClient with ErrorHandler implements ApiService {
     ApiConstants.contentTypeHeader: ApiConstants.jsonMimeType,
   };
 
+  Future<Either<AppException, T>> _request<T>(
+    String method,
+    String endpoint, {
+    required JsonParser<T> parser,
+    required bool unwrapEnvelope,
+    dynamic data,
+    Map<String, dynamic>? queryParameters,
+    ApiProgressCallback? onSendProgress,
+    ApiProgressCallback? onReceiveProgress,
+  }) {
+    return handleException<T>(
+      () => dio.request<dynamic>(
+        endpoint,
+        data: data,
+        queryParameters: queryParameters,
+        onSendProgress: onSendProgress,
+        onReceiveProgress: onReceiveProgress,
+        options: Options(method: method),
+      ),
+      endpoint: endpoint,
+      parser: parser,
+      unwrapEnvelope: unwrapEnvelope,
+    );
+  }
+
   @override
   Future<Either<AppException, T>> get<T>(
     String endpoint, {
     Map<String, dynamic>? queryParameters,
     required JsonParser<T> parser,
     bool unwrapEnvelope = false,
-  }) {
-    return handleException<T>(
-      () => dio.get(endpoint, queryParameters: queryParameters),
-      endpoint: endpoint,
-      parser: parser,
-      unwrapEnvelope: unwrapEnvelope,
-    );
-  }
+  }) => _request(
+    'GET',
+    endpoint,
+    queryParameters: queryParameters,
+    parser: parser,
+    unwrapEnvelope: unwrapEnvelope,
+  );
 
   @override
   Future<Either<AppException, T>> post<T>(
@@ -87,14 +120,14 @@ class ApiClient with ErrorHandler implements ApiService {
     Map<String, dynamic>? queryParameters,
     required JsonParser<T> parser,
     bool unwrapEnvelope = false,
-  }) {
-    return handleException<T>(
-      () => dio.post(endpoint, data: data, queryParameters: queryParameters),
-      endpoint: endpoint,
-      parser: parser,
-      unwrapEnvelope: unwrapEnvelope,
-    );
-  }
+  }) => _request(
+    'POST',
+    endpoint,
+    data: data,
+    queryParameters: queryParameters,
+    parser: parser,
+    unwrapEnvelope: unwrapEnvelope,
+  );
 
   @override
   Future<Either<AppException, T>> put<T>(
@@ -103,14 +136,14 @@ class ApiClient with ErrorHandler implements ApiService {
     Map<String, dynamic>? queryParameters,
     required JsonParser<T> parser,
     bool unwrapEnvelope = false,
-  }) {
-    return handleException<T>(
-      () => dio.put(endpoint, data: data, queryParameters: queryParameters),
-      endpoint: endpoint,
-      parser: parser,
-      unwrapEnvelope: unwrapEnvelope,
-    );
-  }
+  }) => _request(
+    'PUT',
+    endpoint,
+    data: data,
+    queryParameters: queryParameters,
+    parser: parser,
+    unwrapEnvelope: unwrapEnvelope,
+  );
 
   @override
   Future<Either<AppException, T>> patch<T>(
@@ -119,14 +152,14 @@ class ApiClient with ErrorHandler implements ApiService {
     Map<String, dynamic>? queryParameters,
     required JsonParser<T> parser,
     bool unwrapEnvelope = false,
-  }) {
-    return handleException<T>(
-      () => dio.patch(endpoint, data: data, queryParameters: queryParameters),
-      endpoint: endpoint,
-      parser: parser,
-      unwrapEnvelope: unwrapEnvelope,
-    );
-  }
+  }) => _request(
+    'PATCH',
+    endpoint,
+    data: data,
+    queryParameters: queryParameters,
+    parser: parser,
+    unwrapEnvelope: unwrapEnvelope,
+  );
 
   @override
   Future<Either<AppException, T>> delete<T>(
@@ -135,14 +168,14 @@ class ApiClient with ErrorHandler implements ApiService {
     Map<String, dynamic>? queryParameters,
     required JsonParser<T> parser,
     bool unwrapEnvelope = false,
-  }) {
-    return handleException<T>(
-      () => dio.delete(endpoint, data: data, queryParameters: queryParameters),
-      endpoint: endpoint,
-      parser: parser,
-      unwrapEnvelope: unwrapEnvelope,
-    );
-  }
+  }) => _request(
+    'DELETE',
+    endpoint,
+    data: data,
+    queryParameters: queryParameters,
+    parser: parser,
+    unwrapEnvelope: unwrapEnvelope,
+  );
 
   @override
   Future<Either<AppException, T>> upload<T>(
@@ -153,20 +186,16 @@ class ApiClient with ErrorHandler implements ApiService {
     ApiProgressCallback? onReceiveProgress,
     required JsonParser<T> parser,
     bool unwrapEnvelope = false,
-  }) {
-    return handleException<T>(
-      () => dio.post(
-        endpoint,
-        data: data,
-        queryParameters: queryParameters,
-        onSendProgress: onSendProgress,
-        onReceiveProgress: onReceiveProgress,
-      ),
-      endpoint: endpoint,
-      parser: parser,
-      unwrapEnvelope: unwrapEnvelope,
-    );
-  }
+  }) => _request(
+    'POST',
+    endpoint,
+    data: data,
+    queryParameters: queryParameters,
+    onSendProgress: onSendProgress,
+    onReceiveProgress: onReceiveProgress,
+    parser: parser,
+    unwrapEnvelope: unwrapEnvelope,
+  );
 
   @override
   Future<Either<AppException, String>> download(

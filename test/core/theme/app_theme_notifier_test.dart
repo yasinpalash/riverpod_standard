@@ -2,10 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_standard/core/constants/storage_keys.dart';
-import 'package:riverpod_standard/core/theme/app_theme.dart';
-import 'package:riverpod_standard/shared/providers/app_provider.dart';
 
 import '../../support/fakes.dart';
+import 'package:riverpod_standard/shared/providers/storage_providers.dart';
+import 'package:riverpod_standard/shared/providers/theme_provider.dart';
 
 void main() {
   ProviderContainer containerWith(FakeLocalStorage storage) {

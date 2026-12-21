@@ -50,3 +50,6 @@ app.*.map.json
 # Local environment files (copy from env/*.example.json)
 /env/*.json
 !/env/*.example.json
+
+# golden test diff output
+test/**/failures/

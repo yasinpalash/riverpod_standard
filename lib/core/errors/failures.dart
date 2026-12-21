@@ -2,7 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:riverpod_standard/core/errors/failure_code.dart';
 
 /// Domain-level failure returned in `Left`. Carries a typed [code]; the text
-/// shown to users comes from `Failure.userMessage` (core/errors/failure_messages.dart).
+/// shown to users comes from `AppLocalizations.failureMessage` (l10n/l10n.dart).
 class Failure extends Equatable {
   const Failure({
     required this.code,

@@ -3,14 +3,16 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_standard/config/app_config_provider.dart';
+import 'package:riverpod_standard/l10n/l10n.dart';
 import 'package:riverpod_standard/core/network/events/network_event.dart';
-import 'package:riverpod_standard/core/routes/app_route.dart';
+import 'package:riverpod_standard/app/router/app_route.dart';
 import 'package:riverpod_standard/core/system/system_ui_config.dart';
 import 'package:riverpod_standard/core/theme/app_theme.dart';
 import 'package:riverpod_standard/core/utils/responsive/responsive.dart';
-import 'package:riverpod_standard/core/widgets/internet_status_banner.dart';
+import 'package:riverpod_standard/shared/widgets/internet_status_banner.dart';
 import 'package:riverpod_standard/features/session/presentation/providers/session_provider.dart';
-import 'package:riverpod_standard/shared/providers/app_provider.dart';
+import 'package:riverpod_standard/shared/providers/network_providers.dart';
+import 'package:riverpod_standard/shared/providers/theme_provider.dart';
 
 class MyApp extends ConsumerStatefulWidget {
   const MyApp({super.key});
@@ -41,16 +43,18 @@ class _MyAppState extends ConsumerState<MyApp> {
         case NetworkEventType.unauthorized:
           unawaited(ref.read(logoutProvider)());
           unawaited(_appRouter.replaceAll([const LoginRoute()]));
-          _showSnackBar(event.message);
+          _showSnackBar(event.type);
           break;
         case NetworkEventType.serverError:
-          _showSnackBar(event.message);
+          _showSnackBar(event.type);
           break;
       }
     });
 
     return MaterialApp.router(
       title: appConfig.appName,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
       themeMode: themeMode,
@@ -73,11 +77,15 @@ class _MyAppState extends ConsumerState<MyApp> {
     );
   }
 
-  void _showSnackBar(String message) {
+  void _showSnackBar(NetworkEventType type) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      final context = _messengerKey.currentContext;
+      if (context == null) return;
       _messengerKey.currentState
         ?..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(message)));
+        ..showSnackBar(
+          SnackBar(content: Text(context.l10n.networkEventMessage(type))),
+        );
     });
   }
 }

@@ -1,61 +1,73 @@
-import 'dart:convert';
 import 'package:dio/dio.dart';
+import 'package:riverpod_standard/core/auth/token_store.dart';
 import 'package:riverpod_standard/core/constants/api_constants.dart';
-import 'package:riverpod_standard/core/constants/storage_keys.dart';
-import 'package:riverpod_standard/core/storage/secure_storage_service.dart';
+import 'package:riverpod_standard/core/network/request_extras.dart';
+import 'package:riverpod_standard/core/network/token_refresher.dart';
 
+/// Adds the bearer token and, on a 401 for a request that carried one, tries
+/// one token refresh and replays the request. If the refresh fails the 401
+/// continues down the chain (the global error interceptor announces the
+/// expired session).
 class AuthInterceptor extends Interceptor {
-  AuthInterceptor(this._storageService);
+  AuthInterceptor({
+    required TokenStore tokenStore,
+    required Dio dio,
+    TokenRefresher? refresher,
+  }) : _tokenStore = tokenStore,
+       _dio = dio,
+       _refresher = refresher;
 
-  final SecureStorageService _storageService;
+  final TokenStore _tokenStore;
+  final Dio _dio;
+  final TokenRefresher? _refresher;
 
   @override
   Future<void> onRequest(
     RequestOptions options,
     RequestInterceptorHandler handler,
   ) async {
-    final token = await _readToken();
-
+    final token = await _tokenStore.readAccessToken();
     if (token != null && token.isNotEmpty) {
-      options.headers[ApiConstants.authorizationHeader] = _formatBearerToken(
-        token,
-      );
+      options.headers[ApiConstants.authorizationHeader] = _bearer(token);
     }
-
     handler.next(options);
   }
 
-  Future<String?> _readToken() async {
-    final accessToken = await _storageService.read(StorageKeys.accessToken);
-    if (accessToken != null && accessToken.isNotEmpty) {
-      return accessToken;
+  @override
+  Future<void> onError(
+    DioException err,
+    ErrorInterceptorHandler handler,
+  ) async {
+    final options = err.requestOptions;
+    final refresher = _refresher;
+    final carriedToken = options.headers.keys.any(
+      (k) => k.toLowerCase() == ApiConstants.authorizationHeader.toLowerCase(),
+    );
+    if (refresher == null ||
+        err.response?.statusCode != 401 ||
+        !carriedToken ||
+        options.extra[RequestExtras.authRetried] == true) {
+      handler.next(err);
+      return;
     }
 
-    final userJson = await _storageService.read(StorageKeys.user);
-    if (userJson == null || userJson.isEmpty) {
-      return null;
+    if (!await refresher.refresh()) {
+      handler.next(err);
+      return;
     }
 
+    final token = await _tokenStore.readAccessToken();
+    options.extra[RequestExtras.authRetried] = true;
+    if (token != null) {
+      options.headers[ApiConstants.authorizationHeader] = _bearer(token);
+    }
     try {
-      final decoded = jsonDecode(userJson);
-      if (decoded is Map<String, dynamic>) {
-        final token = decoded['token'];
-        if (token is String && token.isNotEmpty) {
-          return token;
-        }
-      }
-    } catch (_) {
-      return null;
+      handler.resolve(await _dio.fetch<dynamic>(options));
+    } on DioException catch (e) {
+      handler.next(e);
     }
-
-    return null;
   }
 
-  String _formatBearerToken(String token) {
-    if (token.toLowerCase().startsWith('bearer ')) {
-      return token;
-    }
-
-    return 'Bearer $token';
-  }
+  String _bearer(String token) =>
+      token.toLowerCase().startsWith('bearer ') ? token : 'Bearer $token';
 }
