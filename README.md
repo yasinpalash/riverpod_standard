@@ -42,7 +42,6 @@ This is a foundation: add real product features by following the rulebook and gu
 | [docs/RULEBOOK.md](docs/RULEBOOK.md) | The non-negotiable rules (enforced by tests/CI) |
 | [docs/GUIDELINE.md](docs/GUIDELINE.md) | Conventions, how to add a feature, testing, Git, troubleshooting |
 | [docs/ARCHITECTURE_TARGET.md](docs/ARCHITECTURE_TARGET.md) | Goals, invariants and their tests, workstreams, open decisions, project-level done |
-| [docs/theming.md](docs/theming.md) | Color/typography/spacing tokens, responsive layout (`AdaptiveScaffold`, `context.*` helpers) and how to build a new screen |
 
 ## Quick start
 
