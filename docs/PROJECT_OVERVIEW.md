@@ -264,7 +264,7 @@ flowchart LR
 - `Failure` (core/errors/failures.dart): domain-layer value, returned in `Left`;
   typed `code` + optional `serverMessage` (diagnostic only, never shown).
   `HttpStatusMapper` turns status numbers into codes. UI text comes from
-  `failure.userMessage` (core/errors/failure_messages.dart).
+  `context.l10n.failureMessage(failure)` (lib/l10n).
 - `ExceptionMapper.guard(() async => ...)` is the only place exceptions become
   failures.
 
@@ -385,6 +385,325 @@ stored user; other features use `logoutProvider` / `currentUserProvider`.
 `limit = ProductListing.pageSize` and return the listing with the page
 appended. When `hasMore` is false the use case does not call the repository and
 the notifier emits `HomeConcreteState.endReached` (UI shows the snackbar text).
+
+### 3.4 Network call, end to end (screen to API and back)
+
+Worked example: the Home screen loads the first page of products
+(`GET https://dummyjson.com/products?skip=0&limit=20`). Every API call in the
+app follows the same path; only the feature files change.
+
+#### 3.4.1 The big picture
+
+```mermaid
+flowchart TB
+  subgraph PRES["presentation (UI + state)"]
+    S["home_screen.dart<br/>watches state, shows list"]
+    N["home_notifier.dart<br/>HomeNotifier: loading/loaded/failure"]
+  end
+  subgraph DOM["domain (pure Dart, no Flutter, no Dio)"]
+    UC["product_usecases.dart<br/>FetchProducts"]
+    RC["home_repository.dart<br/>abstract HomeRepository"]
+    EN["product_page.dart / product_listing.dart<br/>entities"]
+  end
+  subgraph DATA["data (talks to the outside world)"]
+    RI["home_repository_impl.dart<br/>ExceptionMapper.guard"]
+    DS["home_remote_data_source.dart<br/>path + query + parser"]
+    MD["product_model.dart<br/>JSON to model to entity"]
+  end
+  subgraph CORE["core/network (shared by ALL features)"]
+    AS["api_service.dart<br/>abstract get/post/put/..."]
+    AC["api_client.dart<br/>ApiClient (Dio + interceptors)"]
+    IN["interceptors/*"]
+    EH["error_handler.dart + api_response_parser.dart"]
+  end
+  NET(("Internet<br/>dummyjson.com"))
+
+  S -->|"1 ref.read(...).fetchProducts()"| N
+  N -->|"2 ref.read(fetchProductsProvider)(listing)"| UC
+  UC -->|"3 repository.fetchProducts(skip, limit)"| RC
+  RC -.implemented by.-> RI
+  RI -->|"4 datasource.fetchPaginatedProducts"| DS
+  DS -->|"5 networkService.get(path, query, parser)"| AS
+  AS -.implemented by.-> AC
+  AC -->|"6 dio.request"| IN
+  IN -->|"7 HTTP"| NET
+  NET -->|"8 JSON"| IN
+  IN --> EH
+  EH -->|"9 Right(model) or Left(AppException)"| DS
+  DS -->|"10 getOrThrow()"| RI
+  RI -->|"11 Right(entity) or Left(Failure)"| UC
+  UC -->|"12 Result"| N
+  N -->|"13 state = ..."| S
+  MD -.used by.-> DS
+  EN -.returned as.-> RC
+```
+
+Rule of thumb: **arrows go down on the way out, and the answer climbs back up
+the same files, each layer translating the data into its own type.**
+
+| Layer | Type it speaks | Knows about |
+|---|---|---|
+| Screen / Notifier | `HomeState` | use cases only |
+| Use case / Repository contract | `Either<Failure, Entity>` | nothing outside Dart |
+| Repository impl / Datasource | models (JSON), `AppException` | Dio via `ApiService` |
+| `ApiClient` + interceptors | raw HTTP, `DioException` | Dio |
+
+#### 3.4.2 Sequence (what happens in time)
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant UI as HomeScreen
+  participant N as HomeNotifier
+  participant UC as FetchProducts
+  participant R as HomeRepositoryImpl
+  participant D as HomeRemoteDatasource
+  participant A as ApiClient (Dio)
+  participant I as Interceptors
+  participant S as dummyjson.com
+
+  UI->>N: build() schedules fetchProducts()
+  N->>N: state = loading
+  N->>UC: call(ProductListing()) (empty list)
+  UC->>R: fetchProducts(skip: 0, limit: 20)
+  R->>D: ExceptionMapper.guard(...) then fetchPaginatedProducts
+  D->>A: get('/products', {skip:0, limit:20}, parser)
+  A->>I: request goes through the chain
+  I->>S: GET /products?skip=0&limit=20 (+ Bearer token)
+  S-->>I: 200 {products:[...], total:194, skip:0}
+  I-->>A: Response
+  A->>A: parser(json) to ProductPageModel
+  A-->>D: Right(ProductPageModel)
+  D-->>R: page (getOrThrow)
+  R-->>UC: Right(ProductPage entity)
+  UC-->>N: Right(listing with page appended)
+  N->>N: state = loaded(productList)
+  N-->>UI: Riverpod rebuilds the widget
+```
+
+#### 3.4.3 File by file (with the real code)
+
+Read them in this order. Each block is the actual code, trimmed.
+
+**Step 1. Screen starts the call.** `features/home/presentation/screens/home_screen.dart`
+The screen never calls an API. It *watches* state and tells the notifier
+what the user did.
+
+```dart
+final state = ref.watch(homeNotifierProvider);        // rebuilds on every change
+
+void scrollControllerListener() {                      // user scrolled to the bottom
+  if (scrollController.position.maxScrollExtent == scrollController.offset) {
+    ref.read(homeNotifierProvider.notifier).fetchProducts(); // ask for next page
+  }
+}
+// body: loading -> AppLoading, data -> list/grid, failure -> error view + retry
+```
+
+**Step 2. Notifier holds the state.** `features/home/presentation/providers/state/home_notifier.dart`
+Runs the use case, turns the result into a `HomeState`.
+
+```dart
+@override
+HomeState build() {
+  Future.microtask(fetchProducts);        // first load starts automatically
+  return const HomeState.initial();
+}
+
+Future<void> _load(ResultFuture<ProductListing> Function(ProductListing) load) async {
+  if (_isBusy) return;                    // ignore double triggers
+  state = state.copyWith(state: HomeConcreteState.loading, isLoading: true);
+  final result = await load(_listing);    // <-- calls the use case
+  if (generation != _generation) return;  // ignore stale answers (search changed)
+  result.fold(
+    (failure) => state = state.copyWith(state: HomeConcreteState.failure, failure: failure),
+    (listing) => state = state.copyWith(productList: listing.products, state: HomeConcreteState.loaded),
+  );
+}
+```
+State shape: `home_state.dart` (`HomeConcreteState`: initial, loading, loaded,
+failure, fetchingMore, fetchedAllProducts, endReached).
+Provider: `home_state_provider.dart` (`homeNotifierProvider`).
+
+**Step 3. Use case holds the business rule.** `features/home/domain/usecases/product_usecases.dart`
+
+```dart
+class FetchProducts extends UseCase<ProductListing, ProductListing> {
+  const FetchProducts(this._repository);
+  final HomeRepository _repository;
+
+  @override
+  ResultFuture<ProductListing> call(ProductListing params) async {
+    if (!params.hasMore) return Right(params);          // nothing left: no network call
+    final result = await _repository.fetchProducts(
+      skip: params.nextSkip,                            // already loaded count
+      limit: ProductListing.pageSize,                   // 20
+    );
+    return result.map(params.append);                   // add new page to the list
+  }
+}
+```
+
+**Step 4. Repository contract.** `features/home/domain/repositories/home_repository.dart`
+Only an interface, so domain never imports Dio. Tests replace it with a fake.
+
+```dart
+abstract class HomeRepository {
+  ResultFuture<ProductPage> fetchProducts({required int skip, required int limit});
+}
+```
+
+**Step 5. Repository implementation turns exceptions into failures.**
+`features/home/data/repositories/home_repository_impl.dart`
+
+```dart
+ResultFuture<ProductPage> fetchProducts({required int skip, required int limit}) =>
+    ExceptionMapper.guard(() async {                    // try/catch lives in ONE place
+      final page = await _datasource.fetchPaginatedProducts(skip: skip, limit: limit);
+      return page.toEntity();                           // model -> entity
+    });
+```
+`core/errors/exception_mapper.dart`: `guard` returns `Right(value)` or
+`Left(Failure)` (maps `AppException` to `Failure` with a `FailureCode`).
+
+**Step 6. Datasource knows the URL.** `features/home/data/datasources/home_remote_data_source.dart`
+The only file that knows the endpoint path and query names.
+
+```dart
+static const _productsPath = '/products';
+
+Future<ProductPageModel> fetchPaginatedProducts({required int skip, required int limit}) async {
+  final result = await networkService.get<ProductPageModel>(
+    _productsPath,
+    queryParameters: {'skip': skip, 'limit': limit},
+    parser: _parse,                                     // how to read the JSON
+  );
+  return result.getOrThrow();                           // Left -> throws AppException
+}
+
+ProductPageModel _parse(dynamic json) => ProductPageModel.fromJson(coerceJsonMap(json));
+```
+
+**Step 7. Model reads JSON.** `features/home/data/models/product_model.dart`
+(`.freezed.dart` / `.g.dart` are generated by `make gen`, never edit).
+
+```dart
+factory ProductPageModel.fromJson(Map<String, dynamic> json) => _$ProductPageModelFromJson(json);
+ProductPage toEntity() => ProductPage(products: products.map((p) => p.toEntity()).toList(), total: total, skip: skip);
+```
+Fields have defaults (`@Default('')`, `_toInt`, `_toDouble`), so a missing or
+wrongly typed JSON field does not crash the app.
+
+**Step 8. `ApiService`, the shared gateway.** `core/network/api_service.dart`
+Abstract: `get / post / put / patch / delete / upload / download`, each returns
+`Either<AppException, T>`. Features depend on this, never on Dio.
+It is created once in `shared/providers/network_providers.dart`
+(`apiServiceProvider`) with the base URL from `AppConfig` (`env/<flavor>.json`,
+`BASE_URL`).
+
+**Step 9. `ApiClient`, the Dio implementation.** `core/network/api_client.dart`
+
+```dart
+Future<Either<AppException, T>> get<T>(String endpoint, {queryParameters, required parser, ...})
+    => _request('GET', endpoint, queryParameters: queryParameters, parser: parser, ...);
+
+// _request -> handleException(() => dio.request(...), parser: parser)
+```
+Its constructor registers the interceptors, **in this order** (order matters):
+
+```dart
+dio.interceptors.addAll([
+  ConnectivityInterceptor(...),   // 1
+  AuthInterceptor(...),           // 2
+  RetryInterceptor(...),          // 3
+  GlobalErrorInterceptor(...),    // 4
+  if (enableLogging) RedactedLogInterceptor(),  // 5
+]);
+```
+
+**Step 10. Interceptors, the toll gates.** `core/network/interceptors/`
+
+| # | File | On the way out (request) | On the way back (error) |
+|---|---|---|---|
+| 1 | `connectivity_interceptor.dart` | No internet? Reject at once with `NoInternetException` (no request sent) | n/a |
+| 2 | `auth_interceptor.dart` | Adds `Authorization: Bearer <token>` from `TokenStore` | On **401** with a token: `TokenRefresher` (`token_refresher.dart`, `POST /auth/refresh`, one refresh at a time) then repeats the request once |
+| 3 | `retry_interceptor.dart` | n/a | Retries **idempotent** requests (GET, PUT, DELETE, ...) on timeout / 502 / 503 / 504, max 2 times, exponential backoff + jitter. Never retries POST |
+| 4 | `global_error_interceptor.dart` | n/a | Reports the error (`ErrorReporter`), publishes `NetworkEvent` on `NetworkEventBus`: 401 -> `unauthorized` (app logs the user out), 5xx -> `serverError` |
+| 5 | `redacted_log_interceptor.dart` | Logs request/response with secrets hidden (`LogRedactor`) | Logs the error |
+
+Per-request switches live in `core/network/request_extras.dart`
+(`disableRetry`, `deferErrorHandling`, `authRetried`) so the interceptors do
+not loop on each other.
+
+**Step 11. Response to result.** `core/errors/error_handler.dart` +
+`core/network/api_response_parser.dart`
+
+```dart
+try {
+  final res = await handler();                       // dio.request(...)
+  return Right(ApiResponseParser.parse(res, parser: parser));   // JSON -> model
+} catch (e) {
+  return Left(_toException(e, endpoint));            // DioException -> AppException(code)
+}
+```
+`_toException` maps timeout -> `FailureCode.timeout`, no network ->
+`noConnection`, HTTP status -> `HttpStatusMapper` (`core/errors/http_status_mapper.dart`)
+-> `unauthorized / notFound / server ...`.
+If the API wraps data as `{success, message, data}` pass `unwrapEnvelope: true`.
+
+**Step 12. Back up the stack.** The datasource `getOrThrow()`s, the repository
+`guard` turns the throw into `Left(Failure)`, the use case passes it on, the
+notifier `fold`s it into `HomeState`, and the screen rebuilds.
+The user sees localized text from `context.l10n.failureMessage(failure)`
+(`lib/l10n`), chosen by `FailureCode`, never the raw server message.
+
+#### 3.4.4 The three outcomes
+
+```mermaid
+flowchart LR
+  R[Request] --> C{Result}
+  C -->|200 OK| OK["Right(entity)<br/>state = loaded<br/>list shown"]
+  C -->|"timeout / 502-504"| RT["RetryInterceptor<br/>retry up to 2x"] --> C2{Still failing?}
+  C2 -->|no| OK
+  C2 -->|yes| F
+  C -->|"401 + token"| RF["refresh token, repeat once"] --> C3{Worked?}
+  C3 -->|yes| OK
+  C3 -->|no| LO["unauthorized event<br/>auto logout to Login"]
+  C -->|"no internet / 404 / 5xx"| F["Left(Failure(code))<br/>state = failure<br/>error view or snackbar"]
+```
+
+#### 3.4.5 Where the real server answers differ
+
+| Server returns | `FailureCode` | What the user sees |
+|---|---|---|
+| 200 + JSON | (success) | the list |
+| no internet | `noConnection` | error view, retry |
+| timeout | `timeout` | error view, retry (after 2 auto retries) |
+| 401 (token expired) | `unauthorized` | silent refresh, else back to Login |
+| 404 | `notFound` | error view |
+| 500+ | `server` | error view (event published) |
+| unexpected exception | `unknown` | generic error |
+
+#### 3.4.6 How to add your own API call (recipe)
+
+Example: `GET /products/{id}` (product detail). Touch these files, in order:
+
+1. **Model** `data/models/product_model.dart`: reuse `ProductModel` (run `make gen` if you add fields).
+2. **Datasource** `data/datasources/home_remote_data_source.dart`: add
+   `Future<ProductModel> fetchProduct(int id)` that calls
+   `networkService.get('/products/$id', parser: (j) => ProductModel.fromJson(coerceJsonMap(j)))` then `.getOrThrow()`.
+3. **Repository contract** `domain/repositories/home_repository.dart`:
+   `ResultFuture<Product> fetchProduct(int id);`
+4. **Repository impl** `data/repositories/home_repository_impl.dart`:
+   `ExceptionMapper.guard(() async => (await _datasource.fetchProduct(id)).toEntity())`.
+5. **Use case** `domain/usecases/product_usecases.dart`: `class GetProduct extends UseCase<Product, int>` calling the repository.
+6. **DI** `di/home_di.dart`: `final getProductProvider = Provider((ref) => GetProduct(ref.watch(homeRepositoryProvider)));`
+7. **Notifier / provider** `presentation/providers/`: call `ref.read(getProductProvider)(id)` and `fold` into state.
+8. **Screen**: `ref.watch` the state and render loading / data / error.
+9. **Test**: fake the repository (see `test/features/home`), then `make check`.
+
+Never skip a layer. `domain` and `presentation` must not import Dio or
+`core/network`: `test/architecture` fails the build if they do.
 
 ## 4. Cross-cutting concerns
 
