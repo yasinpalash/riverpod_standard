@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'package:auto_route/annotations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_standard/l10n/l10n.dart';
@@ -16,7 +15,6 @@ import 'package:riverpod_standard/features/home/presentation/providers/state/hom
 import 'package:riverpod_standard/features/home/presentation/widgets/home_drawer.dart';
 import 'package:riverpod_standard/shared/providers/service_providers.dart';
 
-@RoutePage()
 class HomeScreen extends ConsumerStatefulWidget {
   static const String routeName = RouteConstants.home;
   const HomeScreen({super.key});

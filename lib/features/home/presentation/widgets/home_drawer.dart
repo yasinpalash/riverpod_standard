@@ -1,9 +1,7 @@
 import 'dart:async';
 
-import 'package:auto_route/auto_route.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:riverpod_standard/app/router/app_route.dart';
 import 'package:riverpod_standard/features/session/presentation/providers/current_user_provider.dart';
 import 'package:riverpod_standard/features/session/presentation/providers/session_provider.dart';
 import 'package:riverpod_standard/shared/providers/service_providers.dart';
@@ -49,14 +47,8 @@ class HomeDrawer extends ConsumerWidget {
                     unawaited(
                       ref.read(microInteractionServiceProvider).warning(),
                     );
+                    // The router guard sends the user to Login.
                     await ref.read(logoutProvider)();
-                    if (!context.mounted) return;
-                    unawaited(
-                      AutoRouter.of(context).pushAndPopUntil(
-                        const LoginRoute(),
-                        predicate: (_) => false,
-                      ),
-                    );
                   },
                   child: CircleAvatar(
                     child: Icon(

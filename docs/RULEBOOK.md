@@ -179,9 +179,12 @@ Only the `session` feature reads/writes the stored user; other features use
 - Login is one use case: `LoginUser` authenticates **and** saves the session.
 - `AuthInterceptor` adds `Authorization: Bearer <token>` to every request; new
   API calls need no token code.
-- App start routes by `HasSession` (Splash) as soon as the check finishes (no
-  fixed delay); the decision is the pure `initialRouteFor` in `app/router`. Logout clears secure storage via
-  `DeleteSession` and resets the router to Login.
+- Navigation after login, logout and token expiry is done by the router guard,
+  not by screens: `sessionStatusProvider` (`unknown / authenticated /
+  unauthenticated`) feeds the pure `authRedirect` in `app/router`. Login calls
+  `signedIn()`, `logoutProvider` clears secure storage and calls `signedOut()`.
+  Screens MUST NOT navigate on login/logout. Splash stays up only while the
+  status is `unknown` (no fixed delay).
 - Session expiry (HTTP 401) follows the global flow in §3.
 
 ---
@@ -209,8 +212,11 @@ Only the `session` feature reads/writes the stored user; other features use
 
 ## 8. UI, routing
 
-- auto_route 11 (`RootStackRouter`); a new screen needs an `@RoutePage()`, a
-  route entry in `app/router/app_route.dart`, and a build_runner run.
+- go_router 18 with typed routes; a new screen needs a `@TypedGoRoute` class
+  (`GoRouteData`) in `features/<x>/presentation/routes/`, its `$xxxRoute` listed in
+  `appRoutes` (`app/router/app_router.dart`), then a build_runner run. Navigate with
+  `const HomeRoute().go(context)`, never with raw path strings (except
+  `core/constants/route_constants.dart` from `shared/`).
 - Use `ref.listen` in widgets for side effects (snackbars, navigation).
 - MUST NOT use `BuildContext` across async gaps without a `mounted` check;
   fire-and-forget futures use `unawaited(...)`.

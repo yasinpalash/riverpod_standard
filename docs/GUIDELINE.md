@@ -125,7 +125,7 @@ Where to look next: [README Key paths](../README.md#key-paths). Reference featur
 ---|---|
 | API feature example | `lib/features/home/` |
 | Login and session example | `lib/features/authentication/`, `lib/features/session/` |
-| Routes | `lib/app/router/app_route.dart` |
+| Routes | `lib/features/<x>/presentation/routes/`, assembled in `lib/app/router/app_router.dart` |
 | Errors and messages | `lib/core/errors/` |
 | Dio client and interceptors | `lib/core/network/` |
 | Feature wiring | `lib/features/<feature>/di/` |
@@ -225,7 +225,9 @@ Add the endpoint to `core/constants/api_constants.dart`.
 
 ### Step 4 — Presentation
 A `Notifier`/`AsyncNotifier` that reads the use-case provider. Screen under
-`presentation/screens`. Register the route in `app/router/app_route.dart`.
+`presentation/screens`. Add `presentation/routes/<name>_route.dart` (`@TypedGoRoute` + `GoRouteData`),
+run `make gen`, then add its `$xxxRoute` to `appRoutes` in
+`app/router/app_router.dart`. Navigate with `const XRoute().go(context)`.
 
 ### Step 5 — Codegen
 ```bash
@@ -341,7 +343,7 @@ verify(() => session.saveUser(user)).called(1);
 | Importing `features/x/data` from presentation | Use the domain or a public provider |
 | UI strings or `ApiConstants` in state | Keep state as enums/flags |
 | Editing `*.g.dart` / `*.freezed.dart` | Change the source and rerun build_runner |
-| Route added but "Not found" at runtime | Add it to `AppRouter.routes`, rerun build_runner |
+| Route added but "Not found" at runtime | Add its `$xxxRoute` to `appRoutes` (`app/router/app_router.dart`), rerun build_runner |
 | Token saved to SharedPreferences | Use `SecureStorageService` |
 
 ---

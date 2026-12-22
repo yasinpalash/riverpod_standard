@@ -1,7 +1,7 @@
 # riverpod_standard
 
 Production-ready Flutter template: **feature-first Clean Architecture** with
-Riverpod 3, Dio, Freezed, auto_route and secure session storage.
+Riverpod 3, Dio, Freezed, go_router and secure session storage.
 
 Demo backend: [dummyjson.com](https://dummyjson.com) (login + product list/search).
 
@@ -26,7 +26,7 @@ This is a foundation: add real product features by following the rulebook and gu
 | `flutter_riverpod` 3 | State management (`Notifier`) and dependency injection |
 | `freezed` / `json_serializable` | Immutable state classes and JSON DTOs (code generation) |
 | `dio` | HTTP client with interceptors (auth, connectivity, redacted logs) |
-| `auto_route` | Type-safe navigation (code generation) |
+| `go_router` + `go_router_builder` | Type-safe navigation (code generation) |
 | `flutter_secure_storage` | Session/token storage |
 | `shared_preferences` | Non-sensitive local data |
 | `connectivity_plus` | Offline banner and request guard |
@@ -138,8 +138,8 @@ main_<flavor>.dart
        BASE_URL override, validate(), global error handlers
   -> ProviderScope + App
        network-event listener (401 -> logout + snackbar)
-  -> auto_route
-  -> Splash (restore saved session)
+  -> go_router
+  -> Splash (restore saved session; the router guard then redirects)
   -> Home  or  Login
 ```
 
@@ -263,7 +263,7 @@ bash scripts/gencov.sh      # HTML coverage report (needs lcov: brew install lco
 
 | Feature | What it does |
 |---|---|
-| `splash` | Checks for a saved session, routes to Home or Login |
+| `splash` | Shown while the saved session is read; the router guard then opens Home or Login |
 | `authentication` | Login (username/password) and session start |
 | `session` | Persists/reads/clears the logged-in user (secure storage) |
 | `home` | Paginated product list, search, drawer with user + logout |
@@ -299,7 +299,8 @@ iOS has no native flavors yet.
 |---|---|
 | Per-flavor config, timeouts, prod guard | `lib/config/app_config.dart` |
 | Startup and error handlers | `lib/app/bootstrap.dart`, `lib/app/global_error_handlers.dart` |
-| Routes | `lib/app/router/app_route.dart` |
+| Routes (one file per feature) | `lib/features/<x>/presentation/routes/` |
+| Router + auth guard | `lib/app/router/app_router.dart`, `auth_redirect.dart` |
 | Dio client and interceptors | `lib/core/network/` |
 | Error types and mapping | `lib/core/errors/` |
 | User-facing messages | `lib/core/errors/failure_messages.dart`, `lib/core/constants/app_strings.dart` |

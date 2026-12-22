@@ -140,9 +140,9 @@ a churn commit.
 screens. Enforced by `test/architecture`.
 
 ### 5.2 Navigation
-`auto_route` with generated typed routes in `lib/app/router/app_route.dart`.
-Adding a route means editing `AppRouter.routes` and rerunning codegen, never core
-internals. The post-splash target is the pure function `initialRouteFor`.
+`go_router` with generated typed routes (`@TypedGoRoute`) declared per feature in `features/<x>/presentation/routes/` and assembled in `lib/app/router/app_router.dart`.
+Adding a route means adding a `GoRouteData` class, listing its `$xxxRoute` in `appRoutes` and rerunning codegen, never core
+internals. Where the user lands is decided by the pure guard `authRedirect` (`app/router/auth_redirect.dart`) from `sessionStatusProvider`.
 Unknown paths land on `NotFoundScreen` (wildcard route, kept last); covered by a widget test.
 
 ### 5.3 Networking

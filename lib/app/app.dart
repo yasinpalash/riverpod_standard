@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_standard/config/app_config_provider.dart';
 import 'package:riverpod_standard/l10n/l10n.dart';
 import 'package:riverpod_standard/core/network/events/network_event.dart';
-import 'package:riverpod_standard/app/router/app_route.dart';
+import 'package:riverpod_standard/app/router/app_router.dart';
 import 'package:riverpod_standard/core/system/system_ui_config.dart';
 import 'package:riverpod_standard/core/theme/app_theme.dart';
 import 'package:riverpod_standard/core/utils/responsive/responsive.dart';
@@ -22,7 +22,6 @@ class MyApp extends ConsumerStatefulWidget {
 }
 
 class _MyAppState extends ConsumerState<MyApp> {
-  final AppRouter _appRouter = AppRouter();
   // MyApp's context sits above MaterialApp, so it cannot look up a
   // ScaffoldMessenger; the key reaches the one MaterialApp creates.
   final GlobalKey<ScaffoldMessengerState> _messengerKey =
@@ -32,6 +31,7 @@ class _MyAppState extends ConsumerState<MyApp> {
   Widget build(BuildContext context) {
     final appConfig = ref.watch(appConfigProvider);
     final themeMode = ref.watch(appThemeProvider);
+    final router = ref.watch(appRouterProvider);
 
     ref.listen(networkEventProvider, (_, next) {
       final event = next.value;
@@ -42,7 +42,6 @@ class _MyAppState extends ConsumerState<MyApp> {
       switch (event.type) {
         case NetworkEventType.unauthorized:
           unawaited(ref.read(logoutProvider)());
-          unawaited(_appRouter.replaceAll([const LoginRoute()]));
           _showSnackBar(event.type);
           break;
         case NetworkEventType.serverError:
@@ -59,7 +58,7 @@ class _MyAppState extends ConsumerState<MyApp> {
       darkTheme: AppTheme.darkTheme,
       themeMode: themeMode,
       scaffoldMessengerKey: _messengerKey,
-      routerConfig: _appRouter.config(),
+      routerConfig: router,
       debugShowCheckedModeBanner: !appConfig.isProd,
       builder: (context, child) {
         return AnnotatedRegion(

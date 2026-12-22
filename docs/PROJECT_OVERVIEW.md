@@ -6,7 +6,7 @@ A Flutter template/app demonstrating **Clean Architecture, feature-first**.
 It talks to dummyjson.com: login, then a paginated/searchable product list.
 
 Stack: Flutter · Riverpod 3 (`Notifier`) · Dio · Freezed + json_serializable ·
-auto_route 11 · flutter_secure_storage · SharedPreferences (non-sensitive) ·
+go_router 18 · flutter_secure_storage · SharedPreferences (non-sensitive) ·
 connectivity_plus · logger · mocktail (tests).
 
 ## 2. Architecture
@@ -127,7 +127,7 @@ lib/
 │   ├── bootstrap.dart      Startup: validate config, set system UI, create ProviderScope.
 │   ├── global_error_handlers.dart  Catches uncaught errors and reports them.
 │   ├── observers.dart      Riverpod / navigation observers (logging).
-│   └── router/             auto_route routes (app_route.dart; .gr.dart is generated).
+│   └── router/             GoRouter provider (app_router.dart) and the pure route guard (auth_redirect.dart). Route classes live in each feature.
 │
 ├── core/                Code with NO feature knowledge. Any feature may use it.
 │   ├── auth/               TokenStore: where the access/refresh token is read and written.
@@ -153,13 +153,14 @@ lib/
 │   ├── authentication/     Login.
 │   ├── session/            Saved user: save, read, delete, "has session?".
 │   ├── home/               Product list.
-│   └── splash/             Start screen: decides Home or Login.
+│   └── splash/             Start screen: shown while the saved session is read.
 │        Inside a feature:
 │        ├── data/          datasources (API/storage), models (JSON), repository implementations.
 │        ├── domain/        entities (plain objects), repository contracts, use cases (business actions).
 │        ├── presentation/  screens, widgets, providers (Notifier + state).
 │        └── di/            Wires datasource -> repository -> use case (Riverpod providers).
-│        (splash has only presentation: it reuses the session use cases.)
+│        ├── presentation/routes/  the feature's @TypedGoRoute class (*_route.dart; *.g.dart is generated).
+│        (splash has only presentation: no data or domain.)
 │
 ├── shared/              Used by several features, but app-specific (not generic like core).
 │   ├── providers/          App-wide providers: network, storage, services, theme, monitoring.
@@ -281,8 +282,8 @@ sequenceDiagram
   B->>B: config.validate(), apply system UI
   B->>B: ProviderScope(overrides: appConfig, observers)
   B->>S: MyApp -> router initial route
-  S->>S: HasSession use case
-  S-->>S: logged in ? HomeRoute : LoginRoute
+  S->>S: sessionStatusProvider reads HasSession (status: unknown)
+  S-->>S: router guard authRedirect: authenticated -> Home, else -> Login
 ```
 
 ### 3.2 Session lifecycle (how the session is maintained)
@@ -292,10 +293,10 @@ sequenceDiagram
 | Login | `LoginParams` → `LoginUser` use case → `AuthenticationRepository.loginUser` → `POST /auth/login` → `AuthUserModel` → `User` entity | `features/authentication` |
 | Start session | Same use case then calls `SessionRepository.saveUser`; user JSON (including `token`) is written to **secure storage** under `StorageKeys.user` | `features/session/data` |
 | Every request | `AuthInterceptor` (the only place that sets the header) reads `access_token` or the `token` inside the stored user and sets `Authorization: Bearer …` | `core/network/interceptors/auth_interceptor.dart` |
-| App relaunch | Splash runs `HasSession`; if a user exists go Home, else Login | `features/splash` |
+| App relaunch | `sessionStatusProvider` runs `HasSession` (status `unknown`, splash shows); the router guard then redirects to Home or Login | `session_status_provider.dart`, `app/router/auth_redirect.dart` |
 | Current user | `currentUserProvider` (`GetCurrentUser`) feeds the drawer | `session/presentation` |
-| Logout | `logoutProvider` → `DeleteSession` use case clears secure storage; router resets to Login | `HomeDrawer`, `session_provider.dart` |
-| Expiry (HTTP 401) | For a request that carried a token, `GlobalErrorInterceptor` publishes `NetworkEventType.unauthorized` once on `NetworkEventBus`; `app.dart` listens, calls `logoutProvider`, `replaceAll([LoginRoute])`, shows a snackbar via `scaffoldMessengerKey` | `core/network`, `app/app.dart` |
+| Logout | `logoutProvider` → `DeleteSession` clears secure storage → `signedOut()`; the router guard redirects to Login | `HomeDrawer`, `session_provider.dart` |
+| Expiry (HTTP 401) | For a request that carried a token, `GlobalErrorInterceptor` publishes `NetworkEventType.unauthorized` once on `NetworkEventBus`; `app.dart` listens, calls `logoutProvider` (the guard redirects to Login), shows a snackbar via `scaffoldMessengerKey` | `core/network`, `app/app.dart` |
 
 ```mermaid
 sequenceDiagram
@@ -312,7 +313,7 @@ sequenceDiagram
   U->>S: saveUser(user)
   S->>K: write(user JSON)
   U-->>N: Right(User)
-  N-->>UI: AuthState.success -> HomeRoute
+  N-->>UI: AuthState.success + signedIn() -> router guard opens Home
 ```
 
 ### 3.2.1 Login — code walk-through (real code)
@@ -705,6 +706,49 @@ Example: `GET /products/{id}` (product detail). Touch these files, in order:
 Never skip a layer. `domain` and `presentation` must not import Dio or
 `core/network`: `test/architecture` fails the build if they do.
 
+### 3.5 Navigation and the route guard
+
+Routing is `go_router` with typed routes. Screens never decide where to go
+after login or logout: they only change the **session**, and the router guard
+redirects.
+
+```mermaid
+flowchart LR
+  L[Login success] -->|"signedIn()"| SS
+  O[Logout button] -->|"logoutProvider -> signedOut()"| SS
+  E["HTTP 401 (token expired)"] -->|"app.dart -> logoutProvider"| O
+  SS["sessionStatusProvider<br/>unknown / authenticated / unauthenticated"] -->|"refreshListenable"| G["GoRouter redirect<br/>authRedirect()"]
+  G --> R{"where?"}
+  R -->|authenticated| H[Home]
+  R -->|unauthenticated| LG[Login]
+  R -->|unknown| SP[Splash]
+```
+
+| Session status | on splash | on login | any other path |
+|---|---|---|---|
+| `unknown` (app starting) | stay | splash | splash |
+| `authenticated` | home | home | stay |
+| `unauthenticated` | login | stay | login |
+
+Files:
+- `features/session/presentation/providers/session_status_provider.dart`: the status; reads `HasSession` once at start.
+- `app/router/auth_redirect.dart`: the guard, a pure function (unit-tested).
+- `app/router/app_router.dart`: `GoRouter`, `appRoutes`, `appRouterProvider`.
+- `features/<x>/presentation/routes/*_route.dart`: each feature's own `@TypedGoRoute` class.
+- `shared/widgets/not_found_screen.dart`: shown for a path no route matches.
+
+Behaviour worth knowing:
+- A deep link to `/home` while signed out lands on Login; while the session is still `unknown` it waits on Splash.
+- An unknown path shows NotFound only for a signed-in user; a signed-out user is sent to Login.
+- To open another screen from code use the typed route: `const HomeRoute().go(context)` (replace) or `.push(context)` (stack).
+
+Add a screen (recipe):
+1. Screen in `features/<x>/presentation/screens/`.
+2. `features/<x>/presentation/routes/<x>_route.dart` with `@TypedGoRoute<XRoute>(path: RouteConstants.x)`, `part '<x>_route.g.dart'`.
+3. Path in `core/constants/route_constants.dart`.
+4. `make gen`, then add `$xRoute` to `appRoutes` in `app/router/app_router.dart`.
+5. If the page needs a login, nothing more (the guard covers every route). For a role/permission check extend `authRedirect` and its test.
+
 ## 4. Cross-cutting concerns
 
 | Concern | Implementation |
@@ -714,10 +758,10 @@ Never skip a layer. `domain` and `presentation` must not import Dio or
 | Connectivity | `ConnectivityService` → `connectivityStatusProvider` → `InternetStatusBanner` |
 | Theme | `appThemeProvider` (`Notifier<ThemeMode>`), persisted in SharedPreferences |
 | Logging / monitoring | `AppLogger`, `LogRedactor`; global error hooks send uncaught errors to the `ErrorReporter` given to `bootstrap` (default: redacted log) |
-| Routing | auto_route 11, `RootStackRouter`, routes: Splash (initial), Login, Home |
-| Codegen | Freezed, json_serializable, auto_route_generator via build_runner |
+| Routing | go_router 18 (`@TypedGoRoute`, `GoRouteData`), routes: Splash (initial), Login, Home; unknown path -> `NotFoundScreen` |
+| Codegen | Freezed, json_serializable, go_router_builder via build_runner |
 
 ## 5. Known gaps / roadmap
 
 See [ARCHITECTURE_TARGET §6](./ARCHITECTURE_TARGET.md). Note: Splash has no
-domain/data layer by design (UI-only, calls `HasSession`).
+domain/data layer by design (UI-only; the router guard leaves it).

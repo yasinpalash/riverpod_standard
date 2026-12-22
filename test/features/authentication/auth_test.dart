@@ -33,6 +33,7 @@ void main() {
   setUp(() {
     auth = _MockAuthRepository();
     session = _MockSessionRepository();
+    when(() => session.hasUser()).thenAnswer((_) async => const Right(false));
     container = ProviderContainer(
       overrides: [
         authRepositoryProvider.overrideWithValue(auth),
