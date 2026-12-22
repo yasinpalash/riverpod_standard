@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:riverpod_standard/config/app_config.dart';
-import 'package:riverpod_standard/config/app_environment.dart';
+import 'package:neos_finance/config/app_config.dart';
+import 'package:neos_finance/config/app_environment.dart';
 
 void main() {
   group('flavor config', () {

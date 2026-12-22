@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:riverpod_standard/core/services/connectivity_service.dart';
-import 'package:riverpod_standard/core/services/haptic_service.dart';
-import 'package:riverpod_standard/core/services/micro_interaction_service.dart';
+import 'package:neos_finance/core/services/connectivity_service.dart';
+import 'package:neos_finance/core/services/haptic_service.dart';
+import 'package:neos_finance/core/services/micro_interaction_service.dart';
 
 final connectivityServiceProvider = Provider<ConnectivityService>(
   (ref) => ConnectivityService(),

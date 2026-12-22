@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.riverpod_standard"
+    namespace = "com.neoscoder.neos_finance"
     compileSdk = flutter.compileSdkVersion
     ndkVersion= "25.2.9519653"
 
@@ -17,7 +17,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.example.riverpod_standard"
+        applicationId = "com.neoscoder.neos_finance"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
@@ -38,16 +38,16 @@ android {
         create("dev") {
             dimension = "environment"
             applicationIdSuffix = ".dev"
-            resValue("string", "app_name", "Riverpod Standard Dev")
+            resValue("string", "app_name", "Neos Finance Dev")
         }
         create("staging") {
             dimension = "environment"
             applicationIdSuffix = ".staging"
-            resValue("string", "app_name", "Riverpod Standard Staging")
+            resValue("string", "app_name", "Neos Finance Staging")
         }
         create("prod") {
             dimension = "environment"
-            resValue("string", "app_name", "Riverpod Standard")
+            resValue("string", "app_name", "Neos Finance")
         }
     }
 

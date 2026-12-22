@@ -2,8 +2,8 @@ import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:riverpod_standard/app/global_error_handlers.dart';
-import 'package:riverpod_standard/core/monitoring/error_reporter.dart';
+import 'package:neos_finance/app/global_error_handlers.dart';
+import 'package:neos_finance/core/monitoring/error_reporter.dart';
 
 class _Capture implements ErrorReporter {
   final List<(Object, Map<String, Object?>)> seen = [];

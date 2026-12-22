@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:riverpod_standard/core/errors/exception_mapper.dart';
-import 'package:riverpod_standard/core/errors/exceptions.dart';
-import 'package:riverpod_standard/core/errors/failure_code.dart';
-import 'package:riverpod_standard/core/errors/failures.dart';
+import 'package:neos_finance/core/errors/exception_mapper.dart';
+import 'package:neos_finance/core/errors/exceptions.dart';
+import 'package:neos_finance/core/errors/failure_code.dart';
+import 'package:neos_finance/core/errors/failures.dart';
 
 void main() {
   group('ExceptionMapper.guard', () {

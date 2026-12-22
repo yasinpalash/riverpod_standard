@@ -1,8 +1,8 @@
 import 'package:go_router/go_router.dart';
-import 'package:riverpod_standard/core/constants/route_constants.dart';
+import 'package:neos_finance/core/constants/route_constants.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:riverpod_standard/l10n/l10n.dart';
-import 'package:riverpod_standard/core/theme/app_spacing.dart';
+import 'package:neos_finance/l10n/l10n.dart';
+import 'package:neos_finance/core/theme/app_spacing.dart';
 
 /// Shown for any route the app does not know (bad deep link, stale route).
 class NotFoundScreen extends StatelessWidget {

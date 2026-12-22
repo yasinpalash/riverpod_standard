@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:riverpod_standard/features/authentication/di/auth_di.dart';
-import 'package:riverpod_standard/features/authentication/domain/usecases/login_user.dart';
-import 'package:riverpod_standard/features/authentication/presentation/providers/state/auth_state.dart';
-import 'package:riverpod_standard/features/session/presentation/providers/session_status_provider.dart';
+import 'package:neos_finance/features/authentication/di/auth_di.dart';
+import 'package:neos_finance/features/authentication/domain/usecases/login_user.dart';
+import 'package:neos_finance/features/authentication/presentation/providers/state/auth_state.dart';
+import 'package:neos_finance/features/session/presentation/providers/session_status_provider.dart';
 
 class AuthNotifier extends Notifier<AuthState> {
   @override

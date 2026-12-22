@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:riverpod_standard/core/network/events/network_event.dart';
+import 'package:neos_finance/core/network/events/network_event.dart';
 
 class NetworkEventBus {
   final StreamController<NetworkEvent> _controller =

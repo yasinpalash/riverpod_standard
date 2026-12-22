@@ -1,6 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:riverpod_standard/features/home/domain/entities/product.dart';
-import 'package:riverpod_standard/features/home/domain/entities/product_page.dart';
+import 'package:neos_finance/features/home/domain/entities/product.dart';
+import 'package:neos_finance/features/home/domain/entities/product_page.dart';
 
 part 'product_model.freezed.dart';
 part 'product_model.g.dart';

@@ -1,20 +1,20 @@
 import 'package:dio/dio.dart';
-import 'package:riverpod_standard/core/auth/token_store.dart';
-import 'package:riverpod_standard/core/constants/api_constants.dart';
-import 'package:riverpod_standard/core/errors/error_handler.dart';
-import 'package:riverpod_standard/core/errors/exceptions.dart';
-import 'package:riverpod_standard/core/monitoring/error_reporter.dart';
-import 'package:riverpod_standard/core/network/api_response_parser.dart';
-import 'package:riverpod_standard/core/network/api_service.dart';
-import 'package:riverpod_standard/core/network/events/network_event_bus.dart';
-import 'package:riverpod_standard/core/network/interceptors/auth_interceptor.dart';
-import 'package:riverpod_standard/core/network/interceptors/connectivity_interceptor.dart';
-import 'package:riverpod_standard/core/network/interceptors/global_error_interceptor.dart';
-import 'package:riverpod_standard/core/network/interceptors/redacted_log_interceptor.dart';
-import 'package:riverpod_standard/core/network/interceptors/retry_interceptor.dart';
-import 'package:riverpod_standard/core/result/either.dart';
-import 'package:riverpod_standard/core/services/connectivity_service.dart';
-import 'package:riverpod_standard/core/network/token_refresher.dart';
+import 'package:neos_finance/core/auth/token_store.dart';
+import 'package:neos_finance/core/constants/api_constants.dart';
+import 'package:neos_finance/core/errors/error_handler.dart';
+import 'package:neos_finance/core/errors/exceptions.dart';
+import 'package:neos_finance/core/monitoring/error_reporter.dart';
+import 'package:neos_finance/core/network/api_response_parser.dart';
+import 'package:neos_finance/core/network/api_service.dart';
+import 'package:neos_finance/core/network/events/network_event_bus.dart';
+import 'package:neos_finance/core/network/interceptors/auth_interceptor.dart';
+import 'package:neos_finance/core/network/interceptors/connectivity_interceptor.dart';
+import 'package:neos_finance/core/network/interceptors/global_error_interceptor.dart';
+import 'package:neos_finance/core/network/interceptors/redacted_log_interceptor.dart';
+import 'package:neos_finance/core/network/interceptors/retry_interceptor.dart';
+import 'package:neos_finance/core/result/either.dart';
+import 'package:neos_finance/core/services/connectivity_service.dart';
+import 'package:neos_finance/core/network/token_refresher.dart';
 
 class ApiClient with ErrorHandler implements ApiService {
   ApiClient({

@@ -1,6 +1,6 @@
-import 'package:riverpod_standard/core/services/connectivity_service.dart';
-import 'package:riverpod_standard/core/storage/local_storage_service.dart';
-import 'package:riverpod_standard/core/storage/secure_storage_service.dart';
+import 'package:neos_finance/core/services/connectivity_service.dart';
+import 'package:neos_finance/core/storage/local_storage_service.dart';
+import 'package:neos_finance/core/storage/secure_storage_service.dart';
 
 /// In-memory secure storage for tests.
 class FakeSecureStorage implements SecureStorageService {

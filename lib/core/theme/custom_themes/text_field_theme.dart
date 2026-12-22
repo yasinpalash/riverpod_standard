@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:riverpod_standard/core/theme/app_colors_extension.dart';
+import 'package:neos_finance/core/theme/app_colors_extension.dart';
 
 class AppTextFormFieldTheme {
   AppTextFormFieldTheme._();

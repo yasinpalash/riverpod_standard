@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:riverpod_standard/l10n/l10n.dart';
-import 'package:riverpod_standard/core/widgets/adaptive_scaffold.dart';
+import 'package:neos_finance/l10n/l10n.dart';
+import 'package:neos_finance/core/widgets/adaptive_scaffold.dart';
 
 void main() {
   const tabs = [

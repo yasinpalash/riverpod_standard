@@ -1,11 +1,11 @@
-import 'package:riverpod_standard/core/errors/exception_mapper.dart';
-import 'package:riverpod_standard/core/errors/failure_code.dart';
-import 'package:riverpod_standard/core/errors/failures.dart';
-import 'package:riverpod_standard/core/result/either.dart';
-import 'package:riverpod_standard/core/typedefs/typedefs.dart';
-import 'package:riverpod_standard/features/authentication/data/datasources/auth_remote_data_source.dart';
-import 'package:riverpod_standard/features/authentication/domain/repositories/auth_repository.dart';
-import 'package:riverpod_standard/features/session/domain/entities/user.dart';
+import 'package:neos_finance/core/errors/exception_mapper.dart';
+import 'package:neos_finance/core/errors/failure_code.dart';
+import 'package:neos_finance/core/errors/failures.dart';
+import 'package:neos_finance/core/result/either.dart';
+import 'package:neos_finance/core/typedefs/typedefs.dart';
+import 'package:neos_finance/features/authentication/data/datasources/auth_remote_data_source.dart';
+import 'package:neos_finance/features/authentication/domain/repositories/auth_repository.dart';
+import 'package:neos_finance/features/session/domain/entities/user.dart';
 
 class AuthenticationRepositoryImpl implements AuthenticationRepository {
   const AuthenticationRepositoryImpl(this._dataSource);

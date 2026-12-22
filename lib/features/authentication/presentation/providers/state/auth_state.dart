@@ -1,5 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:riverpod_standard/core/errors/failures.dart';
+import 'package:neos_finance/core/errors/failures.dart';
 
 part 'auth_state.freezed.dart';
 

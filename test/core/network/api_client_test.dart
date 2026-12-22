@@ -1,9 +1,9 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:riverpod_standard/core/auth/token_store.dart';
-import 'package:riverpod_standard/core/monitoring/error_reporter.dart';
-import 'package:riverpod_standard/core/network/api_client.dart';
-import 'package:riverpod_standard/core/network/events/network_event_bus.dart';
+import 'package:neos_finance/core/auth/token_store.dart';
+import 'package:neos_finance/core/monitoring/error_reporter.dart';
+import 'package:neos_finance/core/network/api_client.dart';
+import 'package:neos_finance/core/network/events/network_event_bus.dart';
 
 import '../../support/fakes.dart';
 

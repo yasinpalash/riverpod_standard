@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:riverpod_standard/config/app_config_provider.dart';
-import 'package:riverpod_standard/l10n/l10n.dart';
-import 'package:riverpod_standard/core/constants/route_constants.dart';
-import 'package:riverpod_standard/core/theme/app_spacing.dart';
+import 'package:neos_finance/config/app_config_provider.dart';
+import 'package:neos_finance/l10n/l10n.dart';
+import 'package:neos_finance/core/constants/route_constants.dart';
+import 'package:neos_finance/core/theme/app_spacing.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
   static const String routeName = RouteConstants.splash;

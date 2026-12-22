@@ -1,8 +1,8 @@
-import 'package:riverpod_standard/core/errors/exception_mapper.dart';
-import 'package:riverpod_standard/core/typedefs/typedefs.dart';
-import 'package:riverpod_standard/features/home/data/datasources/home_remote_data_source.dart';
-import 'package:riverpod_standard/features/home/domain/entities/product_page.dart';
-import 'package:riverpod_standard/features/home/domain/repositories/home_repository.dart';
+import 'package:neos_finance/core/errors/exception_mapper.dart';
+import 'package:neos_finance/core/typedefs/typedefs.dart';
+import 'package:neos_finance/features/home/data/datasources/home_remote_data_source.dart';
+import 'package:neos_finance/features/home/domain/entities/product_page.dart';
+import 'package:neos_finance/features/home/domain/repositories/home_repository.dart';
 
 class HomeRepositoryImpl implements HomeRepository {
   const HomeRepositoryImpl(this._datasource);

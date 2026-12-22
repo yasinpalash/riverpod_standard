@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:riverpod_standard/core/logging/log_redactor.dart';
-import 'package:riverpod_standard/core/logging/logging.dart';
+import 'package:neos_finance/core/logging/log_redactor.dart';
+import 'package:neos_finance/core/logging/logging.dart';
 
 final class Observers extends ProviderObserver {
   @override

@@ -1,8 +1,8 @@
 import 'package:dio/dio.dart';
-import 'package:riverpod_standard/core/auth/token_store.dart';
-import 'package:riverpod_standard/core/constants/api_constants.dart';
-import 'package:riverpod_standard/core/network/request_extras.dart';
-import 'package:riverpod_standard/core/network/token_refresher.dart';
+import 'package:neos_finance/core/auth/token_store.dart';
+import 'package:neos_finance/core/constants/api_constants.dart';
+import 'package:neos_finance/core/network/request_extras.dart';
+import 'package:neos_finance/core/network/token_refresher.dart';
 
 /// Adds the bearer token and, on a 401 for a request that carried one, tries
 /// one token refresh and replays the request. If the refresh fails the 401

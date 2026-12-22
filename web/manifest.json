@@ -1,6 +1,6 @@
 {
-    "name": "riverpod_standard",
-    "short_name": "riverpod_standard",
+    "name": "neos_finance",
+    "short_name": "neos_finance",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

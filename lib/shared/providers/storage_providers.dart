@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:riverpod_standard/core/auth/token_store.dart';
-import 'package:riverpod_standard/core/storage/local_storage_service.dart';
-import 'package:riverpod_standard/core/storage/secure_storage_service.dart';
+import 'package:neos_finance/core/auth/token_store.dart';
+import 'package:neos_finance/core/storage/local_storage_service.dart';
+import 'package:neos_finance/core/storage/secure_storage_service.dart';
 
 /// Loaded once in `bootstrap` and injected through an override, so every
 /// read after startup is synchronous.

@@ -35,7 +35,7 @@ The name is a property of the **flavor**, not of the environment file:
 
 | What | Where | dev / staging / prod |
 |------|-------|----------------------|
-| Launcher name + application id | `android/app/build.gradle.kts` (`productFlavors`) | `Riverpod Standard Dev` / `... Staging` / `Riverpod Standard`; ids `com.example.riverpod_standard.dev` / `.staging` / (none) |
+| Launcher name + application id | `android/app/build.gradle.kts` (`productFlavors`) | `Neos Finance Dev` / `... Staging` / `Neos Finance`; ids `com.neoscoder.neos_finance.dev` / `.staging` / (none) |
 | In-app name (`MaterialApp.title`) | `lib/config/app_config.dart` (`devConfig`, ...) | same three names |
 
 Change them there (and replace `com.example` with your own id) when you adopt

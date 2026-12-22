@@ -1,11 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:riverpod_standard/core/constants/storage_keys.dart';
+import 'package:neos_finance/core/constants/storage_keys.dart';
 
 import '../../support/fakes.dart';
-import 'package:riverpod_standard/shared/providers/storage_providers.dart';
-import 'package:riverpod_standard/shared/providers/theme_provider.dart';
+import 'package:neos_finance/shared/providers/storage_providers.dart';
+import 'package:neos_finance/shared/providers/theme_provider.dart';
 
 void main() {
   ProviderContainer containerWith(FakeLocalStorage storage) {

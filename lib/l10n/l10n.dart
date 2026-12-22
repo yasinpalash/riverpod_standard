@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:riverpod_standard/core/errors/failure_code.dart';
-import 'package:riverpod_standard/core/errors/failures.dart';
-import 'package:riverpod_standard/core/network/events/network_event.dart';
-import 'package:riverpod_standard/l10n/app_localizations.dart';
+import 'package:neos_finance/core/errors/failure_code.dart';
+import 'package:neos_finance/core/errors/failures.dart';
+import 'package:neos_finance/core/network/events/network_event.dart';
+import 'package:neos_finance/l10n/app_localizations.dart';
 
-export 'package:riverpod_standard/l10n/app_localizations.dart';
+export 'package:neos_finance/l10n/app_localizations.dart';
 
 extension L10nContext on BuildContext {
   AppLocalizations get l10n => AppLocalizations.of(this);

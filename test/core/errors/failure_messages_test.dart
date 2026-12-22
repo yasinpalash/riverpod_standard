@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:riverpod_standard/l10n/app_localizations_en.dart';
-import 'package:riverpod_standard/l10n/l10n.dart';
-import 'package:riverpod_standard/core/errors/failure_code.dart';
-import 'package:riverpod_standard/core/errors/failures.dart';
-import 'package:riverpod_standard/core/errors/http_status_mapper.dart';
+import 'package:neos_finance/l10n/app_localizations_en.dart';
+import 'package:neos_finance/l10n/l10n.dart';
+import 'package:neos_finance/core/errors/failure_code.dart';
+import 'package:neos_finance/core/errors/failures.dart';
+import 'package:neos_finance/core/errors/http_status_mapper.dart';
 
 final _l10n = AppLocalizationsEn();
 

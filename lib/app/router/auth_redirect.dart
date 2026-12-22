@@ -1,5 +1,5 @@
-import 'package:riverpod_standard/core/constants/route_constants.dart';
-import 'package:riverpod_standard/features/session/presentation/providers/session_status_provider.dart';
+import 'package:neos_finance/core/constants/route_constants.dart';
+import 'package:neos_finance/features/session/presentation/providers/session_status_provider.dart';
 
 /// The route guard. Pure (no Flutter, no Riverpod) so it is unit-tested.
 ///

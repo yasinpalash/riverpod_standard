@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:riverpod_standard/core/system/system_ui_config.dart';
-import 'package:riverpod_standard/core/theme/custom_themes/app_text_styles.dart';
+import 'package:neos_finance/core/system/system_ui_config.dart';
+import 'package:neos_finance/core/theme/custom_themes/app_text_styles.dart';
 
 class AppBarForTheme {
   AppBarForTheme._();

@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:riverpod_standard/core/monitoring/error_reporter.dart';
+import 'package:neos_finance/core/monitoring/error_reporter.dart';
 
 /// Routes errors nobody caught to [reporter]: framework (build/layout/paint)
 /// errors and uncaught async errors.

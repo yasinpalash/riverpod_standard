@@ -1,9 +1,9 @@
 import 'package:equatable/equatable.dart';
-import 'package:riverpod_standard/core/result/either.dart';
-import 'package:riverpod_standard/core/typedefs/typedefs.dart';
-import 'package:riverpod_standard/core/usecases/usecase.dart';
-import 'package:riverpod_standard/features/home/domain/entities/product_listing.dart';
-import 'package:riverpod_standard/features/home/domain/repositories/home_repository.dart';
+import 'package:neos_finance/core/result/either.dart';
+import 'package:neos_finance/core/typedefs/typedefs.dart';
+import 'package:neos_finance/core/usecases/usecase.dart';
+import 'package:neos_finance/features/home/domain/entities/product_listing.dart';
+import 'package:neos_finance/features/home/domain/repositories/home_repository.dart';
 
 /// Loads the next page and returns the listing with it appended.
 /// Returns the listing unchanged when everything is already loaded.

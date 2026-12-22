@@ -1,4 +1,4 @@
-package com.example.riverpod_standard
+package com.neoscoder.neos_finance
 
 import io.flutter.embedding.android.FlutterActivity
 

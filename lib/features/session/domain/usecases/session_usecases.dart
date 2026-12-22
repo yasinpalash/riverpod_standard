@@ -1,7 +1,7 @@
-import 'package:riverpod_standard/core/typedefs/typedefs.dart';
-import 'package:riverpod_standard/core/usecases/usecase.dart';
-import 'package:riverpod_standard/features/session/domain/entities/user.dart';
-import 'package:riverpod_standard/features/session/domain/repositories/session_repository.dart';
+import 'package:neos_finance/core/typedefs/typedefs.dart';
+import 'package:neos_finance/core/usecases/usecase.dart';
+import 'package:neos_finance/features/session/domain/entities/user.dart';
+import 'package:neos_finance/features/session/domain/repositories/session_repository.dart';
 
 class GetCurrentUser extends UseCase<User, NoParams> {
   const GetCurrentUser(this._repository);

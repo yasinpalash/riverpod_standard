@@ -1,5 +1,5 @@
-import 'package:riverpod_standard/core/typedefs/typedefs.dart';
-import 'package:riverpod_standard/features/session/domain/entities/user.dart';
+import 'package:neos_finance/core/typedefs/typedefs.dart';
+import 'package:neos_finance/features/session/domain/entities/user.dart';
 
 abstract class SessionRepository {
   ResultFuture<User> fetchUser();

@@ -1,12 +1,12 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:riverpod_standard/core/theme/app_palette.dart';
-import 'package:riverpod_standard/core/theme/app_colors_extension.dart';
-import 'package:riverpod_standard/core/theme/custom_themes/app_bar_theme.dart';
-import 'package:riverpod_standard/core/theme/custom_themes/app_text_styles.dart';
-import 'package:riverpod_standard/core/theme/custom_themes/component_themes.dart';
-import 'package:riverpod_standard/core/theme/custom_themes/elevated_button_theme.dart';
-import 'package:riverpod_standard/core/theme/custom_themes/text_field_theme.dart';
-import 'package:riverpod_standard/core/theme/custom_themes/text_theme.dart';
+import 'package:neos_finance/core/theme/app_palette.dart';
+import 'package:neos_finance/core/theme/app_colors_extension.dart';
+import 'package:neos_finance/core/theme/custom_themes/app_bar_theme.dart';
+import 'package:neos_finance/core/theme/custom_themes/app_text_styles.dart';
+import 'package:neos_finance/core/theme/custom_themes/component_themes.dart';
+import 'package:neos_finance/core/theme/custom_themes/elevated_button_theme.dart';
+import 'package:neos_finance/core/theme/custom_themes/text_field_theme.dart';
+import 'package:neos_finance/core/theme/custom_themes/text_theme.dart';
 
 class AppTheme {
   AppTheme._();

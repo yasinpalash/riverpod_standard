@@ -1,5 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:riverpod_standard/features/session/domain/entities/user.dart';
+import 'package:neos_finance/features/session/domain/entities/user.dart';
 
 part 'auth_user_model.freezed.dart';
 part 'auth_user_model.g.dart';

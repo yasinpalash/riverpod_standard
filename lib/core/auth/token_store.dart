@@ -1,5 +1,5 @@
-import 'package:riverpod_standard/core/constants/storage_keys.dart';
-import 'package:riverpod_standard/core/storage/secure_storage_service.dart';
+import 'package:neos_finance/core/constants/storage_keys.dart';
+import 'package:neos_finance/core/storage/secure_storage_service.dart';
 
 /// The single source of truth for auth tokens. Reads hit secure storage once
 /// and are then served from memory; writes go to both.

@@ -3,21 +3,21 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:riverpod_standard/core/errors/exceptions.dart';
-import 'package:riverpod_standard/core/errors/failure_code.dart';
-import 'package:riverpod_standard/core/errors/failures.dart';
-import 'package:riverpod_standard/core/result/either.dart';
-import 'package:riverpod_standard/features/home/data/datasources/home_remote_data_source.dart';
-import 'package:riverpod_standard/features/home/data/models/product_model.dart';
-import 'package:riverpod_standard/features/home/data/repositories/home_repository_impl.dart';
-import 'package:riverpod_standard/features/home/di/home_di.dart';
-import 'package:riverpod_standard/features/home/domain/entities/product.dart';
-import 'package:riverpod_standard/features/home/domain/entities/product_listing.dart';
-import 'package:riverpod_standard/features/home/domain/entities/product_page.dart';
-import 'package:riverpod_standard/features/home/domain/repositories/home_repository.dart';
-import 'package:riverpod_standard/features/home/domain/usecases/product_usecases.dart';
-import 'package:riverpod_standard/features/home/presentation/providers/home_state_provider.dart';
-import 'package:riverpod_standard/features/home/presentation/providers/state/home_state.dart';
+import 'package:neos_finance/core/errors/exceptions.dart';
+import 'package:neos_finance/core/errors/failure_code.dart';
+import 'package:neos_finance/core/errors/failures.dart';
+import 'package:neos_finance/core/result/either.dart';
+import 'package:neos_finance/features/home/data/datasources/home_remote_data_source.dart';
+import 'package:neos_finance/features/home/data/models/product_model.dart';
+import 'package:neos_finance/features/home/data/repositories/home_repository_impl.dart';
+import 'package:neos_finance/features/home/di/home_di.dart';
+import 'package:neos_finance/features/home/domain/entities/product.dart';
+import 'package:neos_finance/features/home/domain/entities/product_listing.dart';
+import 'package:neos_finance/features/home/domain/entities/product_page.dart';
+import 'package:neos_finance/features/home/domain/repositories/home_repository.dart';
+import 'package:neos_finance/features/home/domain/usecases/product_usecases.dart';
+import 'package:neos_finance/features/home/presentation/providers/home_state_provider.dart';
+import 'package:neos_finance/features/home/presentation/providers/state/home_state.dart';
 
 class _MockDatasource extends Mock implements HomeDatasource {}
 

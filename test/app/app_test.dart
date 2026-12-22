@@ -1,15 +1,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:riverpod_standard/app/app.dart';
-import 'package:riverpod_standard/config/app_config.dart';
-import 'package:riverpod_standard/config/app_config_provider.dart';
-import 'package:riverpod_standard/l10n/app_localizations_en.dart';
-import 'package:riverpod_standard/core/network/events/network_event.dart';
+import 'package:neos_finance/app/app.dart';
+import 'package:neos_finance/config/app_config.dart';
+import 'package:neos_finance/config/app_config_provider.dart';
+import 'package:neos_finance/l10n/app_localizations_en.dart';
+import 'package:neos_finance/core/network/events/network_event.dart';
 
 import '../support/fakes.dart';
-import 'package:riverpod_standard/shared/providers/storage_providers.dart';
-import 'package:riverpod_standard/shared/providers/service_providers.dart';
-import 'package:riverpod_standard/shared/providers/network_providers.dart';
+import 'package:neos_finance/shared/providers/storage_providers.dart';
+import 'package:neos_finance/shared/providers/service_providers.dart';
+import 'package:neos_finance/shared/providers/network_providers.dart';
 
 final _l10n = AppLocalizationsEn();
 

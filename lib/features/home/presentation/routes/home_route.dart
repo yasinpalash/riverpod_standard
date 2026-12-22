@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
-import 'package:riverpod_standard/core/constants/route_constants.dart';
-import 'package:riverpod_standard/features/home/presentation/screens/home_screen.dart';
+import 'package:neos_finance/core/constants/route_constants.dart';
+import 'package:neos_finance/features/home/presentation/screens/home_screen.dart';
 
 part 'home_route.g.dart';
 

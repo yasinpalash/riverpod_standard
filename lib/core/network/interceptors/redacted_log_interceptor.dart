@@ -1,6 +1,6 @@
 import 'package:dio/dio.dart';
-import 'package:riverpod_standard/core/logging/app_logger.dart';
-import 'package:riverpod_standard/core/logging/log_redactor.dart';
+import 'package:neos_finance/core/logging/app_logger.dart';
+import 'package:neos_finance/core/logging/log_redactor.dart';
 
 /// Replacement for Dio's `LogInterceptor` that never prints credentials:
 /// headers and bodies pass through [LogRedactor] first.

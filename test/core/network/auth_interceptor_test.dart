@@ -3,11 +3,11 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:riverpod_standard/core/auth/token_store.dart';
-import 'package:riverpod_standard/core/constants/api_constants.dart';
-import 'package:riverpod_standard/core/constants/storage_keys.dart';
-import 'package:riverpod_standard/core/network/interceptors/auth_interceptor.dart';
-import 'package:riverpod_standard/core/network/token_refresher.dart';
+import 'package:neos_finance/core/auth/token_store.dart';
+import 'package:neos_finance/core/constants/api_constants.dart';
+import 'package:neos_finance/core/constants/storage_keys.dart';
+import 'package:neos_finance/core/network/interceptors/auth_interceptor.dart';
+import 'package:neos_finance/core/network/token_refresher.dart';
 
 import '../../support/fakes.dart';
 

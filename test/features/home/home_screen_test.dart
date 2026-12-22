@@ -4,19 +4,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:riverpod_standard/l10n/app_localizations_en.dart';
-import 'package:riverpod_standard/l10n/l10n.dart';
-import 'package:riverpod_standard/core/errors/failure_code.dart';
-import 'package:riverpod_standard/core/errors/failures.dart';
-import 'package:riverpod_standard/core/result/either.dart';
-import 'package:riverpod_standard/features/home/di/home_di.dart';
-import 'package:riverpod_standard/features/home/domain/entities/product.dart';
-import 'package:riverpod_standard/features/home/domain/entities/product_page.dart';
-import 'package:riverpod_standard/features/home/domain/repositories/home_repository.dart';
-import 'package:riverpod_standard/features/home/presentation/screens/home_screen.dart';
+import 'package:neos_finance/l10n/app_localizations_en.dart';
+import 'package:neos_finance/l10n/l10n.dart';
+import 'package:neos_finance/core/errors/failure_code.dart';
+import 'package:neos_finance/core/errors/failures.dart';
+import 'package:neos_finance/core/result/either.dart';
+import 'package:neos_finance/features/home/di/home_di.dart';
+import 'package:neos_finance/features/home/domain/entities/product.dart';
+import 'package:neos_finance/features/home/domain/entities/product_page.dart';
+import 'package:neos_finance/features/home/domain/repositories/home_repository.dart';
+import 'package:neos_finance/features/home/presentation/screens/home_screen.dart';
 
 import '../../support/fakes.dart';
-import 'package:riverpod_standard/shared/providers/storage_providers.dart';
+import 'package:neos_finance/shared/providers/storage_providers.dart';
 
 class _MockRepository extends Mock implements HomeRepository {}
 

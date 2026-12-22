@@ -1,17 +1,17 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:riverpod_standard/core/result/either.dart';
-import 'package:riverpod_standard/core/errors/failures.dart';
-import 'package:riverpod_standard/core/errors/failure_code.dart';
-import 'package:riverpod_standard/features/session/di/session_di.dart';
-import 'package:riverpod_standard/features/session/domain/repositories/session_repository.dart';
-import 'package:riverpod_standard/features/session/presentation/providers/current_user_provider.dart';
-import 'package:riverpod_standard/features/session/presentation/providers/session_provider.dart';
-import 'package:riverpod_standard/features/session/presentation/providers/session_status_provider.dart';
+import 'package:neos_finance/core/result/either.dart';
+import 'package:neos_finance/core/errors/failures.dart';
+import 'package:neos_finance/core/errors/failure_code.dart';
+import 'package:neos_finance/features/session/di/session_di.dart';
+import 'package:neos_finance/features/session/domain/repositories/session_repository.dart';
+import 'package:neos_finance/features/session/presentation/providers/current_user_provider.dart';
+import 'package:neos_finance/features/session/presentation/providers/session_provider.dart';
+import 'package:neos_finance/features/session/presentation/providers/session_status_provider.dart';
 
 import '../../support/fakes.dart';
-import 'package:riverpod_standard/shared/providers/storage_providers.dart';
+import 'package:neos_finance/shared/providers/storage_providers.dart';
 
 class _MockSessionRepository extends Mock implements SessionRepository {}
 

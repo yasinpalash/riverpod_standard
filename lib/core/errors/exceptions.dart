@@ -1,5 +1,5 @@
-import 'package:riverpod_standard/core/errors/failure_code.dart';
-import 'package:riverpod_standard/core/errors/http_status_mapper.dart';
+import 'package:neos_finance/core/errors/failure_code.dart';
+import 'package:neos_finance/core/errors/http_status_mapper.dart';
 
 /// Data-layer exception. Thrown by datasources, mapped to a `Failure` by
 /// `ExceptionMapper`. [message] is the backend-provided text (may be empty);

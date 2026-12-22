@@ -1,4 +1,4 @@
-import 'package:riverpod_standard/core/errors/failure_code.dart';
+import 'package:neos_finance/core/errors/failure_code.dart';
 
 /// The only place HTTP status numbers become a [FailureCode].
 class HttpStatusMapper {

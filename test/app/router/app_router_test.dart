@@ -2,11 +2,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:riverpod_standard/app/router/app_router.dart';
-import 'package:riverpod_standard/core/constants/route_constants.dart';
-import 'package:riverpod_standard/features/session/presentation/providers/session_status_provider.dart';
-import 'package:riverpod_standard/l10n/app_localizations_en.dart';
-import 'package:riverpod_standard/l10n/l10n.dart';
+import 'package:neos_finance/app/router/app_router.dart';
+import 'package:neos_finance/core/constants/route_constants.dart';
+import 'package:neos_finance/features/session/presentation/providers/session_status_provider.dart';
+import 'package:neos_finance/l10n/app_localizations_en.dart';
+import 'package:neos_finance/l10n/l10n.dart';
 
 /// Session starts in a state the test chooses (no storage involved).
 class _FakeSession extends SessionStatusNotifier {

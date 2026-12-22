@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:riverpod_standard/l10n/l10n.dart';
-import 'package:riverpod_standard/core/theme/app_spacing.dart';
-import 'package:riverpod_standard/shared/providers/service_providers.dart';
+import 'package:neos_finance/l10n/l10n.dart';
+import 'package:neos_finance/core/theme/app_spacing.dart';
+import 'package:neos_finance/shared/providers/service_providers.dart';
 
 class InternetStatusBanner extends ConsumerWidget {
   const InternetStatusBanner({super.key});

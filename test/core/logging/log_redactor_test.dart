@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:riverpod_standard/core/logging/log_redactor.dart';
+import 'package:neos_finance/core/logging/log_redactor.dart';
 
 void main() {
   test('masks passwords and tokens in JSON-like text', () {

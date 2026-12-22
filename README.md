@@ -1,4 +1,4 @@
-# riverpod_standard
+# neos_finance
 
 Production-ready Flutter template: **feature-first Clean Architecture** with
 Riverpod 3, Dio, Freezed, go_router and secure session storage.
@@ -283,9 +283,9 @@ Android has native flavors, so dev, staging and prod install side by side:
 
 | Flavor | Entry | Launcher name | Application id |
 |---|---|---|---|
-| dev | `lib/flavors/main_dev.dart` | Riverpod Standard Dev | `com.example.riverpod_standard.dev` |
-| staging | `lib/flavors/main_staging.dart` | Riverpod Standard Staging | `com.example.riverpod_standard.staging` |
-| prod | `lib/flavors/main_prod.dart` | Riverpod Standard | `com.example.riverpod_standard` |
+| dev | `lib/flavors/main_dev.dart` | Neos Finance Dev | `com.neoscoder.neos_finance.dev` |
+| staging | `lib/flavors/main_staging.dart` | Neos Finance Staging | `com.neoscoder.neos_finance.staging` |
+| prod | `lib/flavors/main_prod.dart` | Neos Finance | `com.neoscoder.neos_finance` |
 
 Prod rejects a non-https or placeholder `BASE_URL` at startup.
 

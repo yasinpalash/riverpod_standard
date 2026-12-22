@@ -1,4 +1,4 @@
-import 'package:riverpod_standard/config/app_environment.dart';
+import 'package:neos_finance/config/app_environment.dart';
 
 class AppConfig {
   const AppConfig({
@@ -73,7 +73,7 @@ class AppConfig {
 
 const AppConfig devConfig = AppConfig(
   environment: AppEnvironment.dev,
-  appName: 'Riverpod Standard Dev',
+  appName: 'Neos Finance Dev',
   baseUrl: 'https://dummyjson.com',
   enableLogging: true,
   connectTimeout: Duration(seconds: 20),
@@ -82,7 +82,7 @@ const AppConfig devConfig = AppConfig(
 
 const AppConfig stagingConfig = AppConfig(
   environment: AppEnvironment.staging,
-  appName: 'Riverpod Standard Staging',
+  appName: 'Neos Finance Staging',
   baseUrl: 'https://dummyjson.com', // demo backend; set env/staging.json
   enableLogging: true,
   connectTimeout: Duration(seconds: 20),
@@ -91,7 +91,7 @@ const AppConfig stagingConfig = AppConfig(
 
 const AppConfig prodConfig = AppConfig(
   environment: AppEnvironment.prod,
-  appName: 'Riverpod Standard',
+  appName: 'Neos Finance',
   baseUrl: 'https://dummyjson.com',
   enableLogging: false,
   connectTimeout: Duration(seconds: 15),

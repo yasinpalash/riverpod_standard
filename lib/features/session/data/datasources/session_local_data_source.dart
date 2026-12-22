@@ -1,10 +1,10 @@
 import 'dart:convert';
-import 'package:riverpod_standard/core/auth/token_store.dart';
-import 'package:riverpod_standard/core/constants/storage_keys.dart';
-import 'package:riverpod_standard/core/errors/exceptions.dart';
-import 'package:riverpod_standard/core/errors/failure_code.dart';
-import 'package:riverpod_standard/core/storage/secure_storage_service.dart';
-import 'package:riverpod_standard/features/session/data/models/user_model.dart';
+import 'package:neos_finance/core/auth/token_store.dart';
+import 'package:neos_finance/core/constants/storage_keys.dart';
+import 'package:neos_finance/core/errors/exceptions.dart';
+import 'package:neos_finance/core/errors/failure_code.dart';
+import 'package:neos_finance/core/storage/secure_storage_service.dart';
+import 'package:neos_finance/features/session/data/models/user_model.dart';
 
 abstract class SessionLocalDataSource {
   String get storageKey;

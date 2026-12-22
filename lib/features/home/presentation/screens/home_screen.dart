@@ -1,19 +1,19 @@
 import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:riverpod_standard/l10n/l10n.dart';
-import 'package:riverpod_standard/core/constants/route_constants.dart';
-import 'package:riverpod_standard/core/theme/app_motion.dart';
-import 'package:riverpod_standard/core/theme/app_spacing.dart';
-import 'package:riverpod_standard/core/utils/utils.dart';
-import 'package:riverpod_standard/core/widgets/app_error_view.dart';
-import 'package:riverpod_standard/core/widgets/adaptive_scaffold.dart';
-import 'package:riverpod_standard/core/widgets/app_loading.dart';
-import 'package:riverpod_standard/features/home/domain/entities/product.dart';
-import 'package:riverpod_standard/features/home/presentation/providers/home_state_provider.dart';
-import 'package:riverpod_standard/features/home/presentation/providers/state/home_state.dart';
-import 'package:riverpod_standard/features/home/presentation/widgets/home_drawer.dart';
-import 'package:riverpod_standard/shared/providers/service_providers.dart';
+import 'package:neos_finance/l10n/l10n.dart';
+import 'package:neos_finance/core/constants/route_constants.dart';
+import 'package:neos_finance/core/theme/app_motion.dart';
+import 'package:neos_finance/core/theme/app_spacing.dart';
+import 'package:neos_finance/core/utils/utils.dart';
+import 'package:neos_finance/core/widgets/app_error_view.dart';
+import 'package:neos_finance/core/widgets/adaptive_scaffold.dart';
+import 'package:neos_finance/core/widgets/app_loading.dart';
+import 'package:neos_finance/features/home/domain/entities/product.dart';
+import 'package:neos_finance/features/home/presentation/providers/home_state_provider.dart';
+import 'package:neos_finance/features/home/presentation/providers/state/home_state.dart';
+import 'package:neos_finance/features/home/presentation/widgets/home_drawer.dart';
+import 'package:neos_finance/shared/providers/service_providers.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   static const String routeName = RouteConstants.home;

@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:riverpod_standard/app/router/auth_redirect.dart';
-import 'package:riverpod_standard/core/constants/route_constants.dart';
-import 'package:riverpod_standard/features/session/presentation/providers/session_status_provider.dart';
+import 'package:neos_finance/app/router/auth_redirect.dart';
+import 'package:neos_finance/core/constants/route_constants.dart';
+import 'package:neos_finance/features/session/presentation/providers/session_status_provider.dart';
 
 void main() {
   String? go(SessionStatus status, String location) =>

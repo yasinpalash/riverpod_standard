@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:riverpod_standard/core/utils/responsive/responsive.dart';
-import 'package:riverpod_standard/core/theme/app_spacing.dart';
+import 'package:neos_finance/core/utils/responsive/responsive.dart';
+import 'package:neos_finance/core/theme/app_spacing.dart';
 
 /// One destination of the app's primary navigation.
 class AdaptiveDestination {

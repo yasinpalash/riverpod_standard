@@ -1,6 +1,6 @@
 import 'package:dio/dio.dart';
-import 'package:riverpod_standard/core/errors/exceptions.dart';
-import 'package:riverpod_standard/core/services/connectivity_service.dart';
+import 'package:neos_finance/core/errors/exceptions.dart';
+import 'package:neos_finance/core/services/connectivity_service.dart';
 
 class ConnectivityInterceptor extends Interceptor {
   ConnectivityInterceptor(this._connectivityService);

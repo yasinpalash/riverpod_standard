@@ -2,13 +2,13 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:riverpod_standard/app/router/auth_redirect.dart';
-import 'package:riverpod_standard/core/constants/route_constants.dart';
-import 'package:riverpod_standard/features/authentication/presentation/routes/login_route.dart';
-import 'package:riverpod_standard/features/home/presentation/routes/home_route.dart';
-import 'package:riverpod_standard/features/session/presentation/providers/session_status_provider.dart';
-import 'package:riverpod_standard/features/splash/presentation/routes/splash_route.dart';
-import 'package:riverpod_standard/shared/widgets/not_found_screen.dart';
+import 'package:neos_finance/app/router/auth_redirect.dart';
+import 'package:neos_finance/core/constants/route_constants.dart';
+import 'package:neos_finance/features/authentication/presentation/routes/login_route.dart';
+import 'package:neos_finance/features/home/presentation/routes/home_route.dart';
+import 'package:neos_finance/features/session/presentation/providers/session_status_provider.dart';
+import 'package:neos_finance/features/splash/presentation/routes/splash_route.dart';
+import 'package:neos_finance/shared/widgets/not_found_screen.dart';
 
 /// Every route of the app. Add the new `$xxxRoute` here.
 final List<RouteBase> appRoutes = [$splashRoute, $loginRoute, $homeRoute];

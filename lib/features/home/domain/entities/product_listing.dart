@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
-import 'package:riverpod_standard/features/home/domain/entities/product.dart';
-import 'package:riverpod_standard/features/home/domain/entities/product_page.dart';
+import 'package:neos_finance/features/home/domain/entities/product.dart';
+import 'package:neos_finance/features/home/domain/entities/product_page.dart';
 
 /// Accumulated, paginated product list and its pagination rules.
 class ProductListing extends Equatable {

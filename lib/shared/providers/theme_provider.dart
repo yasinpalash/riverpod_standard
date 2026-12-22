@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:riverpod_standard/core/constants/storage_keys.dart';
-import 'package:riverpod_standard/core/storage/local_storage_service.dart';
-import 'package:riverpod_standard/shared/providers/storage_providers.dart';
+import 'package:neos_finance/core/constants/storage_keys.dart';
+import 'package:neos_finance/core/storage/local_storage_service.dart';
+import 'package:neos_finance/shared/providers/storage_providers.dart';
 
 final appThemeProvider = NotifierProvider<AppThemeModeNotifier, ThemeMode>(
   AppThemeModeNotifier.new,

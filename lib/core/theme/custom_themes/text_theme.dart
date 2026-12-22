@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:riverpod_standard/core/theme/app_palette.dart';
-import 'package:riverpod_standard/core/theme/custom_themes/app_text_styles.dart';
+import 'package:neos_finance/core/theme/app_palette.dart';
+import 'package:neos_finance/core/theme/custom_themes/app_text_styles.dart';
 
 class TextThemes {
   static TextTheme get baseTextTheme => AppTextStyles.textTheme;

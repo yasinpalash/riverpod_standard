@@ -1,4 +1,4 @@
-import 'package:riverpod_standard/core/services/haptic_service.dart';
+import 'package:neos_finance/core/services/haptic_service.dart';
 
 class MicroInteractionService {
   const MicroInteractionService(this._hapticService);

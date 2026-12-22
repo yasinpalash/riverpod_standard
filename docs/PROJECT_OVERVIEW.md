@@ -92,7 +92,7 @@ tested separately.
 **Project root (start here)**
 
 ```
-riverpod_standard/
+neos_finance/
 ├── README.md            Start here: what the project is and how to run it.
 ├── CONTRIBUTING.md      How to contribute: branch, checks, PR rules.
 ├── Makefile             Shortcuts: make get / gen / dev / test / check / build-*. Run `make help`.

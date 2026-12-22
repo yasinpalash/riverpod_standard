@@ -2,17 +2,17 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:riverpod_standard/config/app_config_provider.dart';
-import 'package:riverpod_standard/l10n/l10n.dart';
-import 'package:riverpod_standard/core/network/events/network_event.dart';
-import 'package:riverpod_standard/app/router/app_router.dart';
-import 'package:riverpod_standard/core/system/system_ui_config.dart';
-import 'package:riverpod_standard/core/theme/app_theme.dart';
-import 'package:riverpod_standard/core/utils/responsive/responsive.dart';
-import 'package:riverpod_standard/shared/widgets/internet_status_banner.dart';
-import 'package:riverpod_standard/features/session/presentation/providers/session_provider.dart';
-import 'package:riverpod_standard/shared/providers/network_providers.dart';
-import 'package:riverpod_standard/shared/providers/theme_provider.dart';
+import 'package:neos_finance/config/app_config_provider.dart';
+import 'package:neos_finance/l10n/l10n.dart';
+import 'package:neos_finance/core/network/events/network_event.dart';
+import 'package:neos_finance/app/router/app_router.dart';
+import 'package:neos_finance/core/system/system_ui_config.dart';
+import 'package:neos_finance/core/theme/app_theme.dart';
+import 'package:neos_finance/core/utils/responsive/responsive.dart';
+import 'package:neos_finance/shared/widgets/internet_status_banner.dart';
+import 'package:neos_finance/features/session/presentation/providers/session_provider.dart';
+import 'package:neos_finance/shared/providers/network_providers.dart';
+import 'package:neos_finance/shared/providers/theme_provider.dart';
 
 class MyApp extends ConsumerStatefulWidget {
   const MyApp({super.key});

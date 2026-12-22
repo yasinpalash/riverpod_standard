@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:dio/dio.dart';
-import 'package:riverpod_standard/core/auth/token_store.dart';
+import 'package:neos_finance/core/auth/token_store.dart';
 
 /// Exchanges the refresh token for a new access token.
 ///

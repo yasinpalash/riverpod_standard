@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:riverpod_standard/core/utils/responsive/responsive.dart';
+import 'package:neos_finance/core/utils/responsive/responsive.dart';
 
 Future<void> _pump(
   WidgetTester tester,

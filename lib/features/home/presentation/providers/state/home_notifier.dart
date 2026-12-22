@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:riverpod_standard/core/typedefs/typedefs.dart';
-import 'package:riverpod_standard/features/home/di/home_di.dart';
-import 'package:riverpod_standard/features/home/domain/entities/product_listing.dart';
-import 'package:riverpod_standard/features/home/domain/usecases/product_usecases.dart';
-import 'package:riverpod_standard/features/home/presentation/providers/state/home_state.dart';
+import 'package:neos_finance/core/typedefs/typedefs.dart';
+import 'package:neos_finance/features/home/di/home_di.dart';
+import 'package:neos_finance/features/home/domain/entities/product_listing.dart';
+import 'package:neos_finance/features/home/domain/usecases/product_usecases.dart';
+import 'package:neos_finance/features/home/presentation/providers/state/home_state.dart';
 
 class HomeNotifier extends Notifier<HomeState> {
   /// Bumped on every reset so a response from an older request is dropped

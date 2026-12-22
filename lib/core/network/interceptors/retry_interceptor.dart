@@ -2,8 +2,8 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:dio/dio.dart';
-import 'package:riverpod_standard/core/errors/exceptions.dart';
-import 'package:riverpod_standard/core/network/request_extras.dart';
+import 'package:neos_finance/core/errors/exceptions.dart';
+import 'package:neos_finance/core/network/request_extras.dart';
 
 /// Retries transient failures of idempotent requests with exponential backoff
 /// and jitter.

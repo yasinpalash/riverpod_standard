@@ -1,4 +1,4 @@
-# riverpod_standard - developer command shortcuts.
+# neos_finance - developer command shortcuts.
 #
 # Per-flavor configuration lives in env/<flavor>.json and is passed with
 # --dart-define-from-file (key: BASE_URL; see env/README.md).
@@ -137,7 +137,7 @@ hooks: ## Install the git pre-push hook (runs 'make check' before every push)
 
 help: ## List available targets
 	@echo ""
-	@echo "riverpod_standard - make targets"
+	@echo "neos_finance - make targets"
 	@echo ""
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) \
 	    | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-14s %s\n", $$1, $$2}'

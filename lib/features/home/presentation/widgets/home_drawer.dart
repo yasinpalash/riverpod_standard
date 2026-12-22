@@ -2,10 +2,10 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:riverpod_standard/features/session/presentation/providers/current_user_provider.dart';
-import 'package:riverpod_standard/features/session/presentation/providers/session_provider.dart';
-import 'package:riverpod_standard/shared/providers/service_providers.dart';
-import 'package:riverpod_standard/shared/providers/theme_provider.dart';
+import 'package:neos_finance/features/session/presentation/providers/current_user_provider.dart';
+import 'package:neos_finance/features/session/presentation/providers/session_provider.dart';
+import 'package:neos_finance/shared/providers/service_providers.dart';
+import 'package:neos_finance/shared/providers/theme_provider.dart';
 
 class HomeDrawer extends ConsumerWidget {
   const HomeDrawer({super.key});

@@ -2,12 +2,12 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:riverpod_standard/core/monitoring/error_reporter.dart';
-import 'package:riverpod_standard/core/network/events/network_event.dart';
-import 'package:riverpod_standard/core/network/events/network_event_bus.dart';
-import 'package:riverpod_standard/core/network/interceptors/global_error_interceptor.dart';
-import 'package:riverpod_standard/core/network/request_extras.dart';
-import 'package:riverpod_standard/core/network/request_failure.dart';
+import 'package:neos_finance/core/monitoring/error_reporter.dart';
+import 'package:neos_finance/core/network/events/network_event.dart';
+import 'package:neos_finance/core/network/events/network_event_bus.dart';
+import 'package:neos_finance/core/network/interceptors/global_error_interceptor.dart';
+import 'package:neos_finance/core/network/request_extras.dart';
+import 'package:neos_finance/core/network/request_failure.dart';
 
 /// Dio completes the handler with the error; consume it so it is not reported
 /// as unhandled.

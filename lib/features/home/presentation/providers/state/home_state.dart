@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
-import 'package:riverpod_standard/core/errors/failures.dart';
-import 'package:riverpod_standard/features/home/domain/entities/product.dart';
+import 'package:neos_finance/core/errors/failures.dart';
+import 'package:neos_finance/features/home/domain/entities/product.dart';
 
 enum HomeConcreteState {
   initial,

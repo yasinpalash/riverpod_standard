@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:riverpod_standard/core/widgets/app_button.dart';
-import 'package:riverpod_standard/core/theme/app_spacing.dart';
+import 'package:neos_finance/core/widgets/app_button.dart';
+import 'package:neos_finance/core/theme/app_spacing.dart';
 
 class AppErrorView extends StatelessWidget {
   const AppErrorView({

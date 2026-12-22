@@ -1,6 +1,6 @@
 # Project Rules
 
-> Canonical engineering rules for **riverpod_standard**.  
+> Canonical engineering rules for **neos_finance**.  
 > How-to tutorials live in **[GUIDELINE.md](./GUIDELINE.md)**.  
 > Architecture, diagrams and session flow live in **[PROJECT_OVERVIEW.md](./PROJECT_OVERVIEW.md)**.  
 > Run instructions live in **[README.md](../README.md)**.  

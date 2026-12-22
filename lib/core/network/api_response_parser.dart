@@ -1,5 +1,5 @@
 import 'package:dio/dio.dart';
-import 'package:riverpod_standard/core/errors/exceptions.dart';
+import 'package:neos_finance/core/errors/exceptions.dart';
 
 typedef JsonParser<T> = T Function(dynamic json);
 

@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:riverpod_standard/core/usecases/usecase.dart';
-import 'package:riverpod_standard/features/session/di/session_di.dart';
-import 'package:riverpod_standard/features/session/domain/entities/user.dart';
+import 'package:neos_finance/core/usecases/usecase.dart';
+import 'package:neos_finance/features/session/di/session_di.dart';
+import 'package:neos_finance/features/session/domain/entities/user.dart';
 
 final currentUserProvider = FutureProvider.autoDispose<User?>((ref) async {
   final result = await ref.watch(getCurrentUserProvider)(const NoParams());

@@ -1,8 +1,8 @@
-import 'package:riverpod_standard/core/errors/exceptions.dart';
-import 'package:riverpod_standard/core/errors/failure_code.dart';
-import 'package:riverpod_standard/core/errors/failures.dart';
-import 'package:riverpod_standard/core/result/either.dart';
-import 'package:riverpod_standard/core/typedefs/typedefs.dart';
+import 'package:neos_finance/core/errors/exceptions.dart';
+import 'package:neos_finance/core/errors/failure_code.dart';
+import 'package:neos_finance/core/errors/failures.dart';
+import 'package:neos_finance/core/result/either.dart';
+import 'package:neos_finance/core/typedefs/typedefs.dart';
 
 /// Maps data-layer exceptions to domain [Failure]s. Used by repository impls.
 class ExceptionMapper {

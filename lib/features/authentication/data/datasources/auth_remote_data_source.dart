@@ -1,7 +1,7 @@
-import 'package:riverpod_standard/core/network/api_response_parser.dart';
-import 'package:riverpod_standard/core/network/api_service.dart';
-import 'package:riverpod_standard/core/result/either.dart';
-import 'package:riverpod_standard/features/authentication/data/models/auth_user_model.dart';
+import 'package:neos_finance/core/network/api_response_parser.dart';
+import 'package:neos_finance/core/network/api_service.dart';
+import 'package:neos_finance/core/result/either.dart';
+import 'package:neos_finance/features/authentication/data/models/auth_user_model.dart';
 
 abstract class LoginUserDataSource {
   /// Throws an [AppException] on failure.

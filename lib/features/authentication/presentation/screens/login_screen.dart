@@ -3,15 +3,15 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:riverpod_standard/l10n/l10n.dart';
-import 'package:riverpod_standard/core/theme/app_spacing.dart';
-import 'package:riverpod_standard/core/constants/route_constants.dart';
-import 'package:riverpod_standard/core/utils/utils.dart';
-import 'package:riverpod_standard/core/widgets/app_button.dart';
-import 'package:riverpod_standard/features/authentication/presentation/providers/auth_provider.dart';
-import 'package:riverpod_standard/features/authentication/presentation/providers/state/auth_state.dart';
-import 'package:riverpod_standard/features/authentication/presentation/widgets/auth_field.dart';
-import 'package:riverpod_standard/shared/providers/service_providers.dart';
+import 'package:neos_finance/l10n/l10n.dart';
+import 'package:neos_finance/core/theme/app_spacing.dart';
+import 'package:neos_finance/core/constants/route_constants.dart';
+import 'package:neos_finance/core/utils/utils.dart';
+import 'package:neos_finance/core/widgets/app_button.dart';
+import 'package:neos_finance/features/authentication/presentation/providers/auth_provider.dart';
+import 'package:neos_finance/features/authentication/presentation/providers/state/auth_state.dart';
+import 'package:neos_finance/features/authentication/presentation/widgets/auth_field.dart';
+import 'package:neos_finance/shared/providers/service_providers.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   static const routeName = RouteConstants.login;

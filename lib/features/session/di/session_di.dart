@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:riverpod_standard/features/session/data/datasources/session_local_data_source.dart';
-import 'package:riverpod_standard/features/session/data/repositories/session_repository_impl.dart';
-import 'package:riverpod_standard/features/session/domain/repositories/session_repository.dart';
-import 'package:riverpod_standard/features/session/domain/usecases/session_usecases.dart';
-import 'package:riverpod_standard/shared/providers/storage_providers.dart';
+import 'package:neos_finance/features/session/data/datasources/session_local_data_source.dart';
+import 'package:neos_finance/features/session/data/repositories/session_repository_impl.dart';
+import 'package:neos_finance/features/session/domain/repositories/session_repository.dart';
+import 'package:neos_finance/features/session/domain/usecases/session_usecases.dart';
+import 'package:neos_finance/shared/providers/storage_providers.dart';
 
 // Composition root for the session feature: the only place that wires
 // data-layer implementations to domain contracts.

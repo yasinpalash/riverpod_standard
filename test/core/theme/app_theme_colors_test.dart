@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:riverpod_standard/core/theme/app_colors_extension.dart';
-import 'package:riverpod_standard/core/theme/app_theme.dart';
+import 'package:neos_finance/core/theme/app_colors_extension.dart';
+import 'package:neos_finance/core/theme/app_theme.dart';
 
 double _contrast(Color a, Color b) {
   final la = a.computeLuminance();

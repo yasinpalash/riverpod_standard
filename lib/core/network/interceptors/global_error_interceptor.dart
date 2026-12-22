@@ -1,12 +1,12 @@
 import 'dart:async';
 
 import 'package:dio/dio.dart';
-import 'package:riverpod_standard/core/constants/api_constants.dart';
-import 'package:riverpod_standard/core/monitoring/error_reporter.dart';
-import 'package:riverpod_standard/core/network/events/network_event.dart';
-import 'package:riverpod_standard/core/network/events/network_event_bus.dart';
-import 'package:riverpod_standard/core/network/request_extras.dart';
-import 'package:riverpod_standard/core/network/request_failure.dart';
+import 'package:neos_finance/core/constants/api_constants.dart';
+import 'package:neos_finance/core/monitoring/error_reporter.dart';
+import 'package:neos_finance/core/network/events/network_event.dart';
+import 'package:neos_finance/core/network/events/network_event_bus.dart';
+import 'package:neos_finance/core/network/request_extras.dart';
+import 'package:neos_finance/core/network/request_failure.dart';
 
 /// Reports failed requests and publishes app-wide events (expired session,
 /// server error). Logging is left to the log interceptor and the repository

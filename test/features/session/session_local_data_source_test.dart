@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:riverpod_standard/core/auth/token_store.dart';
-import 'package:riverpod_standard/core/constants/storage_keys.dart';
-import 'package:riverpod_standard/core/errors/exceptions.dart';
-import 'package:riverpod_standard/core/storage/secure_storage_service.dart';
-import 'package:riverpod_standard/features/session/data/datasources/session_local_data_source.dart';
-import 'package:riverpod_standard/features/session/data/models/user_model.dart';
+import 'package:neos_finance/core/auth/token_store.dart';
+import 'package:neos_finance/core/constants/storage_keys.dart';
+import 'package:neos_finance/core/errors/exceptions.dart';
+import 'package:neos_finance/core/storage/secure_storage_service.dart';
+import 'package:neos_finance/features/session/data/datasources/session_local_data_source.dart';
+import 'package:neos_finance/features/session/data/models/user_model.dart';
 
 class _MemoryStorage implements SecureStorageService {
   final Map<String, String> values = {};
