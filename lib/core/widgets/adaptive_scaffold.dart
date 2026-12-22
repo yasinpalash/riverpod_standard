@@ -1,19 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:neos_finance/core/utils/responsive/responsive.dart';
 import 'package:neos_finance/core/theme/app_spacing.dart';
+import 'package:neos_finance/core/widgets/adaptive_destination.dart';
+import 'package:neos_finance/core/widgets/app_bottom_nav.dart';
 
-/// One destination of the app's primary navigation.
-class AdaptiveDestination {
-  const AdaptiveDestination({
-    required this.icon,
-    required this.label,
-    this.selectedIcon,
-  });
-
-  final Widget icon;
-  final Widget? selectedIcon;
-  final String label;
-}
+export 'package:neos_finance/core/widgets/adaptive_destination.dart';
 
 /// A scaffold that adapts its navigation chrome to the window size class:
 ///
@@ -21,7 +12,7 @@ class AdaptiveDestination {
 ///
 /// | | phone | tablet | desktop |
 /// |---|---|---|---|
-/// | [destinations] | bottom `NavigationBar` | `NavigationRail` | extended rail |
+/// | [destinations] | bottom `AppBottomNav` | `NavigationRail` | extended rail |
 /// | [drawer] only | modal drawer + hamburger | permanent side panel | permanent side panel |
 ///
 /// Pass [destinations] for tabbed apps, or [drawer] for a drawer-style app.
@@ -74,17 +65,10 @@ class AdaptiveScaffold extends StatelessWidget {
         floatingActionButton: floatingActionButton,
         bottomNavigationBar:
             hasTabs
-                ? NavigationBar(
+                ? AppBottomNav(
+                  destinations: destinations,
                   selectedIndex: selectedIndex,
-                  onDestinationSelected: onDestinationSelected,
-                  destinations: [
-                    for (final d in destinations)
-                      NavigationDestination(
-                        icon: d.icon,
-                        selectedIcon: d.selectedIcon,
-                        label: d.label,
-                      ),
-                  ],
+                  onSelected: onDestinationSelected ?? (_) {},
                 )
                 : null,
       );

@@ -180,10 +180,10 @@ Exactly one strategy: `Either<Failure, T>` (`ResultFuture`).
 - Presentation never sees `DioExceptionType` or a raw status code.
 
 ### 5.6 Error messages
-`Failure.userMessage` is chosen by `FailureCode` only; server text is never
-shown. User-facing text lives in `AppStrings` / `failure_messages.dart`, not in
-domain or data.
-**Open:** no localization yet.
+`context.l10n.failureMessage(failure)` (`lib/l10n/l10n.dart`) is chosen by
+`FailureCode` only; server text is never shown. User-facing text lives in
+`lib/l10n/app_en.arb` (gen-l10n), not in domain or data.
+**Open:** only English (`app_en.arb`); no second locale yet.
 
 ### 5.7 Authentication
 - Login, session restore and logout are separate features (`authentication`,
@@ -278,7 +278,7 @@ Single list of what is not built. Other docs link here.
 | Local database, offline sync, outbox, background sync | Online-only template; design first, then update the rulebook |
 | Crash/analytics vendor | `ErrorReporter` is the integration point |
 | Token refresh | Needs a backend refresh endpoint |
-| Localization (en/bn) | Strings in `AppStrings` |
+| Bangla locale | Strings are already in `app_en.arb` (gen-l10n); add `app_bn.arb` and a language setting |
 | Multi-package modularization | Only if size genuinely demands it |
 | Integration-test infrastructure | Unit, widget and architecture tests only |
 | Accessibility audits, responsive/tablet layouts | Add when a product needs them |
@@ -317,7 +317,7 @@ Re-check before relying on a row.
 | D-1 | Use cases on every path? | Yes: notifiers call use cases only |
 | D-2 | Retrofit? | No: hand-written data sources over Dio |
 | D-3 | Result strategy? | One: `Either<Failure, T>` |
-| D-4 | Localization now? | Deferred; strings in `AppStrings` |
+| D-4 | Localization now? | Yes, the mechanism: gen-l10n with `app_en.arb`; a second locale is deferred |
 | D-5 | Where does the app name live? | In the flavor; env carries only `BASE_URL` |
 
 **Open (need a human decision)**

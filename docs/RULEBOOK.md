@@ -101,7 +101,7 @@ package imports only; `domain/` never imports `material_ui`.
 - Sealed Freezed unions for state with distinct cases (`AuthState`); a flat
   immutable class with `copyWith` for list state (`HomeState`).
 - State MUST NOT hold UI strings, API constants or tokens. It carries
-  enums/flags; the widget chooses text via `failure.userMessage`.
+  enums/flags; the widget chooses text via `context.l10n.failureMessage(failure)`.
 - Widgets MUST NOT call APIs, datasources or repositories.
 - MUST NOT use `setState` for feature business state (local ephemeral UI state
   such as a text controller is fine).
@@ -123,7 +123,7 @@ package imports only; `domain/` never imports `material_ui`.
   code mapping in `ErrorHandler`) only. HTTP status numbers become a
   `FailureCode` in `HttpStatusMapper` and nowhere else.
 - State holds the `Failure` (not a message string). Widgets show
-  `failure.userMessage` (`core/errors/failure_messages.dart`), which is chosen
+  `context.l10n.failureMessage(failure)` (`lib/l10n/l10n.dart`), which is chosen
   **only by `FailureCode`**. Backend text is never shown to users. A rejected
   login (400/401) becomes `FailureCode.invalidCredentials` in the auth repository.
 - Stale responses MUST be dropped: a Notifier that can be reset or re-queried
@@ -221,7 +221,12 @@ Only the `session` feature reads/writes the stored user; other features use
 - MUST NOT use `BuildContext` across async gaps without a `mounted` check;
   fire-and-forget futures use `unawaited(...)`.
 - Loading, error and empty states MUST exist for every data-driven screen.
-- User-facing strings come from `AppStrings` (no localization yet; see [ARCHITECTURE_TARGET §6](./ARCHITECTURE_TARGET.md)).
+- User-facing strings live in `lib/l10n/app_en.arb` and are read with
+  `context.l10n.<key>` (Flutter gen-l10n; `generate: true` regenerates
+  `app_localizations*.dart` on `pub get` / build, or run `flutter gen-l10n`).
+  MUST NOT hardcode user-facing text in widgets, state or `core/` widgets
+  (they take the text as parameters). Only English ships for now; Bangla is an
+  `app_bn.arb` away (see [ARCHITECTURE_TARGET §6](./ARCHITECTURE_TARGET.md)).
 
 ---
 

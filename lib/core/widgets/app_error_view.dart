@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:neos_finance/core/widgets/app_button.dart';
 import 'package:neos_finance/core/theme/app_spacing.dart';
+import 'package:neos_finance/core/theme/custom_themes/app_text_styles.dart';
 
 class AppErrorView extends StatelessWidget {
   const AppErrorView({
@@ -54,10 +55,9 @@ class AppErrorView extends StatelessWidget {
               Text(
                 title,
                 textAlign: TextAlign.center,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: colorScheme.onSurface,
-                ),
+                style: theme.textTheme.titleMedium
+                    ?.withWeight(FontWeight.w700)
+                    .copyWith(color: colorScheme.onSurface),
               ),
               const SizedBox(height: AppSpacing.sm),
               Text(

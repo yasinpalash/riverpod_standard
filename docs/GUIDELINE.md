@@ -336,7 +336,7 @@ verify(() => session.saveUser(user)).called(1);
 | Notifier calls a repository directly | Go through a use case |
 | Datasource returns `Either` | Throw; the repository maps to `Failure` |
 | Catching `DioException` in a notifier | Only handle `Failure` |
-| Showing `failure.serverMessage` / `identifier` directly | Use `failure.userMessage` (chosen by code only) |
+| Showing `failure.serverMessage` / `identifier` directly | Use `context.l10n.failureMessage(failure)` (chosen by code only) |
 | Async notifier applies a late response after reset | Capture a generation counter and drop stale results |
 | Logging bodies/headers directly | Go through `LogRedactor` |
 | Pagination math in the notifier | Put it in a domain entity/use case |

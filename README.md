@@ -40,6 +40,8 @@ This is a foundation: add real product features by following the rulebook and gu
 |---|---|
 | [docs/PROJECT_OVERVIEW.md](docs/PROJECT_OVERVIEW.md) | What the app does, architecture diagrams, folder map, request/session flows |
 | [docs/RULEBOOK.md](docs/RULEBOOK.md) | The non-negotiable rules (enforced by tests/CI) |
+| [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) | Theme tokens ("Ledger"), how to use them, open design questions |
+| [docs/Mobile-Handoff-ui.pdf](docs/Mobile-Handoff-ui.pdf) | UI handoff + BRD traceability (41 screens): the design source of truth |
 | [docs/GUIDELINE.md](docs/GUIDELINE.md) | Conventions, how to add a feature, testing, Git, troubleshooting |
 | [docs/ARCHITECTURE_TARGET.md](docs/ARCHITECTURE_TARGET.md) | Goals, invariants and their tests, workstreams, open decisions, project-level done |
 
@@ -74,6 +76,7 @@ Day-to-day work goes through the `Makefile`; it passes the right `--flavor`, `-t
 | Format, analyze, test | `make check` |
 | Coverage report | `make cov` |
 | Update golden images (intended UI change) | `make golden-update` |
+| Regenerate app icon + native splash (after changing `AppLogoPainter`) | `make icons` |
 | Pre-push hook | `make hooks` |
 | List targets | `make help` |
 
@@ -197,7 +200,7 @@ Dio / storage error
 Repository: ExceptionMapper.guard
    │
    ▼  Left(Failure + FailureCode)
-UseCase ─► Notifier ─► UI shows Failure.userMessage (chosen by code only)
+UseCase ─► Notifier ─► UI shows l10n.failureMessage(failure) (chosen by code only)
 
 401 on a token request ─► GlobalErrorInterceptor ─► NetworkEventBus
    ─► app.dart: logout once + snackbar
@@ -266,7 +269,7 @@ bash scripts/gencov.sh      # HTML coverage report (needs lcov: brew install lco
 | `splash` | Shown while the saved session is read; the router guard then opens Home or Login |
 | `authentication` | Login (username/password) and session start |
 | `session` | Persists/reads/clears the logged-in user (secure storage) |
-| `home` | Paginated product list, search, drawer with user + logout |
+| `home` | Tab shell (Home, Inbox, My docs, Lookup, More), paginated product list + search, user + theme + logout in More |
 
 ## Environment config
 
@@ -303,7 +306,7 @@ iOS has no native flavors yet.
 | Router + auth guard | `lib/app/router/app_router.dart`, `auth_redirect.dart` |
 | Dio client and interceptors | `lib/core/network/` |
 | Error types and mapping | `lib/core/errors/` |
-| User-facing messages | `lib/core/errors/failure_messages.dart`, `lib/core/constants/app_strings.dart` |
+| User-facing text (all strings, failure messages) | `lib/l10n/app_en.arb`, `lib/l10n/l10n.dart` |
 | Wiring data to domain | `lib/features/<feature>/di/` |
 | Sample feature | `lib/features/home/` |
 

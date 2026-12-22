@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:neos_finance/core/widgets/app_loading.dart';
+import 'package:neos_finance/core/theme/app_colors_extension.dart';
 import 'package:neos_finance/core/theme/app_spacing.dart';
 
 class AppButton extends StatelessWidget {
@@ -10,8 +11,8 @@ class AppButton extends StatelessWidget {
     required this.onPressed,
     this.isLoading = false,
     this.isFullWidth = true,
-    this.height = 56,
-    this.borderRadius = 16,
+    this.height = defaultHeight,
+    this.borderRadius = AppRadius.sm,
     this.gradient,
     this.textStyle,
     this.padding = const EdgeInsets.symmetric(horizontal: AppSpacing.md),
@@ -19,6 +20,9 @@ class AppButton extends StatelessWidget {
     this.leading,
     this.trailing,
   });
+
+  /// 52: the handoff's full-width action height.
+  static const double defaultHeight = 52;
 
   final String label;
   final VoidCallback? onPressed;
@@ -50,15 +54,9 @@ class AppButton extends StatelessWidget {
           borderRadius: BorderRadius.circular(borderRadius),
           boxShadow:
               hasGradient
-                  ? [
-                    BoxShadow(
-                      color: Theme.of(
-                        context,
-                      ).colorScheme.primary.withValues(alpha: 0.3),
-                      blurRadius: 20,
-                      offset: const Offset(0, 10),
-                    ),
-                  ]
+                  ? Theme.of(
+                    context,
+                  ).extension<AppColorsExtension>()?.primaryGlow
                   : null,
         ),
         child: ElevatedButton(

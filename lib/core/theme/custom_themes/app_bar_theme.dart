@@ -1,48 +1,29 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:neos_finance/core/system/system_ui_config.dart';
+import 'package:neos_finance/core/theme/app_colors_extension.dart';
+import 'package:neos_finance/core/theme/app_spacing.dart';
 import 'package:neos_finance/core/theme/custom_themes/app_text_styles.dart';
 
+/// Top app bar from the handoff: white, left-aligned title (17 / 600), ink
+/// icons, no shadow, a 1 px divider underneath (measured on every screen). Status-bar icons follow the theme brightness.
 class AppBarForTheme {
   AppBarForTheme._();
 
-  static AppBarTheme _baseAppBarTheme({
-    required Color backgroundColor,
-    required Color iconColor,
-    required Color titleColor,
-    required Color surfaceTintColor,
-    required double elevation,
-    required Brightness systemOverlayBrightness,
-  }) {
-    return AppBarTheme(
-      foregroundColor: Colors.transparent,
-      surfaceTintColor: surfaceTintColor,
-      elevation: elevation,
-      backgroundColor: backgroundColor,
-      iconTheme: IconThemeData(color: iconColor),
-      titleTextStyle: AppTextStyles.displayMedium.copyWith(color: titleColor),
-      actionsIconTheme: IconThemeData(color: iconColor),
-      centerTitle: true,
-      systemOverlayStyle: SystemUiConfig.overlayStyleFor(
-        systemOverlayBrightness,
-      ),
-    );
-  }
-
-  static AppBarTheme light(ColorScheme scheme) => _baseAppBarTheme(
-    backgroundColor: scheme.primary,
-    iconColor: scheme.onPrimary,
-    titleColor: scheme.onPrimary,
-    surfaceTintColor: scheme.primary,
-    elevation: 0,
-    systemOverlayBrightness: Brightness.dark,
-  );
-
-  static AppBarTheme dark(ColorScheme scheme) => _baseAppBarTheme(
-    backgroundColor: scheme.surface,
-    iconColor: scheme.onSurface,
-    titleColor: scheme.onSurface,
-    surfaceTintColor: Colors.transparent,
-    elevation: 0,
-    systemOverlayBrightness: Brightness.dark,
-  );
+  static AppBarTheme fromScheme(ColorScheme s, AppColorsExtension c) =>
+      AppBarTheme(
+        backgroundColor: s.surfaceContainerLowest,
+        foregroundColor: s.onSurface,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        shape: Border(bottom: BorderSide(color: c.divider)),
+        scrolledUnderElevation: 0,
+        centerTitle: false,
+        titleSpacing: AppSpacing.md,
+        iconTheme: IconThemeData(color: s.onSurface),
+        actionsIconTheme: IconThemeData(color: s.onSurface),
+        titleTextStyle: AppTextStyles.headlineMedium.copyWith(
+          color: s.onSurface,
+        ),
+        systemOverlayStyle: SystemUiConfig.overlayStyleFor(s.brightness),
+      );
 }

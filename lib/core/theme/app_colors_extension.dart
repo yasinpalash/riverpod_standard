@@ -1,7 +1,16 @@
-import 'package:material_ui/material_ui.dart';
+import 'dart:math' as math;
 
-/// Semantic colors that are not part of [ColorScheme].
+import 'package:material_ui/material_ui.dart';
+import 'package:neos_finance/core/theme/app_palette.dart';
+
+/// Semantic colors, gradients and shadows that are not part of [ColorScheme].
 /// Access via `context.appColors` (see `build_context_extensions.dart`).
+///
+/// Document-status rule from the handoff: amber = waiting on someone,
+/// purple = back with the creator, green = done, blue = in progress,
+/// red = refused, grey = ended. Badge text is always the status word, never
+/// colour alone. Each tone has three values: the strong color (icons, dots),
+/// a pale `*Container` background and a readable `on*Container` text color.
 @immutable
 class AppColorsExtension extends ThemeExtension<AppColorsExtension> {
   const AppColorsExtension({
@@ -13,96 +22,243 @@ class AppColorsExtension extends ThemeExtension<AppColorsExtension> {
     required this.onWarning,
     required this.warningContainer,
     required this.onWarningContainer,
+    required this.returned,
+    required this.onReturned,
+    required this.returnedContainer,
+    required this.onReturnedContainer,
     required this.info,
     required this.onInfo,
     required this.infoContainer,
     required this.onInfoContainer,
+    required this.neutral,
+    required this.onNeutral,
+    required this.neutralContainer,
+    required this.onNeutralContainer,
     required this.brandTint,
     required this.onBrandTint,
-    required this.successTint,
-    required this.onSuccessTint,
-    required this.warningTint,
-    required this.onWarningTint,
-    required this.infoTint,
-    required this.onInfoTint,
-    required this.errorTint,
-    required this.onErrorTint,
+    required this.primaryPressed,
+    required this.muted,
+    required this.placeholder,
+    required this.divider,
+    required this.dangerOutline,
+    required this.warningSurface,
+    required this.warningOutline,
+    required this.endedContainer,
+    required this.surfaceMuted,
+    required this.borderStrong,
+    required this.skeletonBase,
+    required this.skeletonHighlight,
+    required this.primaryGradient,
+    required this.heroGradient,
+    required this.onHero,
+    required this.cardShadow,
+    required this.primaryGlow,
+    required this.heroShadow,
   });
 
+  /// Done (approved, posted, paid, received).
   final Color success;
   final Color onSuccess;
   final Color successContainer;
   final Color onSuccessContainer;
+
+  /// Waiting on someone (pending, pending approval, in transit).
   final Color warning;
   final Color onWarning;
   final Color warningContainer;
   final Color onWarningContainer;
+
+  /// Back with the creator (returned).
+  final Color returned;
+  final Color onReturned;
+  final Color returnedContainer;
+  final Color onReturnedContainer;
+
+  /// In progress (confirmed, partially received).
   final Color info;
   final Color onInfo;
   final Color infoContainer;
   final Color onInfoContainer;
 
-  /// Very pale washes (banners, chips, section headers) with a readable
-  /// foreground. Lighter than the `*Container` roles above.
+  /// Ended (draft, cancelled, closed, reversed).
+  final Color neutral;
+  final Color onNeutral;
+  final Color neutralContainer;
+  final Color onNeutralContainer;
+
+  /// Very pale brand wash (selected chip, banner, active nav pill).
   final Color brandTint;
   final Color onBrandTint;
-  final Color successTint;
-  final Color onSuccessTint;
-  final Color warningTint;
-  final Color onWarningTint;
-  final Color infoTint;
-  final Color onInfoTint;
-  final Color errorTint;
-  final Color onErrorTint;
 
-  static const light = AppColorsExtension(
-    success: Color(0xFF2E7D32),
-    onSuccess: Colors.white,
-    successContainer: Color(0xFFA5D6A7),
-    onSuccessContainer: Color(0xFF1B5E20),
-    warning: Color(0xFFED6C02),
-    onWarning: Color(0xFF1A1100),
-    warningContainer: Color(0xFFFFCC80),
-    onWarningContainer: Color(0xFF4A2300),
-    info: Color(0xFF0277BD),
-    onInfo: Colors.white,
-    infoContainer: Color(0xFF81D4FA),
-    onInfoContainer: Color(0xFF003C66),
-    brandTint: Color(0xFFEFF6FC),
-    onBrandTint: Color(0xFF004E80),
-    successTint: Color(0xFFE6F5EA),
-    onSuccessTint: Color(0xFF1B6B37),
-    warningTint: Color(0xFFFDF4DD),
-    onWarningTint: Color(0xFF7A5710),
-    infoTint: Color(0xFFE3F1FD),
-    onInfoTint: Color(0xFF0F5FA8),
-    errorTint: Color(0xFFFCEBE3),
-    onErrorTint: Color(0xFFA63E16),
+  /// Primary while pressed (handoff `primaryPressed`).
+  final Color primaryPressed;
+
+  /// Helper text, captions, inactive icons.
+  final Color muted;
+
+  /// Hint text inside empty fields.
+  final Color placeholder;
+
+  /// Hairlines between list rows (lighter than the field border).
+  final Color divider;
+
+  /// Border of the destructive button at rest.
+  final Color dangerOutline;
+
+  /// Offline banner: pale amber fill and its outline.
+  final Color warningSurface;
+  final Color warningOutline;
+
+  /// Background of ended badges (CANCELLED, CLOSED, REVERSED).
+  final Color endedContainer;
+
+  /// Segmented-control track, pressed secondary button, DRAFT badge.
+  final Color surfaceMuted;
+
+  /// Field, secondary-button and unselected-chip border.
+  final Color borderStrong;
+
+  final Color skeletonBase;
+  final Color skeletonHighlight;
+
+  /// Blue gradient for the main call to action.
+  final Gradient primaryGradient;
+
+  /// Deep navy gradient behind hero summary cards.
+  final Gradient heroGradient;
+
+  /// Text/icon color on [heroGradient].
+  final Color onHero;
+
+  /// Elevation 1: soft card shadow.
+  final List<BoxShadow> cardShadow;
+
+  /// Soft blue glow under the primary call to action.
+  final List<BoxShadow> primaryGlow;
+
+  /// Blue halo under the navy hero card (measured on H01).
+  final List<BoxShadow> heroShadow;
+
+  /// CSS `linear-gradient(135deg, ...)`: the handoff's `gradientAngle`.
+  static LinearGradient _linear(List<Color> colors) => LinearGradient(
+    begin: Alignment.centerLeft,
+    end: Alignment.centerRight,
+    colors: colors,
+    transform: const CssAngleGradientTransform(135),
   );
 
-  static const dark = AppColorsExtension(
-    success: Color(0xFF81C784),
-    onSuccess: Color(0xFF0B3D0E),
-    successContainer: Color(0xFF1B5E20),
-    onSuccessContainer: Color(0xFFC8E6C9),
-    warning: Color(0xFFFFB74D),
-    onWarning: Color(0xFF4A2300),
-    warningContainer: Color(0xFF8F3A00),
-    onWarningContainer: Color(0xFFFFE0B2),
-    info: Color(0xFF4FC3F7),
-    onInfo: Color(0xFF002F4A),
-    infoContainer: Color(0xFF01579B),
-    onInfoContainer: Color(0xFFB3E5FC),
-    brandTint: Color(0xFF192730),
-    onBrandTint: Color(0xFF7CC0F5),
-    successTint: Color(0xFF1F3C2A),
-    onSuccessTint: Color(0xFF6EE7A0),
-    warningTint: Color(0xFF45351B),
-    onWarningTint: Color(0xFFFBBF24),
-    infoTint: Color(0xFF213241),
-    onInfoTint: Color(0xFF7CC0F5),
-    errorTint: Color(0xFF442525),
-    onErrorTint: Color(0xFFFCA5A5),
+  static final light = AppColorsExtension(
+    success: AppColors.success,
+    onSuccess: AppColors.surface,
+    successContainer: AppColors.successBg,
+    onSuccessContainer: AppColors.successText,
+    warning: AppColors.warning,
+    onWarning: AppColors.surface,
+    warningContainer: AppColors.warningBg,
+    onWarningContainer: AppColors.warningText,
+    returned: AppColors.returned,
+    onReturned: AppColors.surface,
+    returnedContainer: AppColors.returnedBg,
+    onReturnedContainer: AppColors.returnedText,
+    info: AppColors.primary,
+    onInfo: AppColors.surface,
+    infoContainer: AppColors.tint,
+    onInfoContainer: AppColors.primaryPressed,
+    neutral: AppColors.muted,
+    onNeutral: AppColors.surface,
+    neutralContainer: AppColors.surfaceMuted,
+    onNeutralContainer: AppColors.neutralText,
+    brandTint: AppColors.tint,
+    onBrandTint: AppColors.primaryPressed,
+    primaryPressed: AppColors.primaryPressed,
+    muted: AppColors.muted,
+    placeholder: AppColors.placeholder,
+    divider: AppColors.divider,
+    dangerOutline: AppColors.dangerOutline,
+    warningSurface: AppColors.warningSurface,
+    warningOutline: AppColors.warningOutline,
+    endedContainer: AppColors.border,
+    surfaceMuted: AppColors.surfaceMuted,
+    borderStrong: AppColors.borderStrong,
+    skeletonBase: AppColors.divider,
+    skeletonHighlight: AppColors.tintSoft,
+    primaryGradient: _linear([AppColors.primary, AppColors.accent]),
+    heroGradient: _linear([AppColors.heroStart, AppColors.heroEnd]),
+    onHero: AppColors.surface,
+    cardShadow: [
+      BoxShadow(
+        color: AppColors.shadow.withValues(alpha: 0.06),
+        blurRadius: 16,
+        offset: const Offset(0, 4),
+      ),
+      BoxShadow(
+        color: AppColors.shadow.withValues(alpha: 0.04),
+        blurRadius: 3,
+        offset: const Offset(0, 1),
+      ),
+    ],
+    primaryGlow: [
+      BoxShadow(
+        color: AppColors.accent.withValues(alpha: 0.55),
+        blurRadius: 24,
+        spreadRadius: -8,
+        offset: const Offset(0, 10),
+      ),
+    ],
+    heroShadow: [
+      BoxShadow(
+        color: AppColors.accent.withValues(alpha: 0.28),
+        blurRadius: 28,
+        spreadRadius: -4,
+        offset: const Offset(0, 10),
+      ),
+    ],
+  );
+
+  static final dark = AppColorsExtension(
+    success: AppColors.darkSuccess,
+    onSuccess: AppColors.darkGround,
+    successContainer: AppColors.darkSuccessBg,
+    onSuccessContainer: AppColors.darkSuccessText,
+    warning: AppColors.darkWarning,
+    onWarning: AppColors.darkGround,
+    warningContainer: AppColors.darkWarningBg,
+    onWarningContainer: AppColors.darkWarningText,
+    returned: AppColors.darkReturned,
+    onReturned: AppColors.darkGround,
+    returnedContainer: AppColors.darkReturnedBg,
+    onReturnedContainer: AppColors.darkReturnedText,
+    info: AppColors.darkPrimary,
+    onInfo: AppColors.darkOnPrimary,
+    infoContainer: AppColors.darkTint,
+    onInfoContainer: AppColors.darkPrimary,
+    neutral: AppColors.darkMuted,
+    onNeutral: AppColors.darkGround,
+    neutralContainer: AppColors.darkSurfaceHigh,
+    onNeutralContainer: AppColors.darkNeutralText,
+    brandTint: AppColors.darkTint,
+    onBrandTint: AppColors.darkPrimary,
+    primaryPressed: AppColors.darkPrimaryPressed,
+    muted: AppColors.darkMuted,
+    placeholder: AppColors.darkPlaceholder,
+    divider: AppColors.darkDivider,
+    dangerOutline: AppColors.darkDangerOutline,
+    warningSurface: AppColors.darkWarningSurface,
+    warningOutline: AppColors.darkWarningOutline,
+    endedContainer: AppColors.darkBorder,
+    surfaceMuted: AppColors.darkSurfaceMuted,
+    borderStrong: AppColors.darkBorderStrong,
+    skeletonBase: AppColors.darkSurfaceHigh,
+    skeletonHighlight: AppColors.darkBorder,
+    primaryGradient: _linear([
+      AppColors.darkPrimaryPressed,
+      AppColors.darkPrimary,
+    ]),
+    heroGradient: _linear([AppColors.darkHeroStart, AppColors.darkHeroEnd]),
+    onHero: AppColors.darkInk,
+    cardShadow: const [],
+    primaryGlow: const [],
+    heroShadow: const [],
   );
 
   @override
@@ -115,20 +271,38 @@ class AppColorsExtension extends ThemeExtension<AppColorsExtension> {
     Color? onWarning,
     Color? warningContainer,
     Color? onWarningContainer,
+    Color? returned,
+    Color? onReturned,
+    Color? returnedContainer,
+    Color? onReturnedContainer,
     Color? info,
     Color? onInfo,
     Color? infoContainer,
     Color? onInfoContainer,
+    Color? neutral,
+    Color? onNeutral,
+    Color? neutralContainer,
+    Color? onNeutralContainer,
     Color? brandTint,
     Color? onBrandTint,
-    Color? successTint,
-    Color? onSuccessTint,
-    Color? warningTint,
-    Color? onWarningTint,
-    Color? infoTint,
-    Color? onInfoTint,
-    Color? errorTint,
-    Color? onErrorTint,
+    Color? primaryPressed,
+    Color? muted,
+    Color? placeholder,
+    Color? divider,
+    Color? dangerOutline,
+    Color? warningSurface,
+    Color? warningOutline,
+    Color? endedContainer,
+    Color? surfaceMuted,
+    Color? borderStrong,
+    Color? skeletonBase,
+    Color? skeletonHighlight,
+    Gradient? primaryGradient,
+    Gradient? heroGradient,
+    Color? onHero,
+    List<BoxShadow>? cardShadow,
+    List<BoxShadow>? primaryGlow,
+    List<BoxShadow>? heroShadow,
   }) {
     return AppColorsExtension(
       success: success ?? this.success,
@@ -139,20 +313,38 @@ class AppColorsExtension extends ThemeExtension<AppColorsExtension> {
       onWarning: onWarning ?? this.onWarning,
       warningContainer: warningContainer ?? this.warningContainer,
       onWarningContainer: onWarningContainer ?? this.onWarningContainer,
+      returned: returned ?? this.returned,
+      onReturned: onReturned ?? this.onReturned,
+      returnedContainer: returnedContainer ?? this.returnedContainer,
+      onReturnedContainer: onReturnedContainer ?? this.onReturnedContainer,
       info: info ?? this.info,
       onInfo: onInfo ?? this.onInfo,
       infoContainer: infoContainer ?? this.infoContainer,
       onInfoContainer: onInfoContainer ?? this.onInfoContainer,
+      neutral: neutral ?? this.neutral,
+      onNeutral: onNeutral ?? this.onNeutral,
+      neutralContainer: neutralContainer ?? this.neutralContainer,
+      onNeutralContainer: onNeutralContainer ?? this.onNeutralContainer,
       brandTint: brandTint ?? this.brandTint,
       onBrandTint: onBrandTint ?? this.onBrandTint,
-      successTint: successTint ?? this.successTint,
-      onSuccessTint: onSuccessTint ?? this.onSuccessTint,
-      warningTint: warningTint ?? this.warningTint,
-      onWarningTint: onWarningTint ?? this.onWarningTint,
-      infoTint: infoTint ?? this.infoTint,
-      onInfoTint: onInfoTint ?? this.onInfoTint,
-      errorTint: errorTint ?? this.errorTint,
-      onErrorTint: onErrorTint ?? this.onErrorTint,
+      primaryPressed: primaryPressed ?? this.primaryPressed,
+      muted: muted ?? this.muted,
+      placeholder: placeholder ?? this.placeholder,
+      divider: divider ?? this.divider,
+      dangerOutline: dangerOutline ?? this.dangerOutline,
+      warningSurface: warningSurface ?? this.warningSurface,
+      warningOutline: warningOutline ?? this.warningOutline,
+      endedContainer: endedContainer ?? this.endedContainer,
+      surfaceMuted: surfaceMuted ?? this.surfaceMuted,
+      borderStrong: borderStrong ?? this.borderStrong,
+      skeletonBase: skeletonBase ?? this.skeletonBase,
+      skeletonHighlight: skeletonHighlight ?? this.skeletonHighlight,
+      primaryGradient: primaryGradient ?? this.primaryGradient,
+      heroGradient: heroGradient ?? this.heroGradient,
+      onHero: onHero ?? this.onHero,
+      cardShadow: cardShadow ?? this.cardShadow,
+      primaryGlow: primaryGlow ?? this.primaryGlow,
+      heroShadow: heroShadow ?? this.heroShadow,
     );
   }
 
@@ -160,6 +352,8 @@ class AppColorsExtension extends ThemeExtension<AppColorsExtension> {
   AppColorsExtension lerp(ThemeExtension<AppColorsExtension>? other, double t) {
     if (other is! AppColorsExtension) return this;
     Color l(Color a, Color b) => Color.lerp(a, b, t)!;
+    // Gradients and shadows switch halfway; colors blend.
+    final pick = t < 0.5;
     return AppColorsExtension(
       success: l(success, other.success),
       onSuccess: l(onSuccess, other.onSuccess),
@@ -169,20 +363,64 @@ class AppColorsExtension extends ThemeExtension<AppColorsExtension> {
       onWarning: l(onWarning, other.onWarning),
       warningContainer: l(warningContainer, other.warningContainer),
       onWarningContainer: l(onWarningContainer, other.onWarningContainer),
+      returned: l(returned, other.returned),
+      onReturned: l(onReturned, other.onReturned),
+      returnedContainer: l(returnedContainer, other.returnedContainer),
+      onReturnedContainer: l(onReturnedContainer, other.onReturnedContainer),
       info: l(info, other.info),
       onInfo: l(onInfo, other.onInfo),
       infoContainer: l(infoContainer, other.infoContainer),
       onInfoContainer: l(onInfoContainer, other.onInfoContainer),
+      neutral: l(neutral, other.neutral),
+      onNeutral: l(onNeutral, other.onNeutral),
+      neutralContainer: l(neutralContainer, other.neutralContainer),
+      onNeutralContainer: l(onNeutralContainer, other.onNeutralContainer),
       brandTint: l(brandTint, other.brandTint),
       onBrandTint: l(onBrandTint, other.onBrandTint),
-      successTint: l(successTint, other.successTint),
-      onSuccessTint: l(onSuccessTint, other.onSuccessTint),
-      warningTint: l(warningTint, other.warningTint),
-      onWarningTint: l(onWarningTint, other.onWarningTint),
-      infoTint: l(infoTint, other.infoTint),
-      onInfoTint: l(onInfoTint, other.onInfoTint),
-      errorTint: l(errorTint, other.errorTint),
-      onErrorTint: l(onErrorTint, other.onErrorTint),
+      primaryPressed: l(primaryPressed, other.primaryPressed),
+      muted: l(muted, other.muted),
+      placeholder: l(placeholder, other.placeholder),
+      divider: l(divider, other.divider),
+      dangerOutline: l(dangerOutline, other.dangerOutline),
+      warningSurface: l(warningSurface, other.warningSurface),
+      warningOutline: l(warningOutline, other.warningOutline),
+      endedContainer: l(endedContainer, other.endedContainer),
+      surfaceMuted: l(surfaceMuted, other.surfaceMuted),
+      borderStrong: l(borderStrong, other.borderStrong),
+      skeletonBase: l(skeletonBase, other.skeletonBase),
+      skeletonHighlight: l(skeletonHighlight, other.skeletonHighlight),
+      primaryGradient:
+          Gradient.lerp(primaryGradient, other.primaryGradient, t)!,
+      heroGradient: Gradient.lerp(heroGradient, other.heroGradient, t)!,
+      onHero: l(onHero, other.onHero),
+      cardShadow: pick ? cardShadow : other.cardShadow,
+      primaryGlow: pick ? primaryGlow : other.primaryGlow,
+      heroShadow: pick ? heroShadow : other.heroShadow,
     );
+  }
+}
+
+/// Turns a left-to-right [LinearGradient] into a CSS-style angled one: 0° points
+/// up, 90° right, 135° to the bottom-right. Unlike corner-to-corner alignments,
+/// the angle stays exactly 135° on a box that is not square, and the color
+/// stops reach the corners, as in CSS.
+class CssAngleGradientTransform extends GradientTransform {
+  const CssAngleGradientTransform(this.degrees);
+
+  final double degrees;
+
+  @override
+  Matrix4? transform(Rect bounds, {TextDirection? textDirection}) {
+    final theta = degrees * math.pi / 180;
+    // Length of the CSS gradient line for this box.
+    final length =
+        (bounds.width * math.sin(theta)).abs() +
+        (bounds.height * math.cos(theta)).abs();
+    final c = bounds.center;
+    return Matrix4.identity()
+      ..translateByDouble(c.dx, c.dy, 0, 1)
+      ..rotateZ(theta - math.pi / 2)
+      ..scaleByDouble(length / bounds.width, 1, 1, 1)
+      ..translateByDouble(-c.dx, -c.dy, 0, 1);
   }
 }

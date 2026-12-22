@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:neos_finance/l10n/l10n.dart';
 import 'package:neos_finance/core/widgets/adaptive_scaffold.dart';
+import 'package:neos_finance/core/widgets/app_bottom_nav.dart';
 
 void main() {
   const tabs = [
@@ -28,7 +29,7 @@ void main() {
       const Size(400, 800),
       const AdaptiveScaffold(destinations: tabs, body: Text('body')),
     );
-    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.byType(AppBottomNav), findsOneWidget);
     expect(find.byType(NavigationRail), findsNothing);
   });
 
@@ -40,7 +41,7 @@ void main() {
       const Size(800, 1000),
       const AdaptiveScaffold(destinations: tabs, body: Text('body')),
     );
-    expect(find.byType(NavigationBar), findsNothing);
+    expect(find.byType(AppBottomNav), findsNothing);
     expect(
       tester.widget<NavigationRail>(find.byType(NavigationRail)).extended,
       isFalse,

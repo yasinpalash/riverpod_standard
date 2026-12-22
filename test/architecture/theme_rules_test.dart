@@ -33,6 +33,12 @@ void main() {
       expect(found, isEmpty, reason: found.join('\n'));
     });
 
+    test('font weight is set with withWeight (variable font)', () {
+      // `copyWith(fontWeight: ...)` does not move Nunito's wght axis.
+      final found = scan(RegExp(r'\bfontWeight:'));
+      expect(found, isEmpty, reason: found.join('\n'));
+    });
+
     test('widgets do not use the raw AppColors palette', () {
       final found = scan(RegExp(r'\bAppColors\.'));
       expect(found, isEmpty, reason: found.join('\n'));

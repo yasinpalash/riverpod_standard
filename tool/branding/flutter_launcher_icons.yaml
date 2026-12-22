@@ -1,0 +1,10 @@
+# App icon (handoff "App icon & splash"). Images come from AppLogoPainter:
+# run `make icons`, never edit the PNGs by hand.
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/branding/app_icon.png"
+  remove_alpha_ios: true
+  adaptive_icon_background: "assets/branding/app_icon_background.png"
+  adaptive_icon_foreground: "assets/branding/app_icon_foreground.png"
+  min_sdk_android: 21

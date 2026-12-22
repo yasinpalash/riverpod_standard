@@ -94,29 +94,11 @@ abstract class AppLocalizations {
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[Locale('en')];
 
-  /// No description provided for @appTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Test-Driven Development'**
-  String get appTitle;
-
   /// No description provided for @home.
   ///
   /// In en, this message translates to:
   /// **'Home'**
   String get home;
-
-  /// No description provided for @login.
-  ///
-  /// In en, this message translates to:
-  /// **'Login'**
-  String get login;
-
-  /// No description provided for @username.
-  ///
-  /// In en, this message translates to:
-  /// **'Username'**
-  String get username;
 
   /// No description provided for @password.
   ///
@@ -129,18 +111,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Search here'**
   String get searchHere;
-
-  /// No description provided for @welcomeBack.
-  ///
-  /// In en, this message translates to:
-  /// **'Welcome Back'**
-  String get welcomeBack;
-
-  /// No description provided for @loginSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Login to continue your journey'**
-  String get loginSubtitle;
 
   /// No description provided for @somethingWentWrong.
   ///
@@ -163,7 +133,7 @@ abstract class AppLocalizations {
   /// No description provided for @invalidCredentials.
   ///
   /// In en, this message translates to:
-  /// **'Incorrect username or password'**
+  /// **'Email or password is incorrect.'**
   String get invalidCredentials;
 
   /// No description provided for @splashLoading.
@@ -291,6 +261,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Failed to parse login response'**
   String get failedToParseLoginResponse;
+
+  /// No description provided for @inbox.
+  ///
+  /// In en, this message translates to:
+  /// **'Inbox'**
+  String get inbox;
+
+  /// No description provided for @myDocs.
+  ///
+  /// In en, this message translates to:
+  /// **'My docs'**
+  String get myDocs;
+
+  /// No description provided for @lookup.
+  ///
+  /// In en, this message translates to:
+  /// **'Lookup'**
+  String get lookup;
+
+  /// No description provided for @more.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get more;
+
+  /// No description provided for @comingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon'**
+  String get comingSoon;
+
+  /// No description provided for @comingSoonMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This section is being built.'**
+  String get comingSoonMessage;
+
+  /// No description provided for @darkMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark mode'**
+  String get darkMode;
+
+  /// No description provided for @logout.
+  ///
+  /// In en, this message translates to:
+  /// **'Log out'**
+  String get logout;
+
+  /// No description provided for @offlineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline.'**
+  String get offlineTitle;
+
+  /// No description provided for @offlineMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Decisions need a connection.'**
+  String get offlineMessage;
+
+  /// No description provided for @offlineShowingCached.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline. Showing the inbox from {time}.'**
+  String offlineShowingCached(String time);
+
+  /// No description provided for @splashTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Approvals on the go'**
+  String get splashTagline;
+
+  /// No description provided for @companyName.
+  ///
+  /// In en, this message translates to:
+  /// **'Neoscoder'**
+  String get companyName;
+
+  /// No description provided for @splashFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'{company} · v{version}'**
+  String splashFooter(String company, String version);
+
+  /// No description provided for @lineListShowMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Show {count} more items'**
+  String lineListShowMore(int count);
+
+  /// No description provided for @offlineScreenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline'**
+  String get offlineScreenTitle;
+
+  /// No description provided for @offlineScreenMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your connection. Approvals need a live connection so a decision is never half-sent. We\'ll retry automatically.'**
+  String get offlineScreenMessage;
+
+  /// No description provided for @offlineTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get offlineTryAgain;
+
+  /// No description provided for @offlineViewCached.
+  ///
+  /// In en, this message translates to:
+  /// **'View cached inbox (read-only)'**
+  String get offlineViewCached;
+
+  /// No description provided for @offlineNothingSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is sent while you are offline.'**
+  String get offlineNothingSent;
+
+  /// No description provided for @signInTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get signInTitle;
+
+  /// No description provided for @signInSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve documents and look up company data on the go.'**
+  String get signInSubtitle;
+
+  /// No description provided for @workEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Work email'**
+  String get workEmail;
+
+  /// No description provided for @signIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get signIn;
+
+  /// No description provided for @appVersionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
+  String appVersionLabel(String version);
 }
 
 class _AppLocalizationsDelegate

@@ -14,7 +14,7 @@ import 'package:neos_finance/features/home/di/home_di.dart';
 import 'package:neos_finance/features/home/domain/entities/product.dart';
 import 'package:neos_finance/features/home/domain/entities/product_page.dart';
 import 'package:neos_finance/features/home/domain/repositories/home_repository.dart';
-import 'package:neos_finance/features/home/presentation/screens/home_screen.dart';
+import 'package:neos_finance/features/home/presentation/screens/home_shell_screen.dart';
 
 import '../support/fakes.dart';
 import 'package:neos_finance/shared/providers/storage_providers.dart';
@@ -90,7 +90,7 @@ void main() {
 
   for (final s in sizes.entries) {
     testWidgets('home golden: ${s.key}', (t) async {
-      await pump(t, s.value, const HomeScreen());
+      await pump(t, s.value, const HomeShellScreen());
       await expectLater(
         find.byType(MaterialApp),
         matchesGoldenFile('../goldens/home_${s.key}.png'),

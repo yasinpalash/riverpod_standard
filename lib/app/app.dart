@@ -64,11 +64,8 @@ class _MyAppState extends ConsumerState<MyApp> {
         return AnnotatedRegion(
           value: SystemUiConfig.overlayStyleFor(Theme.of(context).brightness),
           child: ResponsiveTextScope(
-            child: Stack(
-              children: [
-                if (child != null) child,
-                const InternetStatusBanner(),
-              ],
+            child: InternetStatusBanner(
+              child: child ?? const SizedBox.shrink(),
             ),
           ),
         );

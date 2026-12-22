@@ -57,7 +57,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text(_l10n.splashLoading), findsNothing);
-    expect(find.text(_l10n.welcomeBack), findsOneWidget);
+    expect(find.text(_l10n.signInSubtitle), findsOneWidget);
   });
 
   testWidgets('server error event shows a snackbar without crashing', (

@@ -1,31 +1,17 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:neos_finance/core/theme/app_palette.dart';
 import 'package:neos_finance/core/theme/custom_themes/app_text_styles.dart';
 
+/// Text themes colored from the active [ColorScheme]: `ink` for text, `text2`
+/// for secondary text (slate, never pure black).
 class TextThemes {
-  static TextTheme get baseTextTheme => AppTextStyles.textTheme;
+  TextThemes._();
 
-  static TextTheme get darkTextTheme {
-    return baseTextTheme.apply(
-      bodyColor: AppColors.white,
-      displayColor: AppColors.white,
-      decorationColor: AppColors.white,
-    );
-  }
-
-  static TextTheme get lightTextTheme {
-    return baseTextTheme.apply(
-      bodyColor: AppColors.black,
-      displayColor: AppColors.black,
-      decorationColor: AppColors.black,
-    );
-  }
-
-  static TextTheme get primaryTextTheme {
-    return baseTextTheme.apply(
-      bodyColor: AppColors.primary,
-      displayColor: AppColors.primary,
-      decorationColor: AppColors.primary,
+  static TextTheme forScheme(ColorScheme s) {
+    final base = AppTextStyles.textTheme;
+    return base.apply(
+      bodyColor: s.onSurface,
+      displayColor: s.onSurface,
+      decorationColor: s.onSurface,
     );
   }
 }

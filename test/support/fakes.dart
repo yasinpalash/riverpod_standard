@@ -61,10 +61,20 @@ class FakeLocalStorage implements LocalStorageService {
   Future<void> clear() async => values.clear();
 }
 
+/// Online by default; set [online] for offline tests. [checks] counts
+/// [hasConnection] calls ("Try again").
 class FakeConnectivity implements ConnectivityService {
-  @override
-  Future<bool> get hasConnection async => true;
+  FakeConnectivity({this.online = true});
+
+  bool online;
+  int checks = 0;
 
   @override
-  Stream<bool> get onConnectivityChanged => Stream<bool>.value(true);
+  Future<bool> get hasConnection async {
+    checks++;
+    return online;
+  }
+
+  @override
+  Stream<bool> get onConnectivityChanged => Stream<bool>.value(online);
 }

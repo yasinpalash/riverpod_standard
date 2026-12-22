@@ -134,21 +134,17 @@ void main() {
       await tester.pump();
     }
 
-    testWidgets('phone: one-column list and a modal drawer', (tester) async {
+    testWidgets('phone: one-column list', (tester) async {
       await pumpWithProducts(tester, const Size(400, 800));
       expect(find.byType(ListView), findsOneWidget);
       expect(find.byType(GridView), findsNothing);
       expect(find.byType(VerticalDivider), findsNothing);
-      expect(find.byIcon(Icons.menu), findsOneWidget);
     });
 
-    testWidgets('tablet: card grid and a permanent side panel', (tester) async {
+    testWidgets('tablet: card grid', (tester) async {
       await pumpWithProducts(tester, const Size(1000, 800));
       expect(find.byType(GridView), findsOneWidget);
       expect(find.byType(Card), findsWidgets);
-      expect(find.byType(VerticalDivider), findsOneWidget);
-      expect(find.byType(Drawer), findsOneWidget);
-      expect(find.byIcon(Icons.menu), findsNothing);
     });
   });
 }

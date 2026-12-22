@@ -1,18 +1,30 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:neos_finance/l10n/l10n.dart';
-import 'package:neos_finance/core/theme/app_spacing.dart';
 import 'package:neos_finance/core/constants/route_constants.dart';
+import 'package:neos_finance/core/theme/app_spacing.dart';
+import 'package:neos_finance/core/theme/custom_themes/app_text_styles.dart';
 import 'package:neos_finance/core/utils/utils.dart';
 import 'package:neos_finance/core/widgets/app_button.dart';
+import 'package:neos_finance/core/widgets/app_logo.dart';
 import 'package:neos_finance/features/authentication/presentation/providers/auth_provider.dart';
 import 'package:neos_finance/features/authentication/presentation/providers/state/auth_state.dart';
 import 'package:neos_finance/features/authentication/presentation/widgets/auth_field.dart';
+import 'package:neos_finance/l10n/l10n.dart';
 import 'package:neos_finance/shared/providers/service_providers.dart';
 
+/// A01 Sign in, measured on the handoff (password sign-in only; the
+/// Microsoft / directory buttons, "or with password" and "Forgot password?"
+/// wait for their backend):
+///
+/// sky wash at the top; 48 px logo; "Sign in" 28 / 700; subtitle 15 text-2;
+/// "Work email" and "Password" fields with labels; the failure in red under
+/// the password (not a snackbar); a full-width primary "Sign in"; the
+/// version at the bottom. 24 px side padding, width-capped on tablets.
 class LoginScreen extends ConsumerStatefulWidget {
   static const routeName = RouteConstants.login;
   const LoginScreen({super.key});
@@ -31,6 +43,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     text: kDebugMode ? 'emilyspass' : '',
   );
 
+  static const double _logo = 48;
+
+  /// Sky wash strength (#E1F2FD at the top on A01).
+  static const double _wash = 0.12;
+
   @override
   void dispose() {
     usernameController.dispose();
@@ -41,135 +58,148 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(authStateNotifierProvider);
-    ref.listen(authStateNotifierProvider.select((value) => value), ((
-      previous,
-      next,
-    ) {
+    final version = ref.watch(appVersionProvider).value;
+    ref.listen(authStateNotifierProvider, (previous, next) {
+      final haptics = ref.read(microInteractionServiceProvider);
       if (next is AuthFailure) {
-        unawaited(ref.read(microInteractionServiceProvider).error());
-        context.showErrorSnackBar(context.l10n.failureMessage(next.failure));
+        unawaited(haptics.error());
       } else if (next is AuthSuccess) {
-        unawaited(ref.read(microInteractionServiceProvider).success());
+        unawaited(haptics.success());
       }
-    }));
+    });
 
-    final scheme = context.colors;
+    final s = context.colors;
+
     return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.appTitle)),
-      body: Container(
+      body: DecoratedBox(
         decoration: BoxDecoration(
           gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [scheme.primaryContainer, scheme.surfaceContainer],
+            begin: Alignment.topCenter,
+            end: const Alignment(0, -0.4),
+            colors: [
+              s.primary.withValues(alpha: _wash),
+              s.primary.withValues(alpha: 0),
+            ],
           ),
         ),
         child: SafeArea(
-          child: Center(
-            child: SingleChildScrollView(
-              child: ContentConstraint(
-                maxWidth: AppLayout.formMaxWidth,
-                alignment: Alignment.center,
-                child: Padding(
-                  padding: EdgeInsets.all(context.gutter),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Container(
-                        width: 100,
-                        height: 100,
-                        decoration: BoxDecoration(
-                          color: scheme.surface,
-                          shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color: scheme.primary.withValues(alpha: 0.2),
-                              blurRadius: 20,
-                              offset: const Offset(0, 10),
-                            ),
-                          ],
-                        ),
-                        child: Icon(
-                          Icons.lock_outline_rounded,
-                          size: 50,
-                          color: scheme.primary,
-                        ),
+          // Fills the screen so the version sits at the bottom; scrolls when
+          // the keyboard or a short landscape screen leaves too little room.
+          // Centres a width-capped form with side padding (not Align), so
+          // SliverFillRemaining measures the form at its real width.
+          child: LayoutBuilder(
+            builder: (context, box) {
+              final side = math.max(
+                AppSpacing.lg,
+                (box.maxWidth - AppLayout.formMaxWidth) / 2 + AppSpacing.lg,
+              );
+              return CustomScrollView(
+                slivers: [
+                  SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        side,
+                        AppSpacing.xl,
+                        side,
+                        AppSpacing.lg,
                       ),
-                      const SizedBox(height: AppSpacing.xl),
-                      Text(
-                        context.l10n.welcomeBack,
-                        style: context.textTheme.displayLarge?.copyWith(
-                          color: scheme.onSurface,
-                          letterSpacing: -0.5,
-                        ),
+                      child: AutofillGroup(
+                        child: _form(context, state, version),
                       ),
-                      const SizedBox(height: AppSpacing.sm),
-                      Text(
-                        context.l10n.loginSubtitle,
-                        style: context.textTheme.bodyLarge?.copyWith(
-                          color: scheme.onSurface.withValues(alpha: 0.6),
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.xxl),
-                      Container(
-                        padding: const EdgeInsets.all(AppSpacing.lg),
-                        decoration: BoxDecoration(
-                          color: scheme.surfaceContainer,
-                          borderRadius: BorderRadius.circular(AppRadius.xl),
-                          boxShadow: [
-                            BoxShadow(
-                              color: scheme.shadow.withValues(alpha: 0.05),
-                              blurRadius: 30,
-                              offset: const Offset(0, 10),
-                            ),
-                          ],
-                        ),
-                        child: Column(
-                          spacing: AppSpacing.md,
-                          children: [
-                            Form(
-                              key: _formKey,
-                              child: Column(
-                                spacing: AppSpacing.md,
-                                children: [
-                                  AuthField(
-                                    hintText: context.l10n.username,
-                                    controller: usernameController,
-                                    validator: AppValidator.validateUsername,
-                                    textInputAction: TextInputAction.next,
-                                  ),
-                                  AuthField(
-                                    hintText: context.l10n.password,
-                                    obscureText: true,
-                                    controller: passwordController,
-                                    validator: AppValidator.validatePassword,
-                                    textInputAction: TextInputAction.done,
-                                    onFieldSubmitted: (_) => login(),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            loginButton(isLoading: state is AuthLoading),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.lg),
-                    ],
+                    ),
                   ),
-                ),
-              ),
-            ),
+                ],
+              );
+            },
           ),
         ),
       ),
     );
   }
 
-  Widget loginButton({required bool isLoading}) {
-    return AppButton(
-      label: context.l10n.login,
-      onPressed: login,
-      isLoading: isLoading,
+  Widget _form(BuildContext context, AuthState state, String? version) {
+    final l10n = context.l10n;
+    final s = context.colors;
+    final c = context.appColors;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: AppLogo(size: _logo),
+        ),
+        const SizedBox(height: AppSpacing.compact),
+        Semantics(
+          header: true,
+          child: Text(
+            l10n.signInTitle,
+            style: AppTextStyles.headlineLarge.copyWith(color: s.onSurface),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        Text(
+          l10n.signInSubtitle,
+          style: AppTextStyles.bodyMedium.copyWith(color: s.onSurfaceVariant),
+        ),
+        const SizedBox(height: AppSpacing.xl),
+        Form(
+          key: _formKey,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AuthField(
+                label: l10n.workEmail,
+                controller: usernameController,
+                validator: AppValidator.validateUsername,
+                keyboardType: TextInputType.emailAddress,
+                textInputAction: TextInputAction.next,
+                autofillHints: const [
+                  AutofillHints.email,
+                  AutofillHints.username,
+                ],
+              ),
+              const SizedBox(height: AppSpacing.md),
+              AuthField(
+                label: l10n.password,
+                obscureText: true,
+                controller: passwordController,
+                validator: AppValidator.validatePassword,
+                textInputAction: TextInputAction.done,
+                autofillHints: const [AutofillHints.password],
+                onFieldSubmitted: (_) => login(),
+              ),
+            ],
+          ),
+        ),
+        if (state is AuthFailure) ...[
+          const SizedBox(height: AppSpacing.sm),
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              l10n.failureMessage(state.failure),
+              style: AppTextStyles.labelSmall.copyWith(color: s.error),
+            ),
+          ),
+        ],
+        const SizedBox(height: AppSpacing.lg),
+        AppButton(
+          label: l10n.signIn,
+          onPressed: login,
+          isLoading: state is AuthLoading,
+          gradient: c.primaryGradient,
+        ),
+        const SizedBox(height: AppSpacing.xxl),
+        const Spacer(),
+        if (version != null)
+          Text(
+            l10n.appVersionLabel(version),
+            textAlign: TextAlign.center,
+            style: AppTextStyles.labelSmall
+                .withWeight(FontWeight.w400)
+                .copyWith(color: c.muted),
+          ),
+      ],
     );
   }
 
@@ -180,6 +210,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       unawaited(ref.read(microInteractionServiceProvider).warning());
       return;
     }
+    TextInput.finishAutofillContext();
 
     ref
         .read(authStateNotifierProvider.notifier)

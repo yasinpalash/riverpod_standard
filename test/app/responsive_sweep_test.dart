@@ -14,7 +14,8 @@ import 'package:neos_finance/features/home/di/home_di.dart';
 import 'package:neos_finance/features/home/domain/entities/product.dart';
 import 'package:neos_finance/features/home/domain/entities/product_page.dart';
 import 'package:neos_finance/features/home/domain/repositories/home_repository.dart';
-import 'package:neos_finance/features/home/presentation/screens/home_screen.dart';
+import 'package:neos_finance/core/widgets/app_bottom_nav.dart';
+import 'package:neos_finance/features/home/presentation/screens/home_shell_screen.dart';
 
 import '../support/fakes.dart';
 import 'package:neos_finance/shared/providers/storage_providers.dart';
@@ -101,18 +102,18 @@ void main() {
     await t.pump(const Duration(milliseconds: 300));
   }
 
-  testWidgets('landscape phone uses a modal drawer, not a side panel', (
+  testWidgets('landscape phone uses the bottom bar, not a side rail', (
     t,
   ) async {
-    await pump(t, const Size(844, 390), 1.0, const HomeScreen());
-    expect(find.byType(VerticalDivider), findsNothing);
-    expect(find.byIcon(Icons.menu), findsOneWidget);
+    await pump(t, const Size(844, 390), 1.0, const HomeShellScreen());
+    expect(find.byType(NavigationRail), findsNothing);
+    expect(find.byType(AppBottomNav), findsOneWidget);
   });
 
   for (final d in devices.entries) {
     for (final scale in scales) {
       testWidgets('home @ ${d.key} x$scale', (t) async {
-        await pump(t, d.value, scale, const HomeScreen());
+        await pump(t, d.value, scale, const HomeShellScreen());
         expect(t.takeException(), isNull);
       });
       testWidgets('login @ ${d.key} x$scale', (t) async {

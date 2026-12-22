@@ -28,7 +28,7 @@ endef
 # Run/build arguments for one flavor.
 flavor_args = --flavor $(1) -t lib/flavors/main_$(1).dart --dart-define-from-file=$(ENV_DIR)/$(1).json
 
-.PHONY: help env-init get clean gen watch dev staging prod \
+.PHONY: help icons env-init get clean gen watch dev staging prod \
         build-dev build-staging build-apk build-aab fmt analyze test golden-update cov check hooks
 
 ## ---------------------------------------------------------------------------
@@ -117,6 +117,17 @@ test: ## Run tests (includes test/architecture)
 golden-update: ## Regenerate golden images after an intentional UI change
 	flutter test --update-goldens test/app/responsive_golden_test.dart
 	@echo "Review test/goldens/*.png, then commit them with the UI change."
+
+icons: ## Regenerate the app icon and native splash from AppLogoPainter
+	GENERATE_BRAND=1 flutter test test/tool/generate_brand_assets_test.dart
+	@# The tools also rewrite Info.plist (reformat + a default key) and break an
+	@# Xcode setting in project.pbxproj; keep our copies of both, change only images.
+	@cp ios/Runner/Info.plist /tmp/neos_icons_Info.plist
+	@cp ios/Runner.xcodeproj/project.pbxproj /tmp/neos_icons_project.pbxproj
+	dart run flutter_launcher_icons -f tool/branding/flutter_launcher_icons.yaml
+	dart run flutter_native_splash:create --path=tool/branding/flutter_native_splash.yaml
+	@cp /tmp/neos_icons_Info.plist ios/Runner/Info.plist
+	@cp /tmp/neos_icons_project.pbxproj ios/Runner.xcodeproj/project.pbxproj
 
 cov: ## Coverage report (coverage/html)
 	bash scripts/gencov.sh

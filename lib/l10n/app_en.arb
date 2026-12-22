@@ -1,17 +1,12 @@
 {
   "@@locale": "en",
-  "appTitle": "Test-Driven Development",
   "home": "Home",
-  "login": "Login",
-  "username": "Username",
   "password": "Password",
   "searchHere": "Search here",
-  "welcomeBack": "Welcome Back",
-  "loginSubtitle": "Login to continue your journey",
   "somethingWentWrong": "Something went wrong",
   "badRequestError": "The request could not be processed",
   "sessionExpired": "Your session has expired. Please login again.",
-  "invalidCredentials": "Incorrect username or password",
+  "invalidCredentials": "Email or password is incorrect.",
   "splashLoading": "Loading...",
   "pageNotFound": "Page not found",
   "goBack": "Go back",
@@ -32,5 +27,64 @@
   "noMoreProductsAvailable": "No more products available",
   "tryDifferentSearchKeyword": "Try a different search keyword.",
   "refreshListAndTryAgain": "Refresh the list and try again.",
-  "failedToParseLoginResponse": "Failed to parse login response"
+  "failedToParseLoginResponse": "Failed to parse login response",
+  "inbox": "Inbox",
+  "myDocs": "My docs",
+  "lookup": "Lookup",
+  "more": "More",
+  "comingSoon": "Coming soon",
+  "comingSoonMessage": "This section is being built.",
+  "darkMode": "Dark mode",
+  "logout": "Log out",
+  "offlineTitle": "You're offline.",
+  "offlineMessage": "Decisions need a connection.",
+  "offlineShowingCached": "You're offline. Showing the inbox from {time}.",
+  "@offlineShowingCached": {
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "09:14"
+      }
+    }
+  },
+  "splashTagline": "Approvals on the go",
+  "companyName": "Neoscoder",
+  "splashFooter": "{company} · v{version}",
+  "@splashFooter": {
+    "placeholders": {
+      "company": {
+        "type": "String"
+      },
+      "version": {
+        "type": "String",
+        "example": "1.0.0"
+      }
+    }
+  },
+  "lineListShowMore": "Show {count} more items",
+  "@lineListShowMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "offlineScreenTitle": "You're offline",
+  "offlineScreenMessage": "Check your connection. Approvals need a live connection so a decision is never half-sent. We'll retry automatically.",
+  "offlineTryAgain": "Try again",
+  "offlineViewCached": "View cached inbox (read-only)",
+  "offlineNothingSent": "Nothing is sent while you are offline.",
+  "signInTitle": "Sign in",
+  "signInSubtitle": "Approve documents and look up company data on the go.",
+  "workEmail": "Work email",
+  "signIn": "Sign in",
+  "appVersionLabel": "Version {version}",
+  "@appVersionLabel": {
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "example": "1.0.0"
+      }
+    }
+  }
 }

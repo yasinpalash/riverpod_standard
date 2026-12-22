@@ -294,8 +294,8 @@ sequenceDiagram
 | Start session | Same use case then calls `SessionRepository.saveUser`; user JSON (including `token`) is written to **secure storage** under `StorageKeys.user` | `features/session/data` |
 | Every request | `AuthInterceptor` (the only place that sets the header) reads `access_token` or the `token` inside the stored user and sets `Authorization: Bearer …` | `core/network/interceptors/auth_interceptor.dart` |
 | App relaunch | `sessionStatusProvider` runs `HasSession` (status `unknown`, splash shows); the router guard then redirects to Home or Login | `session_status_provider.dart`, `app/router/auth_redirect.dart` |
-| Current user | `currentUserProvider` (`GetCurrentUser`) feeds the drawer | `session/presentation` |
-| Logout | `logoutProvider` → `DeleteSession` clears secure storage → `signedOut()`; the router guard redirects to Login | `HomeDrawer`, `session_provider.dart` |
+| Current user | `currentUserProvider` (`GetCurrentUser`) feeds the More tab | `session/presentation` |
+| Logout | `logoutProvider` → `DeleteSession` clears secure storage → `signedOut()`; the router guard redirects to Login | `MoreTab`, `session_provider.dart` |
 | Expiry (HTTP 401) | For a request that carried a token, `GlobalErrorInterceptor` publishes `NetworkEventType.unauthorized` once on `NetworkEventBus`; `app.dart` listens, calls `logoutProvider` (the guard redirects to Login), shows a snackbar via `scaffoldMessengerKey` | `core/network`, `app/app.dart` |
 
 ```mermaid

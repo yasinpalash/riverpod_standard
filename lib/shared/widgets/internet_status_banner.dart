@@ -1,83 +1,47 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:neos_finance/core/theme/app_motion.dart';
+import 'package:neos_finance/core/widgets/offline_banner.dart';
 import 'package:neos_finance/l10n/l10n.dart';
-import 'package:neos_finance/core/theme/app_spacing.dart';
 import 'package:neos_finance/shared/providers/service_providers.dart';
 
+/// Puts the [OfflineBanner] on top of every screen while the device is
+/// offline (NF-06). The banner takes the status-bar inset, so the screen
+/// below it lays out as if it had none, and nothing is covered.
+///
+/// Screens read [connectivityStatusProvider] to disable decision buttons.
 class InternetStatusBanner extends ConsumerWidget {
-  const InternetStatusBanner({super.key});
+  const InternetStatusBanner({required this.child, super.key});
+
+  final Widget child;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final hasConnection = ref.watch(connectivityStatusProvider).value;
-    final showBanner = hasConnection == false;
-    final colorScheme = Theme.of(context).colorScheme;
+    final offline = ref.watch(connectivityStatusProvider).value == false;
+    final l10n = context.l10n;
 
-    return IgnorePointer(
-      ignoring: !showBanner,
-      child: SafeArea(
-        minimum: const EdgeInsets.fromLTRB(
-          AppSpacing.md,
-          0,
-          AppSpacing.md,
-          AppSpacing.md,
+    return Column(
+      children: [
+        AnimatedSize(
+          duration: AppMotion.of(context, AppMotion.tabChange),
+          curve: AppMotion.easeStandard,
+          alignment: Alignment.topCenter,
+          child:
+              offline
+                  ? OfflineBanner(
+                    title: l10n.offlineTitle,
+                    message: l10n.offlineMessage,
+                  )
+                  : const SizedBox(width: double.infinity),
         ),
-        child: Align(
-          alignment: Alignment.bottomCenter,
-          child: AnimatedSlide(
-            duration: const Duration(milliseconds: 250),
-            curve: Curves.easeOutCubic,
-            offset: showBanner ? Offset.zero : const Offset(0, 1.4),
-            child: AnimatedOpacity(
-              duration: const Duration(milliseconds: 180),
-              opacity: showBanner ? 1 : 0,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 560),
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: colorScheme.inverseSurface,
-                    borderRadius: BorderRadius.circular(AppRadius.sm),
-                    boxShadow: [
-                      BoxShadow(
-                        color: colorScheme.shadow.withValues(alpha: 0.18),
-                        blurRadius: 16,
-                        offset: const Offset(0, 8),
-                      ),
-                    ],
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 12,
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.wifi_off_rounded,
-                          color: colorScheme.onInverseSurface,
-                          size: 20,
-                        ),
-                        const SizedBox(width: AppSpacing.sm),
-                        Expanded(
-                          child: Text(
-                            context.l10n.noInternetConnection,
-                            style: Theme.of(
-                              context,
-                            ).textTheme.bodyMedium?.copyWith(
-                              color: colorScheme.onInverseSurface,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
+        Expanded(
+          child: MediaQuery.removePadding(
+            context: context,
+            removeTop: offline,
+            child: child,
           ),
         ),
-      ),
+      ],
     );
   }
 }

@@ -2,17 +2,16 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:neos_finance/l10n/l10n.dart';
+import 'package:neos_finance/core/widgets/adaptive_scaffold.dart';
 import 'package:neos_finance/core/constants/route_constants.dart';
 import 'package:neos_finance/core/theme/app_motion.dart';
 import 'package:neos_finance/core/theme/app_spacing.dart';
 import 'package:neos_finance/core/utils/utils.dart';
 import 'package:neos_finance/core/widgets/app_error_view.dart';
-import 'package:neos_finance/core/widgets/adaptive_scaffold.dart';
 import 'package:neos_finance/core/widgets/app_loading.dart';
 import 'package:neos_finance/features/home/domain/entities/product.dart';
 import 'package:neos_finance/features/home/presentation/providers/home_state_provider.dart';
 import 'package:neos_finance/features/home/presentation/providers/state/home_state.dart';
-import 'package:neos_finance/features/home/presentation/widgets/home_drawer.dart';
 import 'package:neos_finance/shared/providers/service_providers.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
@@ -134,62 +133,64 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ),
         ],
       ),
-      drawer: const HomeDrawer(),
-      maxBodyWidth: AppLayout.contentMaxWidth,
-      body:
-          state.state == HomeConcreteState.loading ||
-                  (state.state == HomeConcreteState.initial && !isSearchActive)
-              ? const AppLoading()
-              : state.hasData && state.productList.isNotEmpty
-              ? Column(
-                children: [
-                  Expanded(
-                    child: Scrollbar(
-                      controller: scrollController,
-                      child: _ProductList(
+      body: ContentConstraint(
+        maxWidth: AppLayout.contentMaxWidth,
+        child:
+            state.state == HomeConcreteState.loading ||
+                    (state.state == HomeConcreteState.initial &&
+                        !isSearchActive)
+                ? const AppLoading()
+                : state.hasData && state.productList.isNotEmpty
+                ? Column(
+                  children: [
+                    Expanded(
+                      child: Scrollbar(
                         controller: scrollController,
-                        products: state.productList,
+                        child: _ProductList(
+                          controller: scrollController,
+                          products: state.productList,
+                        ),
                       ),
                     ),
-                  ),
-                  if (state.state == HomeConcreteState.fetchingMore)
-                    const Padding(
-                      padding: EdgeInsets.only(bottom: AppSpacing.md),
-                      child: AppLoading(size: 28),
-                    ),
-                ],
-              )
-              : AppErrorView(
-                title:
-                    state.state == HomeConcreteState.failure
-                        ? context.l10n.somethingWentWrong
-                        : context.l10n.noProductsFound,
-                message:
-                    state.failure != null
-                        ? context.l10n.failureMessage(state.failure!)
-                        : isSearchActive
-                        ? context.l10n.tryDifferentSearchKeyword
-                        : context.l10n.refreshListAndTryAgain,
-                icon:
-                    state.state == HomeConcreteState.failure
-                        ? Icons.error_outline
-                        : Icons.inventory_2_outlined,
-                iconColor:
-                    state.state == HomeConcreteState.failure
-                        ? null
-                        : Theme.of(context).colorScheme.primary,
-                retryLabel:
-                    state.state == HomeConcreteState.failure
-                        ? context.l10n.retry
-                        : context.l10n.refresh,
-                onRetry: () {
-                  unawaited(
-                    ref.read(microInteractionServiceProvider).buttonTap(),
-                  );
-                  ref.read(homeNotifierProvider.notifier).resetState();
-                  ref.read(homeNotifierProvider.notifier).fetchProducts();
-                },
-              ),
+                    if (state.state == HomeConcreteState.fetchingMore)
+                      const Padding(
+                        padding: EdgeInsets.only(bottom: AppSpacing.md),
+                        child: AppLoading(size: 28),
+                      ),
+                  ],
+                )
+                : AppErrorView(
+                  title:
+                      state.state == HomeConcreteState.failure
+                          ? context.l10n.somethingWentWrong
+                          : context.l10n.noProductsFound,
+                  message:
+                      state.failure != null
+                          ? context.l10n.failureMessage(state.failure!)
+                          : isSearchActive
+                          ? context.l10n.tryDifferentSearchKeyword
+                          : context.l10n.refreshListAndTryAgain,
+                  icon:
+                      state.state == HomeConcreteState.failure
+                          ? Icons.error_outline
+                          : Icons.inventory_2_outlined,
+                  iconColor:
+                      state.state == HomeConcreteState.failure
+                          ? null
+                          : Theme.of(context).colorScheme.primary,
+                  retryLabel:
+                      state.state == HomeConcreteState.failure
+                          ? context.l10n.retry
+                          : context.l10n.refresh,
+                  onRetry: () {
+                    unawaited(
+                      ref.read(microInteractionServiceProvider).buttonTap(),
+                    );
+                    ref.read(homeNotifierProvider.notifier).resetState();
+                    ref.read(homeNotifierProvider.notifier).fetchProducts();
+                  },
+                ),
+      ),
     );
   }
 
