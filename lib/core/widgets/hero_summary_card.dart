@@ -30,6 +30,7 @@ class HeroSummaryCard extends StatefulWidget {
     this.actionLabel,
     this.onAction,
     this.animateValue = true,
+    this.fullBleed = false,
     super.key,
   });
 
@@ -41,11 +42,19 @@ class HeroSummaryCard extends StatefulWidget {
   final VoidCallback? onAction;
   final bool animateValue;
 
+  /// Edge-to-edge under a header: square top corners, only the bottom rounded.
+  final bool fullBleed;
+
   @override
   State<HeroSummaryCard> createState() => _HeroSummaryCardState();
 }
 
 class _HeroSummaryCardState extends State<HeroSummaryCard> {
+  /// Rough width of the action at text scale 1 ("Open inbox" ≈ 107) and
+  /// the least room the figures need beside it.
+  static const double _buttonWidth = 120;
+  static const double _minSummaryWidth = 140;
+
   bool _countUp = true;
 
   @override
@@ -86,71 +95,98 @@ class _HeroSummaryCardState extends State<HeroSummaryCard> {
 
     final hasAction = widget.actionLabel != null;
 
+    final summary = Semantics(
+      container: true,
+      label: [
+        widget.label,
+        _text(widget.value),
+        if (widget.caption != null) widget.caption!,
+      ].join(', '),
+      excludeSemantics: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            widget.label,
+            style: AppTextStyles.bodySmall.copyWith(color: on),
+          ),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: value,
+          ),
+          if (widget.caption != null)
+            Text(
+              widget.caption!,
+              style: AppTextStyles.labelSmall
+                  .withWeight(FontWeight.w400)
+                  .copyWith(color: on),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+        ],
+      ),
+    );
+
+    final button =
+        hasAction
+            ? FilledButton(
+              onPressed: widget.onAction,
+              style: FilledButton.styleFrom(
+                backgroundColor: s.surfaceContainerLowest,
+                foregroundColor: s.primary,
+                minimumSize: const Size(AppTouch.min, AppTouch.min),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                textStyle: AppTextStyles.buttonCompact,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.md),
+                ),
+              ),
+              child: Text(widget.actionLabel!),
+            )
+            : null;
+
     return DecoratedBox(
       decoration: BoxDecoration(
         gradient: c.heroGradient,
-        borderRadius: BorderRadius.circular(AppRadius.md),
+        borderRadius:
+            widget.fullBleed
+                ? const BorderRadius.vertical(
+                  bottom: Radius.circular(AppRadius.card),
+                )
+                : BorderRadius.circular(AppRadius.md),
         boxShadow: c.heroShadow,
       ),
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.md),
-        child: Row(
-          children: [
-            Expanded(
-              child: Semantics(
-                container: true,
-                label: [
-                  widget.label,
-                  _text(widget.value),
-                  if (widget.caption != null) widget.caption!,
-                ].join(', '),
-                excludeSemantics: true,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      widget.label,
-                      style: AppTextStyles.bodySmall.copyWith(color: on),
-                    ),
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: AlignmentDirectional.centerStart,
-                      child: value,
-                    ),
-                    if (widget.caption != null)
-                      Text(
-                        widget.caption!,
-                        style: AppTextStyles.labelSmall
-                            .withWeight(FontWeight.w400)
-                            .copyWith(color: on),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                  ],
-                ),
-              ),
-            ),
-            if (hasAction) ...[
-              const SizedBox(width: AppSpacing.compact),
-              FilledButton(
-                onPressed: widget.onAction,
-                style: FilledButton.styleFrom(
-                  backgroundColor: s.surfaceContainerLowest,
-                  foregroundColor: s.primary,
-                  minimumSize: const Size(AppTouch.min, AppTouch.min),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.md,
-                  ),
-                  textStyle: AppTextStyles.buttonCompact,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(AppRadius.md),
-                  ),
-                ),
-                child: Text(widget.actionLabel!),
-              ),
-            ],
-          ],
+        child: LayoutBuilder(
+          builder: (context, box) {
+            if (button == null) return summary;
+            // Large text on a narrow card: the button goes under the
+            // figures instead of squeezing them off the card.
+            final scale = MediaQuery.textScalerOf(context).scale(1);
+            final stacked =
+                box.maxWidth - _buttonWidth * scale < _minSummaryWidth;
+            if (stacked) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  summary,
+                  const SizedBox(height: AppSpacing.compact),
+                  button,
+                ],
+              );
+            }
+            return Row(
+              children: [
+                Expanded(child: summary),
+                const SizedBox(width: AppSpacing.compact),
+                button,
+              ],
+            );
+          },
         ),
       ),
     );

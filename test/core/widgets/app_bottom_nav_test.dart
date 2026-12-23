@@ -81,4 +81,62 @@ void main() {
       isSemantics(isButton: true, isSelected: true, hasSelectedState: true),
     );
   });
+
+  testWidgets('tab change animates, then schedules no more frames', (
+    tester,
+  ) async {
+    await pump(tester);
+    await tester.pumpAndSettle();
+    await pump(tester, selected: 2);
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(tester.hasRunningAnimations, isTrue);
+    // Interrupted half-way: must retarget without errors.
+    await pump(tester, selected: 1);
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(tester.takeException(), isNull);
+    await tester.pumpAndSettle();
+    expect(tester.hasRunningAnimations, isFalse);
+  });
+
+  testWidgets('the orb lifts and tints only the active icon', (tester) async {
+    await pump(tester);
+    await tester.pumpAndSettle();
+    final scheme = AppTheme.lightTheme.colorScheme;
+    Color? tint(IconData i) =>
+        IconTheme.of(tester.element(find.byIcon(i))).color;
+    double y(IconData i) => tester.getCenter(find.byIcon(i)).dy;
+
+    final rest = y(Icons.menu);
+    expect(y(Icons.home_outlined), rest - AppBottomNav.lift);
+    expect(tint(Icons.home_outlined), scheme.onPrimary);
+
+    // Early in the change the orb is still away: the target must stay visible.
+    await pump(tester, selected: 2);
+    await tester.pump(const Duration(milliseconds: 16));
+    expect(tint(Icons.menu), isNot(scheme.onPrimary));
+
+    await tester.pumpAndSettle();
+    expect(y(Icons.menu), rest - AppBottomNav.lift);
+    expect(y(Icons.home_outlined), rest);
+    expect(tint(Icons.menu), scheme.onPrimary);
+    expect(tint(Icons.home_outlined), isNot(scheme.onPrimary));
+  });
+
+  testWidgets('reduced motion: the icon does not bounce', (tester) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await pump(tester);
+    await pump(tester, selected: 2);
+    await tester.pump(const Duration(milliseconds: 60));
+    final scale = tester.widget<ScaleTransition>(
+      find
+          .ancestor(
+            of: find.byIcon(Icons.menu),
+            matching: find.byType(ScaleTransition),
+          )
+          .first,
+    );
+    expect(scale.scale.value, 1);
+  });
 }

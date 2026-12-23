@@ -89,7 +89,13 @@ class AppButton extends StatelessWidget {
                     spacing: AppSpacing.sm,
                     children: [
                       if (leading != null) leading!,
-                      Text(label, style: textStyle),
+                      // Large text shrinks to fit instead of overflowing.
+                      Flexible(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(label, style: textStyle),
+                        ),
+                      ),
                       if (trailing != null) trailing!,
                     ],
                   ),

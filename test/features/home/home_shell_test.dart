@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:neos_finance/core/result/either.dart';
 import 'package:neos_finance/core/widgets/app_bottom_nav.dart';
+import 'package:neos_finance/features/approvals/presentation/screens/inbox_screen.dart';
 import 'package:neos_finance/features/home/di/home_di.dart';
 import 'package:neos_finance/features/home/domain/entities/product_page.dart';
 import 'package:neos_finance/features/home/domain/repositories/home_repository.dart';
@@ -85,7 +86,7 @@ void main() {
     );
     await tester.pump();
     expect(container.read(homeTabProvider), HomeTab.inbox);
-    expect(find.text('Coming soon'), findsOneWidget);
+    expect(find.byType(InboxScreen), findsOneWidget);
 
     await tester.binding.handlePopRoute();
     await tester.pump();

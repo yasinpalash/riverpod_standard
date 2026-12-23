@@ -73,6 +73,9 @@ class AppTextStyles {
   /// Title of full-screen states (X01 "You're offline"): 24 / 700.
   static final TextStyle stateTitle = _font(24, 700, 30);
 
+  /// Counts in Home's "Pending by type" tiles (H01, measured).
+  static final TextStyle tileCount = _font(20, 800, 24);
+
   /// App name on the splash (A00): 26 / 800.
   static final TextStyle brand = _font(26, 800, 32);
 

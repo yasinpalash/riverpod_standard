@@ -120,11 +120,16 @@ switch, checkbox, radio, progress, list tile, badge, drawer, divider, text selec
 **Icons.** Lucide outline (the handoff's set), package `lucide_icons_flutter` (MIT).
 Use `AppIcons.*` (`core/theme/app_icons.dart`), never `Icons.*` / `LucideIcons.*` in screens.
 
-**Navigation shell.** `AppBottomNav` (`core/widgets/`) is measured from H01/P01: white bar,
-1 px divider on top, 22 px Lucide icon over an 11 px label, **no indicator pill**; active =
-primary icon + bold primary label, inactive = muted; pending count = red pill with a 2 px white
-ring on the icon's top-right (`AdaptiveDestination.badgeCount`, animates when it changes). Tab
-change: icon bounces 1 → 1.15 → 1 in 250 ms + selection haptic; reduced motion = no bounce.
+**Navigation shell.** `AppBottomNav` (`core/widgets/`), the "liquid crest": flat surface bar with a
+hairline; under the active tab the surface swells into a 13 px crest carrying a 44 px
+`primaryGradient` orb with a soft glow (none in dark). 22 px Lucide icon over an 11 px label; active
+= white icon lifted 10 px into the orb + bold primary label, inactive = muted; pending count = red
+pill with a 2 px ring on the icon's top-right (`AdaptiveDestination.badgeCount`, animates when it
+changes). Tab change (250 ms): orb and crest stretch and flow to the new tab, icons rise and turn
+white as the orb passes, the new one bounces 1 → 1.15 → 1, selection haptic; reduced motion = the
+orb cross-fades. The motion follows the handoff's spec; the static screens H01/P01 draw no pill
+(deliberate deviation). The crest paints over the page, so it takes no layout space. One controller,
+cached shaders, no blur or clipping: keep it that way for low-end devices.
 Grows with text size, ≥ 44 touch height, screen reader reads "Inbox, 12" and the selected state.
 `AdaptiveScaffold` uses it on phones and a `NavigationRail` on tablet/desktop. The signed-in shell
 is `features/home/presentation/screens/home_shell_screen.dart` (Home, Inbox, My docs, Lookup,
@@ -228,6 +233,29 @@ A01, **password sign-in only**: the Microsoft / company-directory buttons, "or w
 subtitle 15 text-2, labelled 48 px fields 16 apart (`AuthField`: 13/600 label, 8 gap), the failure
 in red 12 px under the password (no snackbar, live region), full-width gradient "Sign in", version
 at the bottom. No app bar. Scrolls on short / landscape screens; width-capped on tablets.
+
+**H01 Home** (`features/home/presentation/screens/home_overview_screen.dart`, pieces in
+`widgets/home_overview_sections.dart`), measured on H01: 69 px header (company 17/700, "All operating
+units" 12 muted, bell with a red dot), sky wash, `HeroSummaryCard` (`fullBleed`: no top/side margin, bottom corners 20; H01 draws 16), "Pending by
+type" (15/700, 16 above, 12 below) as tiles three to a row 10 apart (`AppRadius.tile` 16, count
+`AppTextStyles.tileCount` 20/800, type 12 text-2, 12 × 11 padding; a row takes its tallest tile),
+the purple "Returned to you" card (66 high, 36 px count disc, 14/700 + 12 purple), "Your recent
+decisions" card (rows 56 high: 14/700 number, 12 muted "Bill · today 10:12", status badge) and the
+quick lookup tiles (20 px icon, 12/600 label). Banner and type tiles open Inbox, the returned card
+My docs, lookups Lookup; a zero tile is not a link. Zero pending shows "You're all caught up".
+Not linked yet (screens not built): the bell (N01), a decision row (detail) and the card's "All".
+Data comes from `HomeOverviewDemoDatasource` (fixed demo data) until the API spec exists; swap the
+datasource in `home_di.dart`. The inbox tab badge shows the pending total. Large text on a narrow
+screen moves the hero's button under the figures.
+
+**P01 Inbox + P02 Filter** (`features/approvals/presentation/`): header "Inbox 12" 22/700, filter
+icon (blue dot while a filter is on), type chips (38 high in a 44 touch area, selected =
+`primaryGradient`; a type with nothing waiting is hidden); caption "Oldest first · unit" / "Updated
+09:14"; `DocCard`s 12 apart. The sheet edits a draft (types, unit, submitted range, sort) and its
+button shows the live result count. Home's type tiles open the inbox filtered. The shell gets the
+screen from `inboxTabProvider` (features meet only through providers). Not built: "Select" (P09,
+phase 3), swipe actions (P04 / P05), detail (P03; a card tap says it is coming), infinite scroll.
+Data comes from `InboxDemoDatasource` until the API spec exists; swap it in `approvals_di.dart`.
 
 **X01 Offline** (`core/widgets/offline_view.dart` + `shared/widgets/offline_gate.dart`): pale sky
 wash at the top, 120 px soft blue glow with a 48 px wifi-off icon in the upper third, title 24/700

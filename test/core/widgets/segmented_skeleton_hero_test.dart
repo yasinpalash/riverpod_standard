@@ -158,5 +158,33 @@ void main() {
       );
       expect(find.text('BDT 346200.00'), findsOneWidget);
     });
+
+    testWidgets('large text on a narrow card puts the action below', (
+      tester,
+    ) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      tester.view.physicalSize = const Size(320, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.lightTheme,
+          home: const Scaffold(
+            body: HeroSummaryCard(
+              label: 'Waiting for your decision',
+              value: 12,
+              animateValue: false,
+              actionLabel: 'Open inbox',
+            ),
+          ),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      expect(
+        tester.getTopLeft(find.text('Open inbox')).dy,
+        greaterThan(tester.getBottomLeft(find.text('12')).dy),
+      );
+    });
   });
 }

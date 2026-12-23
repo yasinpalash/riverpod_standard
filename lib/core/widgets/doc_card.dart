@@ -56,6 +56,9 @@ class DocCard extends StatefulWidget {
 class _DocCardState extends State<DocCard> with SingleTickerProviderStateMixin {
   static const double _borderWidth = 1;
 
+  /// Above this the number and the amount may no longer fit side by side.
+  static const double _largeTextScale = 1.3;
+
   bool _pressed = false;
   AnimationController? _entrance;
   Animation<double>? _entranceCurve;
@@ -131,6 +134,9 @@ class _DocCardState extends State<DocCard> with SingleTickerProviderStateMixin {
             ? Text(w.trailing!, style: trailingStyle, maxLines: 1)
             : null;
 
+    final largeText =
+        MediaQuery.textScalerOf(context).scale(1) > _largeTextScale;
+
     final content = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -141,7 +147,15 @@ class _DocCardState extends State<DocCard> with SingleTickerProviderStateMixin {
             child: row(one(w.overline!, overlineStyle), w.badge),
           ),
           const SizedBox(height: AppSpacing.xs / 2),
-          row(one(w.docNo, strong), right),
+          if (right == null || !largeText)
+            row(one(w.docNo, strong), right)
+          else
+            // The amount drops under the number, never cut off.
+            OverflowBar(
+              alignment: MainAxisAlignment.spaceBetween,
+              spacing: AppSpacing.sm,
+              children: [one(w.docNo, strong), right],
+            ),
         ] else ...[
           ConstrainedBox(
             constraints: const BoxConstraints(minHeight: AppSpacing.relaxed),

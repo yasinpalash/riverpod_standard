@@ -17,6 +17,7 @@ class AppIcons {
   // Common
   static const IconData back = LucideIcons.chevronLeft;
   static const IconData chevronRight = LucideIcons.chevronRight;
+  static const IconData chevronDown = LucideIcons.chevronDown;
   static const IconData notifications = LucideIcons.bell;
   static const IconData filter = LucideIcons.listFilter;
   static const IconData check = LucideIcons.check;
@@ -31,4 +32,9 @@ class AppIcons {
   // Approval timeline
   static const IconData resubmitted = LucideIcons.rotateCw;
   static const IconData returned = LucideIcons.undo2;
+
+  // Quick lookups (H01).
+  static const IconData accountBalance = LucideIcons.chartColumn;
+  static const IconData stockOnHand = LucideIcons.box;
+  static const IconData supplierDue = LucideIcons.userPlus;
 }

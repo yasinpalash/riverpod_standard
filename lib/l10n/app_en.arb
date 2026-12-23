@@ -86,5 +86,128 @@
         "example": "1.0.0"
       }
     }
+  },
+  "homeAllUnits": "All operating units",
+  "homeWaitingForDecision": "Waiting for your decision",
+  "homeOldest": "Oldest: {days, plural, =1{1 day} other{{days} days}} · {documentNo}",
+  "@homeOldest": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "documentNo": {
+        "type": "String",
+        "example": "BR-2026-00921"
+      }
+    }
+  },
+  "homeAllCaughtUp": "You're all caught up",
+  "homeOpenInbox": "Open inbox",
+  "homePendingByType": "Pending by type",
+  "homeReturnedTitle": "Returned to you",
+  "homeReturnedMessage": "{others, plural, =0{{documentNo} needs changes} other{{documentNo} and {others} more need changes}}",
+  "@homeReturnedMessage": {
+    "placeholders": {
+      "others": {
+        "type": "int"
+      },
+      "documentNo": {
+        "type": "String",
+        "example": "PR-2026-00409"
+      }
+    }
+  },
+  "homeRecentDecisions": "Your recent decisions",
+  "homeNoDecisions": "Your decisions will show here.",
+  "homeQuickLookups": "Quick lookups",
+  "lookupAccountBalance": "Account balance",
+  "lookupStockOnHand": "Stock on hand",
+  "lookupSupplierDue": "Supplier due",
+  "decidedToday": "today {time}",
+  "@decidedToday": {
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "10:12"
+      }
+    }
+  },
+  "decidedYesterday": "yesterday",
+  "notifications": "Notifications",
+  "notificationsUnread": "Notifications, new items",
+  "loading": "Loading",
+  "inboxAll": "All",
+  "inboxFilter": "Filter",
+  "inboxFilterActive": "Filter, on",
+  "inboxReset": "Reset",
+  "inboxUpdated": "Updated {time}",
+  "@inboxUpdated": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "inboxAge": "{days, plural, =0{today} =1{1 day} other{{days} days}}",
+  "@inboxAge": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "inboxLevel": "L{level} of {total}",
+  "@inboxLevel": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "inboxLines": "{count, plural, =1{1 line} other{{count} lines}}",
+  "@inboxLines": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "inboxSubmitted": "{requester} · submitted {date}",
+  "@inboxSubmitted": {
+    "placeholders": {
+      "requester": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "inboxEmpty": "Nothing waiting for you.",
+  "inboxEmptyHint": "New documents show here when they need your decision.",
+  "inboxNoMatch": "No documents match",
+  "inboxNoMatchHint": "Change or reset the filter to see more.",
+  "inboxResetFilter": "Reset filter",
+  "inboxDocumentType": "Document type",
+  "inboxTypesHint": "Only types you can approve.",
+  "inboxOperatingUnit": "Operating unit",
+  "inboxSubmittedFrom": "Submitted from",
+  "inboxSubmittedTo": "To",
+  "inboxAnyDate": "Any date",
+  "inboxToday": "Today",
+  "inboxSort": "Sort",
+  "inboxSortOldest": "Oldest first",
+  "inboxSortNewest": "Newest",
+  "inboxSortAmount": "Highest amount",
+  "inboxShow": "{count, plural, =1{Show 1 document} other{Show {count} documents}}",
+  "@inboxShow": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

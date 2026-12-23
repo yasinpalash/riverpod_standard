@@ -411,6 +411,276 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Version {version}'**
   String appVersionLabel(String version);
+
+  /// No description provided for @homeAllUnits.
+  ///
+  /// In en, this message translates to:
+  /// **'All operating units'**
+  String get homeAllUnits;
+
+  /// No description provided for @homeWaitingForDecision.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for your decision'**
+  String get homeWaitingForDecision;
+
+  /// No description provided for @homeOldest.
+  ///
+  /// In en, this message translates to:
+  /// **'Oldest: {days, plural, =1{1 day} other{{days} days}} · {documentNo}'**
+  String homeOldest(int days, String documentNo);
+
+  /// No description provided for @homeAllCaughtUp.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re all caught up'**
+  String get homeAllCaughtUp;
+
+  /// No description provided for @homeOpenInbox.
+  ///
+  /// In en, this message translates to:
+  /// **'Open inbox'**
+  String get homeOpenInbox;
+
+  /// No description provided for @homePendingByType.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending by type'**
+  String get homePendingByType;
+
+  /// No description provided for @homeReturnedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Returned to you'**
+  String get homeReturnedTitle;
+
+  /// No description provided for @homeReturnedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'{others, plural, =0{{documentNo} needs changes} other{{documentNo} and {others} more need changes}}'**
+  String homeReturnedMessage(int others, String documentNo);
+
+  /// No description provided for @homeRecentDecisions.
+  ///
+  /// In en, this message translates to:
+  /// **'Your recent decisions'**
+  String get homeRecentDecisions;
+
+  /// No description provided for @homeNoDecisions.
+  ///
+  /// In en, this message translates to:
+  /// **'Your decisions will show here.'**
+  String get homeNoDecisions;
+
+  /// No description provided for @homeQuickLookups.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick lookups'**
+  String get homeQuickLookups;
+
+  /// No description provided for @lookupAccountBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Account balance'**
+  String get lookupAccountBalance;
+
+  /// No description provided for @lookupStockOnHand.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock on hand'**
+  String get lookupStockOnHand;
+
+  /// No description provided for @lookupSupplierDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier due'**
+  String get lookupSupplierDue;
+
+  /// No description provided for @decidedToday.
+  ///
+  /// In en, this message translates to:
+  /// **'today {time}'**
+  String decidedToday(String time);
+
+  /// No description provided for @decidedYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'yesterday'**
+  String get decidedYesterday;
+
+  /// No description provided for @notifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notifications;
+
+  /// No description provided for @notificationsUnread.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications, new items'**
+  String get notificationsUnread;
+
+  /// No description provided for @loading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading'**
+  String get loading;
+
+  /// No description provided for @inboxAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get inboxAll;
+
+  /// No description provided for @inboxFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter'**
+  String get inboxFilter;
+
+  /// No description provided for @inboxFilterActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter, on'**
+  String get inboxFilterActive;
+
+  /// No description provided for @inboxReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get inboxReset;
+
+  /// No description provided for @inboxUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated {time}'**
+  String inboxUpdated(String time);
+
+  /// No description provided for @inboxAge.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =0{today} =1{1 day} other{{days} days}}'**
+  String inboxAge(int days);
+
+  /// No description provided for @inboxLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'L{level} of {total}'**
+  String inboxLevel(int level, int total);
+
+  /// No description provided for @inboxLines.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 line} other{{count} lines}}'**
+  String inboxLines(int count);
+
+  /// No description provided for @inboxSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'{requester} · submitted {date}'**
+  String inboxSubmitted(String requester, String date);
+
+  /// No description provided for @inboxEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing waiting for you.'**
+  String get inboxEmpty;
+
+  /// No description provided for @inboxEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'New documents show here when they need your decision.'**
+  String get inboxEmptyHint;
+
+  /// No description provided for @inboxNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No documents match'**
+  String get inboxNoMatch;
+
+  /// No description provided for @inboxNoMatchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Change or reset the filter to see more.'**
+  String get inboxNoMatchHint;
+
+  /// No description provided for @inboxResetFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset filter'**
+  String get inboxResetFilter;
+
+  /// No description provided for @inboxDocumentType.
+  ///
+  /// In en, this message translates to:
+  /// **'Document type'**
+  String get inboxDocumentType;
+
+  /// No description provided for @inboxTypesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only types you can approve.'**
+  String get inboxTypesHint;
+
+  /// No description provided for @inboxOperatingUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Operating unit'**
+  String get inboxOperatingUnit;
+
+  /// No description provided for @inboxSubmittedFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted from'**
+  String get inboxSubmittedFrom;
+
+  /// No description provided for @inboxSubmittedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get inboxSubmittedTo;
+
+  /// No description provided for @inboxAnyDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Any date'**
+  String get inboxAnyDate;
+
+  /// No description provided for @inboxToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get inboxToday;
+
+  /// No description provided for @inboxSort.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort'**
+  String get inboxSort;
+
+  /// No description provided for @inboxSortOldest.
+  ///
+  /// In en, this message translates to:
+  /// **'Oldest first'**
+  String get inboxSortOldest;
+
+  /// No description provided for @inboxSortNewest.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest'**
+  String get inboxSortNewest;
+
+  /// No description provided for @inboxSortAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Highest amount'**
+  String get inboxSortAmount;
+
+  /// No description provided for @inboxShow.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Show 1 document} other{Show {count} documents}}'**
+  String inboxShow(int count);
 }
 
 class _AppLocalizationsDelegate

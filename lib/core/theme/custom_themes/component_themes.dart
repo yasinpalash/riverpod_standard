@@ -119,9 +119,11 @@ class AppComponentThemes {
         selectedColor: c.brandTint,
         disabledColor: c.divider,
         checkmarkColor: s.primary,
-        labelStyle: WidgetStateTextStyle.resolveWith(
-          (st) => AppTextStyles.bodyMedium.copyWith(
-            color: st.contains(WidgetState.selected) ? s.primary : s.onSurface,
+        // Chips resolve the label's color per state, not a whole
+        // WidgetStateTextStyle (that loses the font and the color).
+        labelStyle: AppTextStyles.bodyMedium.copyWith(
+          color: WidgetStateColor.resolveWith(
+            (st) => st.contains(WidgetState.selected) ? s.primary : s.onSurface,
           ),
         ),
         secondaryLabelStyle: AppTextStyles.labelLarge.copyWith(

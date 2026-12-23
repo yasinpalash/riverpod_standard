@@ -31,6 +31,9 @@ class AppRadius {
   /// Text fields, buttons, hero summary card, segmented control.
   static const double md = 14;
 
+  /// Count and lookup tiles on Home (H01, measured).
+  static const double tile = 16;
+
   /// Document cards, list cards, dialogs.
   static const double card = 20;
 

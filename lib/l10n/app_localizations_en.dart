@@ -179,4 +179,189 @@ class AppLocalizationsEn extends AppLocalizations {
   String appVersionLabel(String version) {
     return 'Version $version';
   }
+
+  @override
+  String get homeAllUnits => 'All operating units';
+
+  @override
+  String get homeWaitingForDecision => 'Waiting for your decision';
+
+  @override
+  String homeOldest(int days, String documentNo) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+    );
+    return 'Oldest: $_temp0 · $documentNo';
+  }
+
+  @override
+  String get homeAllCaughtUp => 'You\'re all caught up';
+
+  @override
+  String get homeOpenInbox => 'Open inbox';
+
+  @override
+  String get homePendingByType => 'Pending by type';
+
+  @override
+  String get homeReturnedTitle => 'Returned to you';
+
+  @override
+  String homeReturnedMessage(int others, String documentNo) {
+    String _temp0 = intl.Intl.pluralLogic(
+      others,
+      locale: localeName,
+      other: '$documentNo and $others more need changes',
+      zero: '$documentNo needs changes',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeRecentDecisions => 'Your recent decisions';
+
+  @override
+  String get homeNoDecisions => 'Your decisions will show here.';
+
+  @override
+  String get homeQuickLookups => 'Quick lookups';
+
+  @override
+  String get lookupAccountBalance => 'Account balance';
+
+  @override
+  String get lookupStockOnHand => 'Stock on hand';
+
+  @override
+  String get lookupSupplierDue => 'Supplier due';
+
+  @override
+  String decidedToday(String time) {
+    return 'today $time';
+  }
+
+  @override
+  String get decidedYesterday => 'yesterday';
+
+  @override
+  String get notifications => 'Notifications';
+
+  @override
+  String get notificationsUnread => 'Notifications, new items';
+
+  @override
+  String get loading => 'Loading';
+
+  @override
+  String get inboxAll => 'All';
+
+  @override
+  String get inboxFilter => 'Filter';
+
+  @override
+  String get inboxFilterActive => 'Filter, on';
+
+  @override
+  String get inboxReset => 'Reset';
+
+  @override
+  String inboxUpdated(String time) {
+    return 'Updated $time';
+  }
+
+  @override
+  String inboxAge(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+      zero: 'today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String inboxLevel(int level, int total) {
+    return 'L$level of $total';
+  }
+
+  @override
+  String inboxLines(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lines',
+      one: '1 line',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String inboxSubmitted(String requester, String date) {
+    return '$requester · submitted $date';
+  }
+
+  @override
+  String get inboxEmpty => 'Nothing waiting for you.';
+
+  @override
+  String get inboxEmptyHint =>
+      'New documents show here when they need your decision.';
+
+  @override
+  String get inboxNoMatch => 'No documents match';
+
+  @override
+  String get inboxNoMatchHint => 'Change or reset the filter to see more.';
+
+  @override
+  String get inboxResetFilter => 'Reset filter';
+
+  @override
+  String get inboxDocumentType => 'Document type';
+
+  @override
+  String get inboxTypesHint => 'Only types you can approve.';
+
+  @override
+  String get inboxOperatingUnit => 'Operating unit';
+
+  @override
+  String get inboxSubmittedFrom => 'Submitted from';
+
+  @override
+  String get inboxSubmittedTo => 'To';
+
+  @override
+  String get inboxAnyDate => 'Any date';
+
+  @override
+  String get inboxToday => 'Today';
+
+  @override
+  String get inboxSort => 'Sort';
+
+  @override
+  String get inboxSortOldest => 'Oldest first';
+
+  @override
+  String get inboxSortNewest => 'Newest';
+
+  @override
+  String get inboxSortAmount => 'Highest amount';
+
+  @override
+  String inboxShow(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Show $count documents',
+      one: 'Show 1 document',
+    );
+    return '$_temp0';
+  }
 }
